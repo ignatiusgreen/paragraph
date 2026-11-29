@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deleteGcal, pushEvent, pushTodo } from "./google";
-import type { Event, Todo } from "./types";
+import { STAGES, type Event, type Kind, type Project, type Todo } from "./types";
 
 type Result<T> = { row: T | null; error?: string; warning?: string };
 
@@ -115,4 +115,28 @@ export async function removeEvent(sb: SupabaseClient, id: string) {
   const { error } = await sb.from("events").delete().eq("id", id);
   if (!error) await deleteGcal(data?.gcal_event_id ?? null);
   return { error: error?.message };
+}
+
+/**
+ * Start a project. Without a stage it begins in the first stage of its type. It is also remembered on the
+ * To-dos board, so its column shows there even before it has a to-do.
+ */
+export async function createProject(sb: SupabaseClient, row: Partial<Project> & { title: string; kind: Kind }): Promise<{ row: Project | null; error?: string }> {
+  const title = (row.title ?? "").trim();
+  if (!title || !STAGES[row.kind]) return { row: null, error: "Give the project a name and a type." };
+  const stage = row.stage ?? STAGES[row.kind][0].value;
+  if (!STAGES[row.kind].some((s) => s.value === stage)) return { row: null, error: `"${stage}" isn't a ${row.kind} stage.` };
+  const { data, error } = await sb.from("projects").insert({ ...row, title, stage }).select().maybeSingle();
+  if (error || !data) return { row: null, error: `Couldn't create the project: ${error?.message ?? "unknown error"}` };
+  const { data: pinned } = await sb.from("settings").select("value").eq("key", "todo_board_projects").maybeSingle();
+  const ids = [...(Array.isArray(pinned?.value) ? (pinned.value as string[]) : []), data.id].slice(-50);
+  await sb.from("settings").upsert({ key: "todo_board_projects", value: ids, updated_at: new Date().toISOString() });
+  return { row: data as Project };
+}
+
+/** Delete a lead, taking its open next-step to-do with it. */
+export async function removeLead(sb: SupabaseClient, id: string) {
+  const { data: linked } = await sb.from("todos").select("id").eq("lead_id", id).eq("done", false);
+  for (const t of linked ?? []) await removeTodo(sb, t.id);
+  return { error: (await sb.from("leads").delete().eq("id", id)).error?.message };
 }

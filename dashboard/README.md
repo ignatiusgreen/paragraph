@@ -17,6 +17,6 @@ The studio dashboard for Paragraph Films, served at dashboard.paragraphfilms.com
 
 Every section has an **Images** button for a header image and a page background.
 
-An AI assistant (INSTINCT AI or any other) can be given a token under **Settings → AI access**. It then reaches the dashboard through an MCP endpoint (`/api/mcp`) or plain REST (`/api/agent`), and can read the summary and add or change to-dos, events, project stages and notes.
+An AI assistant (INSTINCT AI or any other) can be given a token under **Settings → AI access**. It then reaches the dashboard through an MCP endpoint (`/api/mcp`) or plain REST (`/api/agent`), and can do what you can do in the app: to-dos, schedule, projects (create, edit, timeline, mood board), clients, notebook, New Biz, finance, gear (including the purchase list), pins, industry events and settings. Deletes need an explicit confirmation; tokens and connections can only be managed by you in Settings.
 
 Built with Next.js 15 (App Router) and Supabase (Postgres, sign-in, row-level security, image storage). See **SETUP.md** to deploy.

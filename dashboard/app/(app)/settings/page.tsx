@@ -68,7 +68,7 @@ export default async function Settings() {
         </Card>
 
         <Card className="s12" tone="dark" title="AI access (INSTINCT AI)">
-          <p className="small muted">Give an AI assistant a token and it can read the dashboard and add or change to-dos, schedule events, project stages and notes. Anything it adds to the schedule or with a deadline also goes to Google Calendar. Revoke a token to cut off access.</p>
+          <p className="small muted">Give an AI assistant a token and it can do what you can do here: to-dos, schedule, projects, notebook, New Biz, finance, gear and settings. Anything it adds to the schedule or with a deadline also goes to Google Calendar. It has to confirm before deleting anything, and it can’t create tokens or change your Google or QuickBooks connections. Revoke a token to cut off access.</p>
           <div className="grid">
             <div className="s6 stack">
               <div className="eyebrow">Connect as an MCP server</div>

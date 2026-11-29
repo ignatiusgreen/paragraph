@@ -57,7 +57,21 @@ Dashboard → **Settings → AI access → Create access token**. Give the assis
 - MCP server URL `https://dashboard.paragraphfilms.com/api/mcp` with header `Authorization: Bearer <token>`, or
 - REST: `GET /api/agent` lists the tools; `POST /api/agent/<tool>` runs one with a JSON body.
 
-Tools: `get_summary`, `list_todos`, `add_todo`, `update_todo`, `delete_todo`, `list_events`, `add_event`, `update_event`, `delete_event`, `list_projects`, `update_project_stage`, `add_note`, `list_notes`. Revoke the token in Settings to cut access.
+The tool list is self-describing: `GET /api/agent` (or MCP `tools/list`) returns every tool with its inputs, plus instructions for the assistant. The 71 tools cover what you can do in the app:
+
+- **To-dos and schedule**: list, add, update, complete, delete; put a to-do on a Gantt chart; pull Google Calendar.
+- **Projects**: list, read one project's whole page (`get_project`), create (`add_project`), edit, change stage, archive, delete; timeline tasks and milestones; mood board links.
+- **Clients, notebook, pins, industry events**: list, add, update, delete.
+- **New Biz**: leads (the next step stays on the to-do list), newsletter contacts (including bulk import), gifts, marketing numbers.
+- **Finance**: summary and runway, overhead lines, QuickBooks refresh (read-only).
+- **Gear**: `list_gear`, `add_gear`, `update_gear`, `delete_gear`, and `mark_gear_purchased` (moves a purchase-list item into the inventory). The purchase list is `list: "buy"`.
+- **Settings**: time zone, news feeds, cash on hand, inspiration sources, page appearance, dashboard layout.
+
+Rules the API enforces: every `delete_` tool first answers with what it would remove and only deletes when called again with `confirm: true`; unknown fields and badly formed values are refused with a message saying what is wrong; updates change only the fields sent.
+
+Not available to a token, on purpose: creating or revoking tokens, connecting or disconnecting Google or QuickBooks, file uploads (images are given by web address). Revoke the token in Settings to cut access.
+
+Tests: `npm test` (input checking) and, against a local test copy only, `AGENT_BASE=http://localhost:3000 AGENT_TOKEN=<token> npm run test:api`.
 
 ## 6. Optional keys
 

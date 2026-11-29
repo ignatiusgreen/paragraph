@@ -4,18 +4,17 @@ import { getProjects, getSettings, getTz, rows } from "./data";
 import { burn, pipeline, projection, runway } from "./finance";
 import { today } from "./format";
 import type { QboSnapshot } from "./qbo";
-import type { Overhead } from "./types";
+import type { Overhead, Project } from "./types";
 
-/** Everything the Finance page and the dashboard tile need, from QuickBooks (or the manual cash figure) plus projects and overhead. */
-export async function financeSummary() {
-  const [settings, projects, overhead, tz] = await Promise.all([getSettings(), getProjects(), rows<Overhead>("overhead", "monthly", false), getTz()]);
+/** The finance picture worked out from the rows themselves (used by the pages and by the assistant API). */
+export function financeFrom(settings: Record<string, unknown>, projects: Project[], overhead: Overhead[], thisMonth: string) {
   const qbo = (settings.qbo_snapshot as QboSnapshot | undefined) ?? null;
   const manualCash = typeof settings.cash_on_hand === "number" ? settings.cash_on_hand : null;
   const cash = qbo ? qbo.cash : manualCash;
   const receivables = qbo?.receivables ?? 0;
   const b = burn(overhead);
   const pipe = pipeline(projects);
-  const series = projection({ cash: cash ?? 0, receivables, monthlyBurn: b.total, pipe, thisMonth: today(tz).slice(0, 7) });
+  const series = projection({ cash: cash ?? 0, receivables, monthlyBurn: b.total, pipe, thisMonth });
   const booked = pipe.filter((p) => p.booked).reduce((s, p) => s + p.remaining, 0);
   const pitched = pipe.filter((p) => !p.booked).reduce((s, p) => s + p.weighted, 0);
   const known = cash != null && b.total > 0;
@@ -28,5 +27,11 @@ export async function financeSummary() {
     outBooked: runway(series.map((m) => m.booked)),
     outWithPitches: runway(series.map((m) => m.withPitches)),
   };
+}
+
+/** Everything the Finance page and the dashboard tile need, from QuickBooks (or the manual cash figure) plus projects and overhead. */
+export async function financeSummary() {
+  const [settings, projects, overhead, tz] = await Promise.all([getSettings(), getProjects(), rows<Overhead>("overhead", "monthly", false), getTz()]);
+  return financeFrom(settings, projects, overhead, today(tz).slice(0, 7));
 }
 export const months = (n: number | null) => (isPrivate() ? "••" : n == null ? "—" : n >= 24 ? "24+" : n.toFixed(1));

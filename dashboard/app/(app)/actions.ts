@@ -8,7 +8,7 @@ import { db } from "@/lib/supabase/server";
 import { adminDb } from "@/lib/supabase/admin";
 import { getMe, getTz } from "@/lib/data";
 import { readForm, TABLES } from "@/lib/schema";
-import { removeEvent, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar } from "@/lib/core";
+import { removeEvent, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar, createProject as createProjectRow, removeLead } from "@/lib/core";
 import { today } from "@/lib/format";
 import { pullCalendar, syncNotebook } from "@/lib/google";
 import { disconnectMessage, disconnectQbo, syncQbo } from "@/lib/qbo";
@@ -100,10 +100,7 @@ export async function deleteRow(f: FormData) {
   if (table === "todos") error = (await removeTodo(supabase, id)).error;
   else if (table === "events") error = (await removeEvent(supabase, id)).error;
   else if (table === "leads") {
-    // Take the lead's open next-step to-do with it.
-    const { data: linked } = await supabase.from("todos").select("id").eq("lead_id", id).eq("done", false);
-    for (const t of linked ?? []) await removeTodo(supabase, t.id);
-    error = (await supabase.from("leads").delete().eq("id", id)).error?.message;
+    error = (await removeLead(supabase, id)).error;
   }
   else error = (await supabase.from(table).delete().eq("id", id)).error?.message;
   if (table === "notes") notebookSoon();
@@ -241,13 +238,8 @@ export async function saveDashboardLayout(layout: { id: string; span: string }[]
 /** "New project" on the To-dos page: a title and a type are enough; an optional first to-do goes into its column. */
 /** Start a project in the first stage of its type, and remember it so its to-do column shows even while empty. */
 async function createProject(supabase: Awaited<ReturnType<typeof guard>>, title: string, kind: Kind): Promise<{ id?: string; error?: string }> {
-  if (!title || !STAGES[kind]) return { error: "Give the project a name and a type." };
-  const { data, error } = await supabase.from("projects").insert({ kind, title, stage: STAGES[kind][0].value }).select("id").maybeSingle();
-  if (error || !data) return { error: `Couldn't create the project: ${error?.message ?? "unknown error"}` };
-  const { data: pinned } = await supabase.from("settings").select("value").eq("key", "todo_board_projects").maybeSingle();
-  const ids = [...(Array.isArray(pinned?.value) ? (pinned.value as string[]) : []), data.id].slice(-50);
-  await supabase.from("settings").upsert({ key: "todo_board_projects", value: ids, updated_at: new Date().toISOString() });
-  return { id: data.id as string };
+  const made = await createProjectRow(supabase, { title, kind });
+  return made.row ? { id: made.row.id } : { error: made.error };
 }
 
 export async function createProjectFromTodos(f: FormData) {

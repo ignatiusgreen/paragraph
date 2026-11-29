@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { agentAuthorized, callTool, TOOLS } from "@/lib/agent";
+import { agentAuthorized, callTool, INSTRUCTIONS, TOOLS } from "@/lib/agent";
 
 // Model Context Protocol endpoint (Streamable HTTP, stateless). Any MCP-capable assistant can
 // connect here with a bearer token from Settings → AI access.
@@ -17,8 +17,8 @@ async function handle(msg: Rpc) {
       return ok({
         protocolVersion: VERSIONS.includes(msg.params?.protocolVersion) ? msg.params.protocolVersion : VERSIONS[0],
         capabilities: { tools: {} },
-        serverInfo: { name: "paragraph-dashboard", version: "1.0.0" },
-        instructions: "Tools for the Paragraph Films dashboard: to-dos, schedule, projects and notebook. Dates are YYYY-MM-DD and times HH:MM in the owner's time zone. Call get_summary first for context.",
+        serverInfo: { name: "paragraph-dashboard", version: "2.0.0" },
+        instructions: INSTRUCTIONS,
       });
     case "ping":
       return ok({});
