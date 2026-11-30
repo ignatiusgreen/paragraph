@@ -41,13 +41,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const done = mine.filter((x) => x.done).sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? ""));
   const schedule = events.filter((e) => e.project_id === project.id && (e.end_date ?? e.date) >= t);
   const linkedNotes = notes.filter((n) => n.project_id === project.id);
-  const hasMoney = project.budget != null || project.hard_costs != null || project.invoiced != null;
+  const hasMoney = project.kind !== "narrative" && (project.budget != null || project.hard_costs != null || project.invoiced != null);
 
   // Everything with a date, in one line of sight: scheduled events, to-do deadlines, and when money is expected.
   const dates = [
     ...schedule.map((e) => ({ key: `e${e.id}`, date: e.date, kind: "Event", tone: "sky", title: e.title, detail: [eventWhen(e), e.location].filter(Boolean).join(" · ") })),
     ...open.filter((x) => x.due_date).map((x) => ({ key: `t${x.id}`, date: x.due_date!, kind: "Deadline", tone: "urgent", title: x.title, detail: x.urgent ? "Urgent to-do" : "To-do" })),
-    ...(project.expected_on ? [{ key: "money", date: project.expected_on, kind: "Money", tone: "leaf", title: "Money expected", detail: project.budget != null ? money(project.budget) : "" }] : []),
+    ...(project.expected_on && project.kind !== "narrative" ? [{ key: "money", date: project.expected_on, kind: "Money", tone: "leaf", title: "Money expected", detail: project.budget != null ? money(project.budget) : "" }] : []),
   ].sort((a, b) => a.date.localeCompare(b.date));
 
   return (

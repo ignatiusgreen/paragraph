@@ -233,8 +233,8 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
       <F label="Title" name="title" defaultValue={project?.title} required full={kind !== "client"} />
       {kind === "client" ? <F label="Client" name="client_id" options={clients.map((c) => ({ value: c.id, label: c.name }))} blank="Choose a client" defaultValue={project?.client_id} /> : null}
       <F label="Stage" name="stage" options={STAGES[kind]} defaultValue={project?.stage ?? stage ?? STAGES[kind][0].value} required />
-      {/* Money fields are left off the new-project panel for documentary and narrative; they stay available under Edit project. */}
-      {kind === "client" || project ? (
+      {/* Money fields: always for Branded; for documentary only under Edit project; never for narrative. */}
+      {kind === "client" || (project && kind !== "narrative") ? (
         <>
           <F label="Money expected by" name="expected_on" type="date" defaultValue={project?.expected_on} />
           <F label={budget} name="budget" type="number" defaultValue={project?.budget} placeholder="0" />
