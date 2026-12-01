@@ -157,11 +157,11 @@ const half=(x,y,r,c1,c2,op)=>`<path d="M${x},${y-r} A${r},${r} 0 0 0 ${x},${y+r}
  const pat=(id,sp,op)=>`<pattern id="${id}" width="${sp}" height="${sp}" patternUnits="userSpaceOnUse"><circle cx="${sp/2}" cy="${sp/2}" r="1.1" fill="#fff" fill-opacity="${op}"/></pattern>`;
  const R1=Array.from({length:23},(_,k)=>k+1);
  const br=(x,y,dx,dy)=>`<path d="M${x+dx*16},${y} H${x} V${y+dy*16}" fill="none" stroke="#F2F2F2" stroke-width="1.5"/>`;
- let s=`<defs>${pat('phh',8,.16)}${pat('php',11,.12)}${pat('puh',14,.09)}${pat('pup',18,.07)}</defs>
- <rect x="${X0}" y="${Y0}" width="${mx-X0}" height="${my-Y0}" fill="url(#phh)"/>
- <rect x="${mx}" y="${Y0}" width="${X1-mx}" height="${my-Y0}" fill="url(#php)"/>
- <rect x="${X0}" y="${my}" width="${mx-X0}" height="${Y1-my}" fill="url(#puh)"/>
- <rect x="${mx}" y="${my}" width="${X1-mx}" height="${Y1-my}" fill="url(#pup)"/>
+ let s=`<defs>${pat('pq',11,.12)}</defs>
+ <rect x="${X0}" y="${Y0}" width="${mx-X0}" height="${my-Y0}" fill="url(#pq)"/>
+ <rect x="${mx}" y="${Y0}" width="${X1-mx}" height="${my-Y0}" fill="url(#pq)"/>
+ <rect x="${X0}" y="${my}" width="${mx-X0}" height="${Y1-my}" fill="url(#pq)"/>
+ <rect x="${mx}" y="${my}" width="${X1-mx}" height="${Y1-my}" fill="url(#pq)"/>
  <g stroke="rgba(255,255,255,.07)">${R1.map(r=>`<line x1="${qx(r).toFixed(1)}" y1="${Y0}" x2="${qx(r).toFixed(1)}" y2="${Y1}"/><line x1="${X0}" y1="${qy(r).toFixed(1)}" x2="${X1}" y2="${qy(r).toFixed(1)}"/>`).join('')}</g>
  <rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" fill="none" stroke="rgba(255,255,255,.35)"/>
  <line x1="${mx}" y1="${Y0}" x2="${mx}" y2="${Y1}" stroke="rgba(255,255,255,.55)"/>
@@ -172,7 +172,7 @@ const half=(x,y,r,c1,c2,op)=>`<path d="M${x},${y-r} A${r},${r} 0 0 0 ${x},${y+r}
  ${R1.map(r=>`<text x="${X0-20}" y="${(qy(r)+3.5).toFixed(1)}" text-anchor="end" font-size="9">${String(r).padStart(2,'0')}</text><text x="${qx(r).toFixed(1)}" y="${Y1+28}" text-anchor="middle" font-size="9">${String(r).padStart(2,'0')}</text>`).join('')}
  <text x="${X1}" y="${Y1+48}" text-anchor="end" letter-spacing="1.6">OFI RANK · OBJECTIVE →</text>
  <text transform="translate(${X0-48} ${Y0}) rotate(-90)" text-anchor="end" letter-spacing="1.6">← SFI RANK · SUBJECTIVE</text></g>
- ${[['Q1','HAPPY · HARDSHIP',X0+16,Y0+16,0],['Q2','HAPPY · PROSPERITY',X1-16,Y0+16,1],['Q3','UNHAPPY · HARDSHIP',X0+16,Y1-34,0],['Q4','UNHAPPY · PROSPERITY',X1-16,Y1-34,1]].map(([q,t,x,y,rt])=>{const w=t.length*8.4+12;const bx=rt?x-w-34:x;
+ ${[['Q1','HAPPY HARDSHIP',X0+16,Y0+16,0],['Q2','HAPPY PROSPERITY',X1-16,Y0+16,1],['Q3','UNHAPPY HARDSHIP',X0+16,Y1-34,0],['Q4','UNHAPPY PROSPERITY',X1-16,Y1-34,1]].map(([q,t,x,y,rt])=>{const w=t.length*8.4+12;const bx=rt?x-w-34:x;
   return `<g font-family="JetBrains Mono,monospace" font-size="12" letter-spacing="1.4"><rect x="${bx}" y="${y}" width="28" height="18" fill="#F2F2F2"/><text x="${bx+14}" y="${y+13}" text-anchor="middle" fill="#000" font-weight="500">${q}</text><rect x="${bx+28}" y="${y}" width="${w}" height="18" fill="#000" stroke="rgba(255,255,255,.6)"/><text x="${bx+28+w/2}" y="${y+13}" text-anchor="middle" fill="#F2F2F2">${t}</text></g>`}).join('')}
  <circle id="qping" r="12" fill="none" stroke="#F2F2F2" stroke-width="1.5" stroke-dasharray="3 3" opacity="0"/>`;
  const order=D.map((d,i)=>i).sort((a,b)=>D[b][8]-D[a][8]);
