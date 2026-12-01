@@ -67,15 +67,15 @@ canvas{display:block}
     <div style="margin-top:10px;font-size:12px;color:var(--dim)">Illustrative stream · each dot ≈ 90 of 200,000+ adults · colour = flourishing score</div>
   </div>
 
-  <div class="card" style="left:740px;top:914px;width:440px;height:102px;padding:18px 24px;display:flex;flex-direction:column;justify-content:center;gap:8px">
+  <div class="card" style="left:640px;top:834px;width:300px;height:182px;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:8px">
     <div class="row" style="justify-content:space-between"><span class="lab">Incoming</span><span class="mono" style="font-size:12px;color:var(--mute)"><span id="cnt">00</span> / 23</span></div>
-    <div class="row" style="justify-content:space-between;align-items:baseline"><span id="curName" class="serif" style="font-size:28px;font-weight:500;line-height:1;white-space:nowrap">—</span><span id="curStats" class="mono" style="font-size:12px;color:var(--mute);white-space:nowrap">AWAITING DATA</span></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><span id="curName" class="serif" style="font-size:28px;font-weight:500;line-height:1;white-space:nowrap">—</span><span id="curStats" class="mono" style="font-size:12px;color:var(--mute);white-space:nowrap">AWAITING DATA</span></div>
     <div style="height:2px;background:rgba(255,255,255,.07);border-radius:2px"><div id="prog" style="height:2px;width:0;background:var(--lime);border-radius:2px"></div></div>
   </div>
 
-  <div class="card t-slate" style="left:1418px;top:64px;width:430px;height:300px;padding:22px 24px;overflow:hidden">
+  <div class="card t-slate" style="left:1418px;top:64px;width:430px;height:476px;padding:22px 24px;overflow:hidden">
     <div class="row" style="justify-content:space-between;position:relative;z-index:2"><span class="lab">Live map</span><span class="mono" style="font-size:11px;color:var(--dim)" id="gcode">—</span></div>
-    <canvas id="globe" style="position:absolute;left:88px;top:42px;width:254px;height:254px"></canvas>
+    <canvas id="globe" style="position:absolute;left:20px;top:46px;width:390px;height:390px"></canvas>
     <div id="feature" style="position:absolute;left:14px;right:14px;bottom:14px;padding:10px 14px;border-radius:4px;background:rgba(0,0,0,.94);border:1px solid rgba(255,255,255,.4);opacity:0;z-index:3">
       <div id="fName" style="font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.1"></div>
       <div id="fStats" class="mono" style="font-size:11px;color:var(--lime);margin-top:3px"></div>
@@ -83,20 +83,20 @@ canvas{display:block}
     </div>
   </div>
 
-  <div class="card t-sage" style="left:1418px;top:382px;width:430px;height:400px;padding:22px 24px">
+  <div class="card t-sage" style="left:1418px;top:558px;width:430px;height:458px;padding:22px 24px">
     <div class="row" style="justify-content:space-between"><span class="lab">Top places · two quadrants</span><span class="mono" style="font-size:11px;color:var(--dim)">SFI · OFI · mean</span></div>
     <div id="ranks" style="display:flex;flex-direction:column;gap:4px;margin-top:14px"></div>
   </div>
-  <div class="card t-warm" style="left:1418px;top:800px;width:430px;height:216px;padding:20px 24px">
+  <div class="card t-warm" style="left:958px;top:834px;width:382px;height:182px;padding:18px 22px">
     <div class="row" style="justify-content:space-between"><span class="lab">SFI mean × OFI rank</span><span class="mono" style="font-size:11px;color:var(--dim)">0–10 scale</span></div>
-    <svg id="strip" viewBox="0 0 382 160" style="width:382px;height:150px;margin-top:6px;overflow:visible" role="img" aria-label="SFI mean plotted against OFI rank for 23 places"></svg>
+    <svg id="strip" viewBox="0 0 382 160" style="width:338px;height:124px;margin-top:6px;overflow:visible" role="img" aria-label="SFI mean plotted against OFI rank for 23 places"></svg>
   </div>
 
 
-  <div style="position:absolute;left:556px;top:58px;width:820px">
-    <div class="row" style="justify-content:space-between;padding:0 30px 0 70px"><span class="lab">SFI rank × OFI rank · 1 = best</span>
+  <div style="position:absolute;left:597px;top:52px;width:738px">
+    <div class="row" style="justify-content:space-between;padding:0 27px 0 63px"><span class="lab">SFI rank × OFI rank · 1 = best</span>
       <span class="row" style="gap:8px;font-size:12px;color:var(--mute)"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9,1 A8,8 0 0 0 9,17 Z" fill="#F2F2F2"/><path d="M9,1 A8,8 0 0 1 9,17 Z" fill="#6A6A6A"/></svg>Left half SFI rank, right half OFI rank · size ≈ population</span></div>
-    <svg id="quad" viewBox="0 0 820 810" style="width:820px;height:810px;margin-top:6px;overflow:visible" role="img" aria-label="Quadrant chart: SFI rank (subjective, vertical) against OFI rank (objective, horizontal) for 23 places"></svg>
+    <svg id="quad" viewBox="0 0 820 810" style="width:738px;height:729px;margin-top:4px;overflow:visible" role="img" aria-label="Quadrant chart: SFI rank (subjective, vertical) against OFI rank (objective, horizontal) for 23 places"></svg>
   </div>
   <div class="mono" style="position:absolute;left:72px;bottom:30px;font-size:10px;letter-spacing:.14em;color:var(--dim);display:none">.</div>
   <div id="ctrls" role="group" aria-label="Playback" style="position:absolute;right:72px;bottom:22px;display:flex;gap:6px;z-index:5">
@@ -128,7 +128,9 @@ const D=[
 const QN={hh:['Happy','Hardship'],hp:['Happy','Prosperity'],uh:['Unhappy','Hardship'],up:['Unhappy','Prosperity']};
 const QC={hh:'#F0660D',hp:'#F9F2EE',uh:'#687065',up:'#C8C6C5'};
 const LEAD=1.0,STEP=1.1,HOLD=6,FADE=.8,PAUSE={0:3.4,13:3.4};
-const AT=[LEAD];for(let i=1;i<D.length;i++)AT.push(AT[i-1]+STEP+(PAUSE[i-1]||0));
+const SEQ=['IDN','ISR','IND','SWE','NGA','POL','BRA','JPN','MEX','PHL','ARG','TUR','USA','EGY','ZAF','AUS','HKG','KEN','DEU','CHN','ESP','TZA','GBR'].map(c=>D.findIndex(d=>d[0]==c));
+const AT=[LEAD];for(let k=1;k<SEQ.length;k++)AT.push(AT[k-1]+STEP+(PAUSE[SEQ[k-1]]||0));
+const ATi=[];SEQ.forEach((i,k)=>ATi[i]=AT[k]);
 const LAST=AT[D.length-1],DONE=LAST+STEP,PERIOD=DONE+HOLD;
 const nAt=t=>{let n=0;while(n<AT.length&&AT[n]<=t)n++;return n};
 const ORD=k=>k+(k%100>10&&k%100<14?'th':['th','st','nd','rd'][k%10]||'th');
@@ -205,7 +207,7 @@ $('qlist').innerHTML=['hh','hp','uh','up'].map(k=>`<div class="row" style="justi
  `<div style="font-size:12px;color:var(--dim);margin-top:2px">Mexico (OFI 12) and Hong Kong (SFI 12) sit on the axes.</div>`;
 const TOPQ=[['Q1','Happy Hardship','hh',['IDN','PHL','MEX']],['Q4','Unhappy Prosperity','up',['SWE','AUS','JPN']]];
 const IDX={};D.forEach((d,i)=>IDX[d[0]]=i);
-$('ranks').innerHTML=TOPQ.map(([q,nm,k,cs])=>`<div class="row" style="gap:0;margin:${q=='Q4'?'12px':'0'} 0 4px"><span class="mono" style="font-size:12px;font-weight:500;padding:3px 7px;background:${QC[k]};color:${k=='uh'?'#F9F2EE':'#000'}">${q}</span><span class="mono" style="font-size:12px;letter-spacing:.12em;padding:2px 8px;border:1px solid rgba(255,255,255,.55);border-left:0">${nm.toUpperCase()}</span></div>`+cs.map((c,j)=>{const i=IDX[c],d=D[i];return `<div class="row rk" data-i="${i}" style="gap:12px;padding:5px 0;border-bottom:1px solid rgba(200,198,197,.12)"><span class="mono" style="width:22px;font-size:12px;color:var(--dim)">${pad(j+1)}</span><span style="flex:1;font-size:16px">${d[1]}</span><span class="mono" style="font-size:12px;color:var(--mute);white-space:nowrap">SFI ${pad(d[2])} · OFI ${pad(d[3])}</span><span class="mono" style="width:48px;text-align:right;font-size:17px;color:${rc(d[2])}">${d[4].toFixed(2)}</span></div>`}).join('')).join('');
+$('ranks').innerHTML=TOPQ.map(([q,nm,k,cs])=>`<div class="row" style="gap:0;margin:${q=='Q4'?'16px':'0'} 0 6px"><span class="mono" style="font-size:12px;font-weight:500;padding:3px 7px;background:${QC[k]};color:${k=='uh'?'#F9F2EE':'#000'}">${q}</span><span class="mono" style="font-size:12px;letter-spacing:.12em;padding:2px 8px;border:1px solid rgba(255,255,255,.55);border-left:0">${nm.toUpperCase()}</span></div>`+cs.map((c,j)=>{const i=IDX[c],d=D[i];return `<div class="rk" data-i="${i}" style="position:relative;height:44px;border-bottom:1px solid rgba(200,198,197,.12)"><div class="re row mono" style="position:absolute;inset:0;gap:12px;font-size:12px;color:var(--dim)"><span style="width:22px">${pad(j+1)}</span><span>· · · awaiting</span></div><div class="rc row" style="position:absolute;inset:0;gap:12px;opacity:0"><span class="mono" style="width:22px;font-size:12px;color:var(--dim)">${pad(j+1)}</span><span style="flex:1;font-size:18px">${d[1]}</span><span class="mono" style="font-size:12px;color:var(--mute);white-space:nowrap">SFI ${pad(d[2])} · OFI ${pad(d[3])}</span><span class="mono" style="width:52px;text-align:right;font-size:19px;color:${rc(d[2])}">${d[4].toFixed(2)}</span></div></div>`}).join('')).join('');
 const rks=[...document.querySelectorAll('.rk')];
 if(0)$('recent').innerHTML=[0,1,2].map(j=>`<div class="row" style="gap:14px"><span id="rn${j}" style="width:120px;font-size:14px;white-space:nowrap">—</span><div style="flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.05)"><div id="rb${j}" style="height:6px;border-radius:3px;width:0"></div></div><span id="rv${j}" class="mono" style="width:36px;text-align:right;font-size:12px;color:var(--mute)"></span></div>`).join('');
 const pops=[...document.querySelectorAll('.pop')],lbls=[...document.querySelectorAll('.lbl')];
@@ -215,7 +217,7 @@ const GC=$('globe'),gx=setup(GC,900,900),CX=450,CY=450,R=330;
 const NP=LAND.length/3,PL=new Float32Array(NP*3),POW=new Int8Array(NP);
 for(let i=0;i<NP;i++){const la=LAND[i*3]/10*Math.PI/180,lo=LAND[i*3+1]/10*Math.PI/180;
  PL[i*3]=Math.cos(la)*Math.cos(lo);PL[i*3+1]=Math.cos(la)*Math.sin(lo);PL[i*3+2]=Math.sin(la);POW[i]=LAND[i*3+2]}
-const tgt=D.map(d=>({lon:d[7],lat:Math.max(-28,Math.min(38,d[6]))*.75}));
+const tgt=SEQ.map(i=>({lon:D[i][7],lat:Math.max(-28,Math.min(38,D[i][6]))*.75}));
 const wrap=a=>((a+540)%360)-180;
 function cam(t){
  if(t>=LAST) return {lon:tgt[22].lon+(t-LAST)*9,lat:tgt[22].lat*(1-cl((t-LAST)/4))+12*cl((t-LAST)/4)};
@@ -253,16 +255,16 @@ function drawGlobe(t,g){
   const yy=Z*cP-x1*sP;
   const px=CX+R*y1,py=CY-R*yy;
   const o=POW[i];
-  if(o>=0&&o<n){const rr=r0*(.5+.5*z)*1.25;
+  if(o>=0&&ATi[o]<=t){const rr=r0*(.5+.5*z)*1.25;
    if(!lit[o]){lit[o]=new Path2D();glow[o]=new Path2D()}
    dotPath(lit[o],px,py,rr*.9);dotPath(glow[o],px,py,rr*2);
   }else{const b=Math.min(BANDS-1,Math.floor(z*BANDS));dotPath(base[b],px,py,r0*(.42+.42*z))}
  }
  for(let b=0;b<BANDS;b++){c.fillStyle=`rgba(200,198,197,${(.08+b*.065)*g})`;c.fill(base[b])}
- for(let o=0;o<23;o++){if(!lit[o])continue;const age=t-arr(o),fl=Math.exp(-age*2.2);
+ for(let o=0;o<23;o++){if(!lit[o])continue;const age=t-ATi[o],fl=Math.exp(-age*2.2);
   c.fillStyle=rca(D[o][2],(.10+.22*fl)*g);c.fill(glow[o]);
   c.fillStyle=fl>.02?`rgba(249,242,238,${.95*fl*g})`:'rgba(0,0,0,0)';c.fill(lit[o]);
-  c.globalAlpha=g*(1-.6*fl);c.fillStyle=(o===n-1&&t<DONE)?'#F0660D':rc(D[o][2]);c.fill(lit[o]);c.globalAlpha=g}
+  c.globalAlpha=g*(1-.6*fl);c.fillStyle=(n&&o===SEQ[n-1]&&t<DONE)?'#F0660D':rc(D[o][2]);c.fill(lit[o]);c.globalAlpha=g}
  // rim + terminator shade
  let sh=c.createRadialGradient(CX+R*.2,CY+R*.25,R*.5,CX,CY,R);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.55)');
  c.fillStyle=sh;c.beginPath();c.arc(CX,CY,R,0,7);c.fill();
@@ -272,18 +274,18 @@ function drawGlobe(t,g){
  // markers for arrived countries
  const proj=(la,lo)=>{la*=Math.PI/180;lo*=Math.PI/180;const X=Math.cos(la)*Math.cos(lo),Y=Math.cos(la)*Math.sin(lo),Z=Math.sin(la);
   const x1=X*cL+Y*sL,y1=-X*sL+Y*cL,z=x1*cP+Z*sP;return {x:CX+R*y1,y:CY-R*(Z*cP-x1*sP),z}};
- for(let i=0;i<n;i++){const m=proj(D[i][6],D[i][7]);if(m.z<.08)continue;
+ for(let k=0;k<n;k++){const i=SEQ[k],m=proj(D[i][6],D[i][7]);if(m.z<.08)continue;
   c.fillStyle=rca(D[i][2],.95*g);c.beginPath();c.arc(m.x,m.y,5,0,7);c.fill()}
  // callout for the latest arrival
- if(n>0&&t<DONE){const i=n-1,m=proj(D[i][6],D[i][7]),age=t-arr(i);
+ if(n>0&&t<DONE){const i=SEQ[n-1],m=proj(D[i][6],D[i][7]),age=t-ATi[i];
   if(m.z>.08){
    const u=cl(age/1.2);c.strokeStyle=`rgba(240,102,13,${.95*(1-u)*g})`;c.lineWidth=3.5;c.beginPath();c.arc(m.x,m.y,14+70*eo(u),0,7);c.stroke();
    c.fillStyle='#fff';c.beginPath();c.arc(m.x,m.y,6,0,7);c.fill()}}
  // feature card during a pause (Indonesia, Sweden): HTML overlay
- {let v=0,fi=-1;if(n>0){const i=n-1,end=i<22?AT[i+1]:DONE+.5;fi=i;v=Math.max(0,Math.min(eo(cl((t-AT[i]-.12)/.28)),1-cl((t-(end-.22))/.2)))}
+ {let v=0,fi=-1;if(n>0){const k=n-1,i=SEQ[k],end=k<22?AT[k+1]:DONE+.5;fi=i;v=Math.max(0,Math.min(eo(cl((t-AT[k]-.12)/.28)),1-cl((t-(end-.22))/.2)))}
   const F=$('feature');F.style.opacity=(v*g).toFixed(3);F.style.transform=`translateY(${((1-v)*10).toFixed(1)}px)`;
   if(fi>=0){$('fName').textContent=D[fi][1];$('fStats').textContent=`SFI ${pad(D[fi][2])} · OFI ${pad(D[fi][3])} · MEAN ≈ ${D[fi][4].toFixed(2)}`;$('fNote').textContent=noteFor(fi)}
-  $('gcode').textContent=n&&t<DONE?D[n-1][0]+' · '+D[n-1][1]:(t>=DONE?'23 places':'—')}
+  $('gcode').textContent=n&&t<DONE?D[SEQ[n-1]][0]+' · '+D[SEQ[n-1]][1]:(t>=DONE?'23 places':'—')}
  c.globalAlpha=1;
 }
 
@@ -324,20 +326,20 @@ function renderAt(t,fade){
  const g=fade?1-cl((t-(PERIOD-FADE))/FADE):1;
  const n=nAt(t);
  drawGlobe(t,g);drawIntake(t,g);
- for(const el of pops){const u=t-arr(+el.dataset.i);el.style.opacity=(cl(u/.45)*g).toFixed(3);
+ for(const el of pops){const u=t-ATi[+el.dataset.i];el.style.opacity=(cl(u/.45)*g).toFixed(3);
   el.style.transform=u<=0?'scale(.15)':'scale('+(0.15+.85*back(cl(u/.75))).toFixed(4)+')'}
- for(const el of lbls){const u=eo(cl((t-arr(+el.dataset.i)-.2)/.5));el.style.opacity=(u*g).toFixed(3)}
- const q={hh:0,hp:0,uh:0,up:0,ax:0};for(let i=0;i<n;i++)q[D[i][5]]++;
+ for(const el of lbls){const u=eo(cl((t-ATi[+el.dataset.i]-.2)/.5));el.style.opacity=(u*g).toFixed(3)}
+ const q={hh:0,hp:0,uh:0,up:0,ax:0};for(let k=0;k<n;k++)q[D[SEQ[k]][5]]++;
  for(const k of ['hh','hp','uh','up']){$('qn-'+k).textContent=q[k];}
  for(const k in q)$('sb-'+k).style.flex=String(q[k]||0.0001);
  $('qtot').textContent=n;$('cnt').textContent=pad(n);
  $('prog').style.width=(cl((t-LEAD+STEP)/(DONE-LEAD+STEP))*100*g).toFixed(2)+'%';
- const done=t>=DONE,cur=n?D[n-1]:null;
+ const done=t>=DONE,cur=n?D[SEQ[n-1]]:null;
  $('curName').textContent=done?'All 23 places':cur?cur[1]:'—';
  $('curStats').textContent=done?'SFI × OFI · WAVE 1':cur?`SFI ${pad(cur[2])} · OFI ${pad(cur[3])} · MEAN ≈ ${cur[4].toFixed(2)}`:'AWAITING DATA';
  const qp=$('qping');
- if(cur&&!done){const u=cl((t-arr(n-1))/1.1);qp.setAttribute('cx',qx(cur[3]));qp.setAttribute('cy',qy(cur[2]));qp.setAttribute('r',(brad(cur[8])+4+18*eo(u)).toFixed(1));qp.setAttribute('opacity',(.9*(1-u)).toFixed(3))}else qp.setAttribute('opacity',0);
- for(const el of rks){const u=eo(cl((t-AT[+el.dataset.i])/.4));el.style.opacity=((.18+.82*u)*g).toFixed(3)}
+ if(cur&&!done){const u=cl((t-AT[n-1])/1.1);qp.setAttribute('cx',qx(cur[3]));qp.setAttribute('cy',qy(cur[2]));qp.setAttribute('r',(brad(cur[8])+4+18*eo(u)).toFixed(1));qp.setAttribute('opacity',(.9*(1-u)).toFixed(3))}else qp.setAttribute('opacity',0);
+ for(const el of rks){const u=eo(cl((t-ATi[+el.dataset.i])/.45));const c=el.querySelector('.rc'),e=el.querySelector('.re');c.style.opacity=(u*g).toFixed(3);c.style.transform=`translateX(${((1-u)*-14).toFixed(1)}px)`;e.style.opacity=((1-u)*g).toFixed(3)}
 }
 window.renderAt=renderAt;window.SINGLE=PERIOD;
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=(innerWidth-1920*s)/2+'px';st.style.top=(innerHeight-1080*s)/2+'px'}
