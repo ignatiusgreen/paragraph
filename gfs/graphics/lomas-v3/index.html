@@ -261,6 +261,7 @@ function drawGlobe(t,g){
  c.fillStyle=sh;c.beginPath();c.arc(CX,CY,R,0,7);c.fill();
  let rim=c.createLinearGradient(CX-R,CY-R,CX+R,CY+R);rim.addColorStop(0,'rgba(220,230,200,.45)');rim.addColorStop(.5,'rgba(190,200,170,.12)');rim.addColorStop(1,'rgba(190,200,170,.04)');
  
+ c.strokeStyle=`rgba(255,255,255,${.45*g})`;c.lineWidth=1.5;c.beginPath();c.arc(CX,CY,R,0,7);c.stroke();
  // markers for arrived countries
  const proj=(la,lo)=>{la*=Math.PI/180;lo*=Math.PI/180;const X=Math.cos(la)*Math.cos(lo),Y=Math.cos(la)*Math.sin(lo),Z=Math.sin(la);
   const x1=X*cL+Y*sL,y1=-X*sL+Y*cL,z=x1*cP+Z*sP;return {x:CX+R*y1,y:CY-R*(Z*cP-x1*sP),z}};
