@@ -49,7 +49,7 @@ export default async function Todos({ searchParams }: { searchParams: Promise<{ 
 
   // Four stacks side by side. The first holds Urgent with Personal under it; every other panel goes onto
   // whichever stack is currently shortest, so the page fills evenly instead of running off to the right.
-  const size = (c: Column) => 1.6 + c.todos.length + (c.done?.length ? 0.6 + c.done.length * 0.8 : 0);
+  const size = (c: Column) => 1.6 + c.todos.length + (c.done?.length ? 0.6 + Math.min(c.done.length, 3.5) * 0.8 : 0);
   const pick = (key: string) => columns.find((c) => c.key === key);
   const stacks: Column[][] = [[pick("urgent"), pick("personal")].filter((c): c is Column => !!c), [], [], []];
   const heights = stacks.map((st) => st.reduce((n, c) => n + size(c), 0));
@@ -136,7 +136,13 @@ export default async function Todos({ searchParams }: { searchParams: Promise<{ 
               {c.done?.length ? (
                 <div className="todo-done" role="group" aria-label={`Completed in the last 7 days: ${c.done.length}`}>
                   <span className="todo-done-head">Completed · last 7 days</span>
-                  {c.done.map((x) => <div className="todo-card" key={x.id}><TodoItem todo={x} projects={projects} hideProject today={t} synced={!!google} /></div>)}
+                  {c.done.slice(0, 3).map((x) => <div className="todo-card" key={x.id}><TodoItem todo={x} projects={projects} hideProject today={t} synced={!!google} /></div>)}
+                  {c.done.length > 3 ? (
+                    <details className="todo-more">
+                      <summary><span className="closed">Show more · {c.done.length - 3}</span><span className="open">Show fewer</span></summary>
+                      {c.done.slice(3).map((x) => <div className="todo-card" key={x.id}><TodoItem todo={x} projects={projects} hideProject today={t} synced={!!google} /></div>)}
+                    </details>
+                  ) : null}
                 </div>
               ) : null}
             </section>

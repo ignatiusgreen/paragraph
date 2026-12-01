@@ -677,3 +677,12 @@ input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
 .todo-done .chip, .todo-done .item .meta { filter: grayscale(1); }
 .todo-col.personal .todo-done-head { color: rgba(255, 255, 255, .8); }
 .todo-col.personal .todo-done { border-top-color: rgba(255, 255, 255, .4); }
+
+/* Completed to-dos: three shown, the rest behind "Show more" */
+.todo-more { display: flex; flex-direction: column; }
+.todo-more summary { order: 2; list-style: none; cursor: pointer; align-self: flex-start; margin-top: 6px; padding: 5px 10px; border: 1px solid currentColor; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.todo-more summary::-webkit-details-marker { display: none; }
+.todo-more summary:hover, .todo-more summary:focus-visible { color: var(--dusk); }
+.todo-more .open, .todo-more[open] .closed { display: none; }
+.todo-more[open] .open { display: inline; }
+.todo-col.personal .todo-more summary, .todo-col.personal .todo-more summary:hover { color: #fff; }
