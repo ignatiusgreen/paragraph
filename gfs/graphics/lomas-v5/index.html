@@ -131,6 +131,9 @@ const LEAD=1.0,STEP=1.1,HOLD=6,FADE=.8,PAUSE={0:3.4,13:3.4};
 const AT=[LEAD];for(let i=1;i<D.length;i++)AT.push(AT[i-1]+STEP+(PAUSE[i-1]||0));
 const LAST=AT[D.length-1],DONE=LAST+STEP,PERIOD=DONE+HOLD;
 const nAt=t=>{let n=0;while(n<AT.length&&AT[n]<=t)n++;return n};
+const ORD=k=>k+(k%100>10&&k%100<14?'th':['th','st','nd','rd'][k%10]||'th');
+const QNAME={hh:'Happy Hardship',hp:'Happy Prosperity',uh:'Unhappy Hardship',up:'Unhappy Prosperity',ax:'Sits on a quadrant axis'};
+const noteFor=i=>{const d=D[i],sj=`${ORD(d[2])} on subjective flourishing`,ob=`${ORD(d[3])} on objective conditions`;return (d[3]<d[2]?ob+', '+sj:sj+', '+ob)+'. '+QNAME[d[5]]+'.'};
 const NOTE={0:['1st on subjective flourishing,','15th on objective conditions.'],13:['4th on objective conditions,','14th on subjective flourishing.']};
 const A=[240,102,13],M=[200,198,197],B=[104,112,101];
 const mix=r=>{const t=(r-1)/22,[P,Q,u]=t<.5?[A,M,t*2]:[M,B,(t-.5)*2];return P.map((a,i)=>Math.round(a+(Q[i]-a)*u))};
@@ -273,9 +276,9 @@ function drawGlobe(t,g){
    const u=cl(age/1.2);c.strokeStyle=`rgba(240,102,13,${.95*(1-u)*g})`;c.lineWidth=3.5;c.beginPath();c.arc(m.x,m.y,14+70*eo(u),0,7);c.stroke();
    c.fillStyle='#fff';c.beginPath();c.arc(m.x,m.y,6,0,7);c.fill()}}
  // feature card during a pause (Indonesia, Sweden): HTML overlay
- {let v=0,fi=-1;for(const k in PAUSE){const i=+k;if(n-1!==i)continue;fi=i;v=Math.max(0,Math.min(eo(cl((t-AT[i]-.35)/.5)),1-cl((t-(AT[i+1]-1.1))/.4)))}
+ {let v=0,fi=-1;if(n>0){const i=n-1,end=i<22?AT[i+1]:DONE+.5;fi=i;v=Math.max(0,Math.min(eo(cl((t-AT[i]-.12)/.28)),1-cl((t-(end-.22))/.2)))}
   const F=$('feature');F.style.opacity=(v*g).toFixed(3);F.style.transform=`translateY(${((1-v)*10).toFixed(1)}px)`;
-  if(fi>=0){$('fName').textContent=D[fi][1];$('fStats').textContent=`SFI ${pad(D[fi][2])} · OFI ${pad(D[fi][3])} · MEAN ≈ ${D[fi][4].toFixed(2)}`;$('fNote').textContent=NOTE[fi].join(' ')}
+  if(fi>=0){$('fName').textContent=D[fi][1];$('fStats').textContent=`SFI ${pad(D[fi][2])} · OFI ${pad(D[fi][3])} · MEAN ≈ ${D[fi][4].toFixed(2)}`;$('fNote').textContent=noteFor(fi)}
   $('gcode').textContent=n&&t<DONE?D[n-1][0]+' · '+D[n-1][1]:(t>=DONE?'23 places':'—')}
  c.globalAlpha=1;
 }
