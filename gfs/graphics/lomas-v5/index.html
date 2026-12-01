@@ -93,10 +93,10 @@ canvas{display:block}
   </div>
 
 
-  <div style="position:absolute;left:597px;top:52px;width:738px">
-    <div class="row" style="justify-content:space-between;padding:0 27px 0 63px"><span class="lab">SFI rank × OFI rank · 1 = best</span>
+  <div style="position:absolute;left:597px;top:52px;width:765px">
+    <div class="row" style="justify-content:space-between;padding:0 22px 0 63px"><span class="lab">SFI rank × OFI rank · 1 = best</span>
       <span class="row" style="gap:8px;font-size:12px;color:var(--mute)"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9,1 A8,8 0 0 0 9,17 Z" fill="#F2F2F2"/><path d="M9,1 A8,8 0 0 1 9,17 Z" fill="#6A6A6A"/></svg>Left half SFI rank, right half OFI rank · size ≈ population</span></div>
-    <svg id="quad" viewBox="0 0 820 810" style="width:738px;height:729px;margin-top:4px;overflow:visible" role="img" aria-label="Quadrant chart: SFI rank (subjective, vertical) against OFI rank (objective, horizontal) for 23 places"></svg>
+    <svg id="quad" viewBox="0 0 850 810" style="width:765px;height:729px;margin-top:4px;overflow:visible" role="img" aria-label="Quadrant chart: SFI rank (subjective, vertical) against OFI rank (objective, horizontal) for 23 places"></svg>
   </div>
   <div class="mono" style="position:absolute;left:72px;bottom:30px;font-size:10px;letter-spacing:.14em;color:var(--dim);display:none">.</div>
   <div id="ctrls" role="group" aria-label="Playback" style="position:absolute;right:72px;bottom:22px;display:flex;gap:6px;z-index:5">
@@ -152,7 +152,7 @@ const DPR=Math.min(2,window.devicePixelRatio||1)*(window.CAPTURE_DPR||1);
 function setup(c,w,h){c.width=w*DPR;c.height=h*DPR;const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);return x}
 
 /* ---------- quadrant chart (SVG) ---------- */
-const X0=70,X1=790,Y0=20,Y1=760,PX=58,PY=58;
+const X0=70,X1=820,Y0=20,Y1=760,PX=58,PY=58;
 const qx=o=>X0+PX+(23-o)/22*(X1-X0-2*PX), qy=s=>Y0+PY+(s-1)/22*(Y1-Y0-2*PY);
 const brad=p=>Math.max(5,Math.sqrt(p/1450)*62);
 const LEFT={EGY:1,KEN:1,TZA:1,DEU:1,JPN:1},INSIDE={CHN:1,IND:1};
