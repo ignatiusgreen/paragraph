@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GFS Graphics · Paragraph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a quiet screening-room index of data graphics.
+IDEA: a contact sheet of finished frames, black like the graphics themselves.
+PICTURE: each graphic's own final frame as a 16:9 thumbnail.
+COLOUR and TYPE: black ground, soft sage / mustard / clay / slate washes from the graphics; Figtree + JetBrains Mono.
+LAYOUT: title, then a grid of thumbnails that wraps to one column on a phone.
+*/
+:root{color-scheme:dark;--bg:#050505;--ink:#EDEEE8;--mute:#9A9C92;--dim:#64665E;--line:rgba(230,232,215,.09);--lime:#D6EF6A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 'Figtree',system-ui,sans-serif;min-height:100vh;
+ background:radial-gradient(900px 500px at 10% -10%,rgba(127,165,107,.10),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgba(232,149,90,.07),transparent 60%),var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(32px,6vw,88px) max(5vw,16px) 80px}
+.lab{font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+h1{margin:16px 0 10px;font-weight:600;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
+h1 span{font-weight:300;color:#B9D29A}
+.intro{margin:0;color:var(--mute);max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;margin-top:44px}
+.tile{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:rgba(22,23,21,.6);transition:border-color .2s,transform .2s}
+.tile:hover{border-color:rgba(214,239,106,.45);transform:translateY(-2px)}
+.tile:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.thumb{aspect-ratio:16/9;height:auto;background:#0b0b0a;display:block;width:100%;object-fit:cover;border-bottom:1px solid var(--line)}
+.meta{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px}
+.meta b{font-weight:600;font-size:19px;letter-spacing:-.01em}
+.meta small{color:var(--mute);font-size:14px}
+.meta .mono{font:400 11px/1.4 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--dim);margin-top:6px}
+.empty{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="lab">Global Flourishing Study</div>
+  <h1>Graphics <span>selector</span></h1>
+  <p class="intro">Animated data graphics from Wave 1 of the Global Flourishing Study. Choose one to open it full screen.</p>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+{
+// Add new graphics here: newest first.
+const GRAPHICS=[
+  {slug:'lomas-v1',title:'Lomas v1',desc:'Subjective rank × objective rank, 23 places',date:'Dec 2026'}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('grid').innerHTML=GRAPHICS.length?GRAPHICS.map(g=>`<a class="tile" href="/gfs/graphics/${esc(g.slug)}">
+  <img class="thumb" src="/gfs/graphics/${esc(g.slug)}/thumb.jpg" alt="${esc(g.title)} thumbnail" loading="lazy" width="1200" height="675">
+  <div class="meta"><b>${esc(g.title)}</b><small>${esc(g.desc)}</small><span class="mono">${esc(g.date.toUpperCase())}</span></div></a>`).join(''):'<p class="empty">No graphics yet.</p>';
+}
+</script>
+</body>
+</html>

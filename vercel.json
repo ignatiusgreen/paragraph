@@ -210,6 +210,14 @@
   ],
   "rewrites": [
     {
+      "source": "/gfs/graphics",
+      "destination": "/gfs/graphics/index.html"
+    },
+    {
+      "source": "/gfs/graphics/:slug",
+      "destination": "/gfs/graphics/:slug/index.html"
+    },
+    {
       "source": "/social-machines",
       "destination": "/social-machines/index.html"
     },
