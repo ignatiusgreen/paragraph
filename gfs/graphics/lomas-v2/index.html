@@ -12,34 +12,34 @@
 VOICE: a calm mission-control readout, black and blue, data arriving.
 IDEA: a dark operations dashboard watching a planet report in, country by country.
 PICTURE: a hex-dot globe that turns to each arriving country; an intake field filling with thousands of hexes.
-COLOUR and TYPE: swatch palette — black 0B0B0B, white F9F9F6, sand BCC1B9, green 5B7571, olive 8A8045, grey 5C5A57; olive = rank 1, green = rank 23; faint fabric grain; Figtree (Proxima Nova-style) + JetBrains Mono.
+COLOUR and TYPE: orange E65416, beige D8D6C9, grey 52555A, off-white F5F5F5, dark charcoal 303236; orange = rank 1, grey = rank 23; grainy gradient tiles; Figtree (Proxima Nova-style) + JetBrains Mono.
 LAYOUT: 16:9 stage; globe centred, glass cards left and right, one progress card under the globe.
 */
-:root{color-scheme:dark;--bg:#0B0B0B;--ink:#F9F9F6;--mute:#A0A49D;--dim:#6E6C68;--line:rgba(188,193,185,.10);--card:rgba(24,24,23,.62);--gold:#8A8045;--lime:#BCC1B9;--hh:#8A8045;--hp:#5B7571;--uh:#5C5A57;--up:#BCC1B9}
+:root{color-scheme:dark;--bg:#141517;--ink:#F5F5F5;--mute:#A9A79C;--dim:#6A6D72;--line:rgba(216,214,201,.10);--card:rgba(48,50,54,.50);--gold:#E65416;--lime:#D8D6C9;--hh:#E65416;--hp:#D8D6C9;--uh:#A46048;--up:#7B7E84}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
 body{font:15px/1.5 'Figtree',system-ui,sans-serif;letter-spacing:-.005em}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
- background:radial-gradient(900px 640px at 50% 52%,#151817 0%,#0D0D0D 55%,#0B0B0B 100%)}
-.t-sage{background:radial-gradient(130% 100% at 0% 0%,rgba(91,117,113,.22),rgba(91,117,113,0) 60%),var(--card)}
-.t-warm{background:radial-gradient(120% 110% at 100% 0%,rgba(138,128,69,.20),rgba(138,128,69,0) 62%),var(--card)}
-.t-slate{background:radial-gradient(120% 120% at 100% 100%,rgba(92,90,87,.30),rgba(92,90,87,0) 62%),var(--card)}
-.t-mustard{background:radial-gradient(120% 110% at 0% 100%,rgba(188,193,185,.09),rgba(188,193,185,0) 60%),var(--card)}
+ background:radial-gradient(900px 640px at 50% 52%,#1E1F23 0%,#161719 55%,#141517 100%)}
+.t-sage{background:radial-gradient(130% 100% at 0% 0%,rgba(216,214,201,.08),rgba(216,214,201,0) 60%),var(--card)}
+.t-warm{background:radial-gradient(120% 110% at 100% 0%,rgba(230,84,22,.16),rgba(230,84,22,0) 62%),var(--card)}
+.t-slate{background:radial-gradient(120% 120% at 100% 100%,rgba(82,85,90,.32),rgba(82,85,90,0) 62%),var(--card)}
+.t-mustard{background:radial-gradient(120% 110% at 0% 100%,rgba(230,84,22,.08),rgba(230,84,22,0) 60%),var(--card)}
 .card{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:22px;
  box-shadow:0 30px 60px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.04);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .lab{font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 .mono{font-family:'JetBrains Mono',monospace}
 .serif{font-family:'Figtree',system-ui,sans-serif;font-weight:400;letter-spacing:-.02em}
 h1{margin:0;font:600 46px/1.04 'Figtree',system-ui,sans-serif;letter-spacing:-.03em;text-wrap:balance}
-h1 i{font-style:normal;font-weight:300;color:#BCC1B9}
+h1 i{font-style:normal;font-weight:300;color:#E65416}
 .row{display:flex;align-items:center;gap:12px}
 .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .seg{display:flex;height:8px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.05);gap:3px}
 .seg span{display:block;height:100%;border-radius:4px;transition:none}
 canvas{display:block}
 .pop,.lbl{transform-box:fill-box;transform-origin:center}
-.cb{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:30px;min-width:30px;padding:0 8px;border-radius:15px;border:1px solid rgba(188,193,185,.12);background:rgba(24,24,23,.7);color:#A0A49D;font:500 11px 'JetBrains Mono',monospace;cursor:pointer}
-.cb:hover{color:#F9F9F6;border-color:rgba(188,193,185,.28)}.cb:focus-visible{outline:2px solid #F9F9F6;outline-offset:2px}
+.cb{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:30px;min-width:30px;padding:0 8px;border-radius:15px;border:1px solid rgba(216,214,201,.12);background:rgba(36,38,41,.7);color:#A9A79C;font:500 11px 'JetBrains Mono',monospace;cursor:pointer}
+.cb:hover{color:#F5F5F5;border-color:rgba(216,214,201,.28)}.cb:focus-visible{outline:2px solid #F5F5F5;outline-offset:2px}
 .cb svg{width:14px;height:14px;fill:currentColor}.cb svg path[fill=none]{fill:none}
 </style>
 </head>
@@ -55,7 +55,7 @@ canvas{display:block}
 
   <div class="card t-mustard" style="left:72px;top:304px;width:430px;padding:22px 26px">
     <div class="row" style="justify-content:space-between"><span class="lab">Places per quadrant</span><span class="mono" style="font-size:12px;color:var(--mute)"><span id="qtot">0</span> / 23</span></div>
-    <div class="seg" style="margin:18px 0 16px"><span id="sb-hh" style="background:var(--hh)"></span><span id="sb-hp" style="background:var(--hp)"></span><span id="sb-uh" style="background:var(--uh)"></span><span id="sb-up" style="background:var(--up)"></span><span id="sb-ax" style="background:#3A3937"></span></div>
+    <div class="seg" style="margin:18px 0 16px"><span id="sb-hh" style="background:var(--hh)"></span><span id="sb-hp" style="background:var(--hp)"></span><span id="sb-uh" style="background:var(--uh)"></span><span id="sb-up" style="background:var(--up)"></span><span id="sb-ax" style="background:#3A3C40"></span></div>
     <div id="qlist" style="display:flex;flex-direction:column;gap:9px"></div>
   </div>
 
@@ -75,7 +75,7 @@ canvas{display:block}
   <div class="card t-slate" style="left:1418px;top:64px;width:430px;height:460px;padding:22px 24px;overflow:hidden">
     <div class="row" style="justify-content:space-between;position:relative;z-index:2"><span class="lab">Live map</span><span class="mono" style="font-size:11px;color:var(--dim)" id="gcode">—</span></div>
     <canvas id="globe" style="position:absolute;left:5px;top:40px;width:420px;height:420px"></canvas>
-    <div id="feature" style="position:absolute;left:18px;right:18px;bottom:18px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(30,36,35,.92),rgba(11,11,11,.92));border:1px solid rgba(188,193,185,.16);opacity:0;z-index:3">
+    <div id="feature" style="position:absolute;left:18px;right:18px;bottom:18px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(60,40,32,.94),rgba(28,29,32,.94));border:1px solid rgba(216,214,201,.16);opacity:0;z-index:3">
       <div id="fName" style="font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1"></div>
       <div id="fStats" class="mono" style="font-size:12px;color:var(--lime);margin-top:6px"></div>
       <div id="fNote" style="font-size:14px;color:var(--mute);margin-top:8px;line-height:1.4"></div>
@@ -94,7 +94,7 @@ canvas{display:block}
 
   <div style="position:absolute;left:556px;top:58px;width:820px">
     <div class="row" style="justify-content:space-between;padding:0 30px 0 70px"><span class="lab">SFI rank × OFI rank · 1 = best</span>
-      <span class="row" style="gap:8px;font-size:12px;color:var(--mute)"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9,1 A8,8 0 0 0 9,17 Z" fill="#8A8045"/><path d="M9,1 A8,8 0 0 1 9,17 Z" fill="#5B7571"/></svg>Left half SFI rank, right half OFI rank · size ≈ population</span></div>
+      <span class="row" style="gap:8px;font-size:12px;color:var(--mute)"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9,1 A8,8 0 0 0 9,17 Z" fill="#E65416"/><path d="M9,1 A8,8 0 0 1 9,17 Z" fill="#52555A"/></svg>Left half SFI rank, right half OFI rank · size ≈ population</span></div>
     <svg id="quad" viewBox="0 0 820 810" style="width:820px;height:810px;margin-top:6px;overflow:visible" role="img" aria-label="Quadrant chart: SFI rank (subjective, vertical) against OFI rank (objective, horizontal) for 23 places"></svg>
   </div>
   <div class="mono" style="position:absolute;left:72px;bottom:30px;font-size:10px;letter-spacing:.14em;color:var(--dim);display:none">.</div>
@@ -126,13 +126,13 @@ const D=[
 ['GBR','United Kingdom',21,5,6.79,'up',54,-2,69],['TUR','Türkiye',22,15,6.34,'uh',39,35,86],
 ['JPN','Japan',23,1,5.90,'up',36,138,124]];
 const QN={hh:['Happy','Hardship'],hp:['Happy','Prosperity'],uh:['Unhappy','Hardship'],up:['Unhappy','Prosperity']};
-const QC={hh:'#8A8045',hp:'#5B7571',uh:'#5C5A57',up:'#BCC1B9'};
+const QC={hh:'#E65416',hp:'#D8D6C9',uh:'#A46048',up:'#7B7E84'};
 const LEAD=1.0,STEP=1.1,HOLD=6,FADE=.8,PAUSE={0:3.4,13:3.4};
 const AT=[LEAD];for(let i=1;i<D.length;i++)AT.push(AT[i-1]+STEP+(PAUSE[i-1]||0));
 const LAST=AT[D.length-1],DONE=LAST+STEP,PERIOD=DONE+HOLD;
 const nAt=t=>{let n=0;while(n<AT.length&&AT[n]<=t)n++;return n};
 const NOTE={0:['1st on subjective flourishing,','15th on objective conditions.'],13:['4th on objective conditions,','14th on subjective flourishing.']};
-const A=[138,128,69],B=[91,117,113],M=A.map((a,i)=>Math.round((a+B[i])/2));
+const A=[230,84,22],B=[82,85,90],M=[216,214,201];
 const mix=r=>{const t=(r-1)/22,[P,Q,u]=t<.5?[A,M,t*2]:[M,B,(t-.5)*2];return P.map((a,i)=>Math.round(a+(Q[i]-a)*u))};
 const rc=r=>'rgb('+mix(r).join(',')+')';
 const rca=(r,al)=>'rgba('+mix(r).join(',')+','+al+')';
@@ -157,43 +157,43 @@ const half=(x,y,r,c1,c2,op)=>`<path d="M${x},${y-r} A${r},${r} 0 0 0 ${x},${y+r}
  const lg=(id,x1,y1,x2,y2,st)=>`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${st.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${a*.5}"/>`).join('')}</linearGradient>`;
  const rg=(id,cx,cy,r,c,a)=>`<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}"><stop offset="0" stop-color="${c}" stop-opacity="${a*.5}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
  const G=4,W1=mx-X0-G,W2=X1-mx-G,H1=my-Y0-G,H2=Y1-my-G;
- const tile=(id,x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#0B0B0B"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="url(#${id}L)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="url(#${id}R)"/>`;
- let s=`<defs>
- ${lg('hhL',0,0,0,1,[[0,'#5C5A57',.35],[.55,'#8A8045',.45],[1,'#8A8045',.62]])}${rg('hhR','.62','.72','.6','#8A8045',.34)}
- ${lg('hpL',1,0,0,1,[[0,'#5B7571',.72],[.55,'#5B7571',.45],[1,'#BCC1B9',.16]])}${rg('hpR','.48','.55','.6','#5B7571',.34)}
- ${lg('uhL',0,0,0,1,[[0,'#5C5A57',.45],[.5,'#5C5A57',.6],[1,'#8A8045',.18]])}${rg('uhR','.45','.38','.55','#BCC1B9',.12)}
- ${lg('upL',0,0,0,1,[[0,'#5C5A57',.28],[.5,'#BCC1B9',.14],[1,'#BCC1B9',.30]])}${rg('upR','.62','.82','.6','#F9F9F6',.12)}
+ const tile=(id,x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#1A1B1E"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="url(#${id}L)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="url(#${id}R)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#F5F5F5" filter="url(#qgrain)" opacity=".22"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#000" filter="url(#qgrain2)" opacity=".28"/>`;
+ let s=`<defs><filter id="qgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed="3" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -.75" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/></filter><filter id="qgrain2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.05" numOctaves="2" seed="9" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.6 -.75" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/></filter>
+ ${lg('hhL',1,0,0,1,[[0,'#D8D6C9',.38],[.5,'#E65416',.42],[1,'#E65416',.80]])}${rg('hhR','.28','.78','.65','#E65416',.55)}
+ ${lg('hpL',1,0,0,1,[[0,'#D8D6C9',.55],[.6,'#D8D6C9',.28],[1,'#E65416',.22]])}${rg('hpR','.75','.25','.6','#F5F5F5',.22)}
+ ${lg('uhL',0,0,1,1,[[0,'#52555A',.70],[.6,'#52555A',.45],[1,'#E65416',.40]])}${rg('uhR','.82','.85','.6','#E65416',.32)}
+ ${lg('upL',0,0,0,1,[[0,'#303236',.95],[.6,'#52555A',.70],[1,'#52555A',.85]])}${rg('upR','.7','.85','.6','#D8D6C9',.18)}
  </defs>
  ${tile('hh',X0,Y0,W1,H1)}${tile('hp',mx+G,Y0,W2,H1)}${tile('uh',X0,my+G,W1,H2)}${tile('up',mx+G,my+G,W2,H2)}
- <g font-family="JetBrains Mono,monospace" font-size="11" fill="#6E6C68">
+ <g font-family="JetBrains Mono,monospace" font-size="11" fill="#6A6D72">
  ${[1,6,12,18,23].map(r=>`<text x="${X0-12}" y="${(qy(r)+4).toFixed(1)}" text-anchor="end">${r}</text><text x="${qx(r).toFixed(1)}" y="${Y1+20}" text-anchor="middle">${r}</text>`).join('')}
  <text x="${X1}" y="${Y1+42}" text-anchor="end" letter-spacing="1.6">OFI RANK · OBJECTIVE →</text>
  <text transform="translate(${X0-40} ${Y0}) rotate(-90)" text-anchor="end" letter-spacing="1.6">← SFI RANK · SUBJECTIVE</text></g>
  <g font-family="Figtree,system-ui,sans-serif" font-size="22">
- <text x="${X0+22}" y="${Y0+38}" fill="#F9F9F6"><tspan font-weight="300" fill-opacity=".72">Happy</tspan> <tspan font-weight="600">Hardship</tspan></text>
- <text x="${X1-22}" y="${Y0+38}" text-anchor="end" fill="#F9F9F6"><tspan font-weight="300" fill-opacity=".72">Happy</tspan> <tspan font-weight="600">Prosperity</tspan></text>
- <text x="${X0+22}" y="${Y1-22}" fill="#F9F9F6"><tspan font-weight="300" fill-opacity=".72">Unhappy</tspan> <tspan font-weight="600">Hardship</tspan></text>
- <text x="${X1-22}" y="${Y1-22}" text-anchor="end" fill="#F9F9F6"><tspan font-weight="300" fill-opacity=".72">Unhappy</tspan> <tspan font-weight="600">Prosperity</tspan></text></g>
- <circle id="qping" r="12" fill="none" stroke="#BCC1B9" stroke-width="2" opacity="0"/>`;
+ <text x="${X0+22}" y="${Y0+38}" fill="#F5F5F5"><tspan font-weight="300" fill-opacity=".72">Happy</tspan> <tspan font-weight="600">Hardship</tspan></text>
+ <text x="${X1-22}" y="${Y0+38}" text-anchor="end" fill="#F5F5F5"><tspan font-weight="300" fill-opacity=".72">Happy</tspan> <tspan font-weight="600">Prosperity</tspan></text>
+ <text x="${X0+22}" y="${Y1-22}" fill="#F5F5F5"><tspan font-weight="300" fill-opacity=".72">Unhappy</tspan> <tspan font-weight="600">Hardship</tspan></text>
+ <text x="${X1-22}" y="${Y1-22}" text-anchor="end" fill="#F5F5F5"><tspan font-weight="300" fill-opacity=".72">Unhappy</tspan> <tspan font-weight="600">Prosperity</tspan></text></g>
+ <circle id="qping" r="12" fill="none" stroke="#E65416" stroke-width="2" opacity="0"/>`;
  const order=D.map((d,i)=>i).sort((a,b)=>D[b][8]-D[a][8]);
  for(const i of order){const d=D[i],x=qx(d[3]).toFixed(1),y=qy(d[2]).toFixed(1),r=brad(d[8]);
   s+=`<g class="pop" data-i="${i}">${half(+x,+y,+r.toFixed(1),rc(d[2]),rc(d[3]),r>40?.55:r>18?.75:.95)}<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".8"/></g>`}
- s+='<g font-family="Figtree,system-ui,sans-serif" font-size="15" font-weight="500" fill="#F9F9F6">';
+ s+='<g font-family="Figtree,system-ui,sans-serif" font-size="15" font-weight="500" fill="#F5F5F5">';
  D.forEach((d,i)=>{const x=qx(d[3]),y=qy(d[2]),r=brad(d[8]),L=LEFT[d[0]],I=INSIDE[d[0]];
   const tx=I?x:L?x-r-7:x+r+7,anc=I?'middle':L?'end':'start';
-  s+=`<text class="lbl" data-i="${i}" x="${tx.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="${anc}"${d[0]=='IDN'?' fill="#F9F9F6"':''}>${d[1]}</text>`});
+  s+=`<text class="lbl" data-i="${i}" x="${tx.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="${anc}"${d[0]=='IDN'?' fill="#F5F5F5"':''}>${d[1]}</text>`});
  $('quad').innerHTML=s+'</g>';
 }
 /* ---------- mean strip (SVG) ---------- */
 const sx=o=>14+(23-o)/22*354, sy=m=>132-(m-5.5)/3*112;
 {
- let s=`<line x1="0" y1="${sy(7.16).toFixed(1)}" x2="382" y2="${sy(7.16).toFixed(1)}" stroke="rgba(188,193,185,.14)" stroke-dasharray="2 5"/>
- <line x1="${sx(12)}" y1="8" x2="${sx(12)}" y2="140" stroke="rgba(188,193,185,.14)" stroke-dasharray="2 5"/>
- <g font-family="JetBrains Mono,monospace" font-size="10" fill="#6E6C68"><text x="${sx(23)}" y="156" text-anchor="middle">23</text><text x="${sx(12)}" y="156" text-anchor="middle">OFI 12</text><text x="${sx(1)}" y="156" text-anchor="middle">1</text>
+ let s=`<line x1="0" y1="${sy(7.16).toFixed(1)}" x2="382" y2="${sy(7.16).toFixed(1)}" stroke="rgba(216,214,201,.14)" stroke-dasharray="2 5"/>
+ <line x1="${sx(12)}" y1="8" x2="${sx(12)}" y2="140" stroke="rgba(216,214,201,.14)" stroke-dasharray="2 5"/>
+ <g font-family="JetBrains Mono,monospace" font-size="10" fill="#6A6D72"><text x="${sx(23)}" y="156" text-anchor="middle">23</text><text x="${sx(12)}" y="156" text-anchor="middle">OFI 12</text><text x="${sx(1)}" y="156" text-anchor="middle">1</text>
  <text x="382" y="${(sy(7.16)-5).toFixed(1)}" text-anchor="end">avg 7.16</text></g>`;
  const TAG={IDN:-1,ISR:-1,TUR:1,JPN:-1};
  D.forEach((d,i)=>{const x=sx(d[3]),y=sy(d[4]),r=Math.max(2.6,Math.sqrt(d[8]/1450)*9);
-  let t='';if(d[0] in TAG){const up=TAG[d[0]]<0;t=`<text x="${x.toFixed(1)}" y="${(up?y-r-5:y+r+12).toFixed(1)}" text-anchor="${d[0]=='JPN'?'end':'middle'}" font-family="JetBrains Mono,monospace" font-size="10" fill="${d[0]=='IDN'?'#8A8045':'#C9D0F0'}">${d[0]} ${d[4].toFixed(2)}</text>`}
+  let t='';if(d[0] in TAG){const up=TAG[d[0]]<0;t=`<text x="${x.toFixed(1)}" y="${(up?y-r-5:y+r+12).toFixed(1)}" text-anchor="${d[0]=='JPN'?'end':'middle'}" font-family="JetBrains Mono,monospace" font-size="10" fill="${d[0]=='IDN'?'#E65416':'#C9D0F0'}">${d[0]} ${d[4].toFixed(2)}</text>`}
   s+=`<g class="pop" data-i="${i}">${half(+x.toFixed(1),+y.toFixed(1),+r.toFixed(1),rc(d[2]),rc(d[3]),r>6?.7:.95)}${t}</g>`});
  $('strip').innerHTML=s;
 }
@@ -226,13 +226,13 @@ function drawGlobe(t,g){
  const c=gx;c.clearRect(0,0,900,900);
  // halo rings
  c.globalAlpha=g;
- let h=c.createRadialGradient(CX,CY,R*.9,CX,CY,R*1.4);h.addColorStop(0,'rgba(91,117,113,.20)');h.addColorStop(.35,'rgba(188,193,185,.05)');h.addColorStop(1,'rgba(188,193,185,0)');
+ let h=c.createRadialGradient(CX,CY,R*.9,CX,CY,R*1.4);h.addColorStop(0,'rgba(230,84,22,.14)');h.addColorStop(.35,'rgba(216,214,201,.05)');h.addColorStop(1,'rgba(216,214,201,0)');
  c.fillStyle=h;c.beginPath();c.arc(CX,CY,R*1.4,0,7);c.fill();
- c.strokeStyle='rgba(188,193,185,.07)';c.lineWidth=1;c.beginPath();c.arc(CX,CY,R*1.22,0,7);c.stroke();
- c.strokeStyle='rgba(188,193,185,.04)';c.beginPath();c.arc(CX,CY,R*1.34,0,7);c.stroke();
+ c.strokeStyle='rgba(216,214,201,.07)';c.lineWidth=1;c.beginPath();c.arc(CX,CY,R*1.22,0,7);c.stroke();
+ c.strokeStyle='rgba(216,214,201,.04)';c.beginPath();c.arc(CX,CY,R*1.34,0,7);c.stroke();
  // sphere
  let s=c.createRadialGradient(CX-R*.38,CY-R*.42,R*.05,CX,CY,R);
- s.addColorStop(0,'#1F2726');s.addColorStop(.55,'#121514');s.addColorStop(1,'#0B0B0B');
+ s.addColorStop(0,'#34363B');s.addColorStop(.55,'#222327');s.addColorStop(1,'#141517');
  c.fillStyle=s;c.beginPath();c.arc(CX,CY,R,0,7);c.fill();
  const {lon,lat}=cam(t),l0=lon*Math.PI/180,p0=lat*Math.PI/180;
  const cL=Math.cos(l0),sL=Math.sin(l0),cP=Math.cos(p0),sP=Math.sin(p0);
@@ -252,15 +252,15 @@ function drawGlobe(t,g){
    hexPath(lit[o],px,py,rr);hexPath(glow[o],px,py,rr*2.2);
   }else{const b=Math.min(BANDS-1,Math.floor(z*BANDS));hexPath(base[b],px,py,r0*(.5+.5*z)*1.15)}
  }
- for(let b=0;b<BANDS;b++){c.fillStyle=`rgba(${110+b*15},${112+b*16},${106+b*15},${(.08+b*.06)*g})`;c.fill(base[b])}
+ for(let b=0;b<BANDS;b++){c.fillStyle=`rgba(${120+b*16},${118+b*16},${110+b*15},${(.08+b*.06)*g})`;c.fill(base[b])}
  for(let o=0;o<23;o++){if(!lit[o])continue;const age=t-arr(o),fl=Math.exp(-age*2.2);
   c.fillStyle=rca(D[o][2],(.10+.22*fl)*g);c.fill(glow[o]);
-  c.fillStyle=fl>.02?`rgba(249,249,246,${.9*fl*g})`:'rgba(0,0,0,0)';c.fill(lit[o]);
+  c.fillStyle=fl>.02?`rgba(245,245,245,${.9*fl*g})`:'rgba(0,0,0,0)';c.fill(lit[o]);
   c.globalAlpha=g*(1-.6*fl);c.fillStyle=rc(D[o][2]);c.fill(lit[o]);c.globalAlpha=g}
  // rim + terminator shade
- let sh=c.createRadialGradient(CX+R*.2,CY+R*.25,R*.5,CX,CY,R);sh.addColorStop(0,'rgba(11,11,11,0)');sh.addColorStop(1,'rgba(11,11,11,.55)');
+ let sh=c.createRadialGradient(CX+R*.2,CY+R*.25,R*.5,CX,CY,R);sh.addColorStop(0,'rgba(20,21,23,0)');sh.addColorStop(1,'rgba(20,21,23,.55)');
  c.fillStyle=sh;c.beginPath();c.arc(CX,CY,R,0,7);c.fill();
- let rim=c.createLinearGradient(CX-R,CY-R,CX+R,CY+R);rim.addColorStop(0,'rgba(188,193,185,.40)');rim.addColorStop(.5,'rgba(188,193,185,.12)');rim.addColorStop(1,'rgba(188,193,185,.04)');
+ let rim=c.createLinearGradient(CX-R,CY-R,CX+R,CY+R);rim.addColorStop(0,'rgba(216,214,201,.40)');rim.addColorStop(.5,'rgba(216,214,201,.12)');rim.addColorStop(1,'rgba(216,214,201,.04)');
  c.strokeStyle=rim;c.lineWidth=1.5;c.beginPath();c.arc(CX,CY,R,0,7);c.stroke();
  // markers for arrived countries
  const proj=(la,lo)=>{la*=Math.PI/180;lo*=Math.PI/180;const X=Math.cos(la)*Math.cos(lo),Y=Math.cos(la)*Math.sin(lo),Z=Math.sin(la);
@@ -270,7 +270,7 @@ function drawGlobe(t,g){
  // callout for the latest arrival
  if(n>0&&t<DONE){const i=n-1,m=proj(D[i][6],D[i][7]),age=t-arr(i);
   if(m.z>.08){
-   const u=cl(age/1.2);c.strokeStyle=`rgba(249,249,246,${.9*(1-u)*g})`;c.lineWidth=3.5;c.beginPath();c.arc(m.x,m.y,14+70*eo(u),0,7);c.stroke();
+   const u=cl(age/1.2);c.strokeStyle=`rgba(245,245,245,${.9*(1-u)*g})`;c.lineWidth=3.5;c.beginPath();c.arc(m.x,m.y,14+70*eo(u),0,7);c.stroke();
    c.fillStyle='#fff';c.beginPath();c.arc(m.x,m.y,6,0,7);c.fill()}}
  // feature card during a pause (Indonesia, Sweden): HTML overlay
  {let v=0,fi=-1;for(const k in PAUSE){const i=+k;if(n-1!==i)continue;fi=i;v=Math.max(0,Math.min(eo(cl((t-AT[i]-.35)/.5)),1-cl((t-(AT[i+1]-1.1))/.4)))}
@@ -290,22 +290,22 @@ for(let r=0;;r++){const y=HR+r*HH;if(y>IH-HR)break;for(let q=0;;q++){const x=HW/
 cells.sort((a,b)=>a.k-b.k);
 const FS=.4,FE=DONE-.2,NC=cells.length;cells.forEach((c,i)=>c.a=FS+(i/NC)*(FE-FS)+rnd()*.15);
 const TOTAL=200000;
-const vcol=v=>v>=8.3?[138,128,69]:v>=7.6?[188,193,185]:v>=6.6?[91,117,113]:[92,90,87];
+const vcol=v=>v>=8.3?[230,84,22]:v>=7.6?[216,214,201]:v>=6.6?[140,138,128]:[82,85,90];
 function drawIntake(t,g){
  const c=ix;c.clearRect(0,0,IW,IH);
  const faint=new Path2D();let filled=0;
  const groups={};
  for(const e of cells){if(t>=e.a){filled++;const col=vcol(e.v).join(',');(groups[col]||(groups[col]=new Path2D()));hexPath(groups[col],e.x,e.y,HR*.86)}else hexPath(faint,e.x,e.y,HR*.86)}
- c.fillStyle=`rgba(188,193,185,${.04*g})`;c.fill(faint);
+ c.fillStyle=`rgba(216,214,201,${.04*g})`;c.fill(faint);
  for(const k in groups){c.fillStyle=`rgba(${k},${.78*g})`;c.fill(groups[k])}
  // flashes + particles in flight
  for(const e of cells){const u=(t-e.a);
-  if(u>=0&&u<.5){c.fillStyle=`rgba(249,249,246,${(1-u/.5)*.8*g})`;c.beginPath();hexPath(c,e.x,e.y,HR*.86);c.fill()}
+  if(u>=0&&u<.5){c.fillStyle=`rgba(245,245,245,${(1-u/.5)*.8*g})`;c.beginPath();hexPath(c,e.x,e.y,HR*.86);c.fill()}
   else if(u<0&&u>-.9){const p=eio(1+u/.9),p2=eio(Math.max(0,1+(u-.07)/.9));
    const P=pp=>({x:e.sx+(e.x-e.sx)*pp,y:e.sy+(e.y-e.sy)*pp+Math.sin(pp*Math.PI)*e.bend});
    const a=P(p),b=P(p2);const cc=vcol(e.v);
    c.strokeStyle=`rgba(${cc.join(',')},${.75*g})`;c.lineWidth=1.2;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(a.x,a.y);c.stroke();
-   c.fillStyle=`rgba(249,249,246,${.9*g})`;c.fillRect(a.x-.8,a.y-.8,1.6,1.6)}}
+   c.fillStyle=`rgba(245,245,245,${.9*g})`;c.fillRect(a.x-.8,a.y-.8,1.6,1.6)}}
  const resp=Math.round(filled/NC*TOTAL);
  $('resp').textContent=filled>=NC?'200,000+':resp.toLocaleString('en-US');
  let rate=0;for(const e of cells)if(e.a<=t&&e.a>t-1)rate++;
