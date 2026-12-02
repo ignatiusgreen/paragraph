@@ -11,11 +11,11 @@
 /*
 VOICE: the Lomas v5 instrument sheet, applied to two report cards side by side.
 IDEA: mirror images. Indonesia flourishes on hard conditions; Sweden has the conditions but not the flourishing.
-PICTURE: paired rank rulers, one orange marker for Indonesia, one Parchment marker for Sweden, on the same 1–23 scale.
-COLOUR and TYPE: Autumn Leaf F0660D for Indonesia, Parchment for Sweden; Figtree + JetBrains Mono.
+PICTURE: paired rank rulers, one orange marker for Indonesia, one Slate green 718380 marker for Sweden, on the same 1–23 scale.
+COLOUR and TYPE: Autumn Leaf F0660D for Indonesia, Slate green 718380 for Sweden; Figtree + JetBrains Mono.
 LAYOUT: 16:9 stage; title, globe and quadrant left; index cards across the top; rank summary and head-to-head below.
 */
-:root{color-scheme:dark;--ink:#F9F2EE;--mute:#A9A7A6;--dim:#6E6C6B;--line:rgba(200,198,197,.20);--card:rgba(42,42,42,.30);--idn:#F0660D;--swe:#C8C6C5}
+:root{color-scheme:dark;--ink:#F9F2EE;--mute:#A9A7A6;--dim:#6E6C6B;--line:rgba(200,198,197,.20);--card:rgba(42,42,42,.30);--idn:#F0660D;--swe:#718380}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden}
 body{font:15px/1.5 'Figtree',system-ui,sans-serif}
@@ -123,7 +123,7 @@ const LAND=[831,-770,-1,829,-445,-1,827,-646,-1,825,-321,-1,824,-846,-1,820,-722
 </script>
 <script>
 {
-const T={ink:'#F9F2EE',swe:'#C8C6C5',tick:'#C8C6C5',track:'rgba(200,198,197,.12)',link:'rgba(249,242,238,.28)',base:'rgba(200,198,197,.22)',gfs:'rgba(200,198,197,.55)',rim:'rgba(255,255,255,.45)',g0:'#141414',g1:'#070707',g2:'#000',axis:'rgba(200,198,197,.35)',qbg:'rgba(42,42,42,.35)'};
+const T={ink:'#F9F2EE',swe:'#718380',tick:'#C8C6C5',track:'rgba(200,198,197,.12)',link:'rgba(249,242,238,.28)',base:'rgba(200,198,197,.22)',gfs:'rgba(200,198,197,.55)',rim:'rgba(255,255,255,.45)',g0:'#141414',g1:'#070707',g2:'#000',axis:'rgba(200,198,197,.35)',qbg:'rgba(42,42,42,.35)'};
 // Tables 14 (Indonesia) and 24 (Sweden), Lomas et al. — [label, IDN rank, SWE rank, IDN value, SWE value, footnote]
 const SUM=[
  ['SUBJECTIVE · GFS',[
