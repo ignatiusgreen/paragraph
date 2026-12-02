@@ -335,7 +335,7 @@ function drawIntake(t,g){
 function renderAt(t,fade){
  const g=fade?1-cl((t-(PERIOD-FADE))/FADE):1;
  const n=nAt(t);
- drawGlobe(t,g);drawIntake(t,g);
+ drawGlobe(window.GLOBE_FREEZE??t,g);drawIntake(t,g);
  for(const el of pops){const u=t-ATi[+el.dataset.i];el.style.opacity=(cl(u/.45)*g*dimf(+el.dataset.i)).toFixed(3);
   el.style.transform=u<=0?'scale(.15)':'scale('+(0.15+.85*back(cl(u/.75))).toFixed(4)+')'}
  for(const el of lbls){const u=eo(cl((t-ATi[+el.dataset.i]-.2)/.5));el.style.opacity=(u*g*dimf(+el.dataset.i)).toFixed(3)}
@@ -382,7 +382,7 @@ document.fonts.ready.then(()=>{
   try{sessionStorage.setItem('gfsdir',d)}catch(e){}
   if(reduce){location.href=href;return}
   $('ctrls').style.pointerEvents='none';
-  const t0=Math.max(0,t),D=Math.min(1100,Math.max(450,t0*120)),s0=performance.now(),ks=sorted(d);let out=false;
+  const t0=Math.max(0,t);window.GLOBE_FREEZE=t0;const D=Math.min(1100,Math.max(450,t0*120)),s0=performance.now(),ks=sorted(d);let out=false;
   const step=now=>{const u=Math.min(1,(now-s0)/D),e=u*u*(3-2*u);t=t0*(1-e);R(t);
    if(!out&&u>=.5){out=true;ks.forEach((el,i)=>el.animate([{filter:'opacity(1)',translate:'0 0'},{filter:'opacity(0)',translate:`${-Math.sign(d)*36}px 0`}],{duration:380,delay:i*40,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'}));
     setTimeout(()=>{location.href=href},380+ks.length*40+30)}
