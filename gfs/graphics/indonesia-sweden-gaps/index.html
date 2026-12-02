@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indonesia × Sweden · Biggest Gaps · Global Flourishing Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: the Lomas v5 instrument sheet, applied to two report cards side by side.
+IDEA: mirror images. Indonesia flourishes on hard conditions; Sweden has the conditions but not the flourishing.
+PICTURE: a vertical paired bar chart of mean domain scores, orange Indonesia beside Teal 70B2A7 Sweden, widest gaps first.
+COLOUR and TYPE: Autumn Leaf F0660D for Indonesia, Teal 70B2A7 for Sweden; Figtree + JetBrains Mono.
+LAYOUT: 16:9 stage; title and notes left, one large chart card right.
+*/
+:root{color-scheme:dark;--ink:#F9F2EE;--mute:#A9A7A6;--dim:#6E6C6B;--line:rgba(200,198,197,.20);--card:rgba(42,42,42,.30);--idn:#F0660D;--swe:#70B2A7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden}
+body{font:15px/1.5 'Figtree',system-ui,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1.5px) 0 0/24px 24px,#000}
+.card{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:4px}
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;border:1.5px solid var(--ink);pointer-events:none}
+.card::before{left:-6px;top:-6px;border-right:0;border-bottom:0}
+.card::after{right:-6px;bottom:-6px;border-left:0;border-top:0}
+.lab{font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.mono{font-family:'JetBrains Mono',monospace}
+.row{display:flex;align-items:center;gap:12px}
+.chip{display:inline-flex;font:500 12px/1 'JetBrains Mono',monospace;letter-spacing:.12em}
+.chip b{font-weight:500;padding:4px 7px;color:#000}
+.chip span{padding:3px 9px;border:1px solid rgba(255,255,255,.55);border-left:0}
+.rv{opacity:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.pair{display:grid;grid-template-columns:1fr 1px 1fr;gap:26px;margin-top:16px}
+.pair .sep{background:var(--line)}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.big{font:300 58px/1 'Figtree',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:8px}
+.rk{font:400 14px 'JetBrains Mono',monospace;color:var(--mute);margin-top:8px}
+.rk b{font-weight:500;font-size:20px}
+.gap{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font:400 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--mute)}
+.gap b{font-weight:500;color:var(--ink)}
+.grp{display:flex;align-items:center;justify-content:space-between;margin:14px 0 2px}
+.vr{display:grid;grid-template-columns:200px 1fr 84px;align-items:center;gap:14px;height:50px;border-bottom:1px solid rgba(200,198,197,.12)}
+.vr .n{font-size:15px;line-height:1.2}
+.vr .n sup{font:10px 'JetBrains Mono',monospace;color:var(--mute);margin-left:2px}
+.vr .s{display:flex;flex-direction:column;align-items:flex-end;font:400 14px/1.25 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.vr svg{width:100%;height:44px;overflow:visible}
+.vr.c{height:38px}.vr.c svg{height:38px}.vr.c .s{font-size:12.5px;line-height:1.2}.vr.c .n{font-size:14px}
+.tg{display:inline-block;font:500 9.5px/1 'JetBrains Mono',monospace;padding:3px 4px;margin-right:8px;vertical-align:1px}
+.gr{display:grid;grid-template-columns:24px 196px 1fr 92px;align-items:center;gap:12px;height:41px;border-bottom:1px solid rgba(200,198,197,.12)}
+.gr .i{font:500 11px 'JetBrains Mono',monospace;color:var(--dim)}.gr .n{font-size:15px;line-height:1.15}.gr .n small{display:block;font:400 10.5px 'JetBrains Mono',monospace;letter-spacing:.04em;margin-top:2px}
+.gr .tr{position:relative;height:8px;background:rgba(200,198,197,.12);border-radius:1px}.gr .bar{position:absolute;left:0;top:0;bottom:0;width:0}.gr .gv{position:absolute;top:-4px;font:500 13px 'JetBrains Mono',monospace;transform:translateX(8px)}
+.gr .d{display:flex;flex-direction:column;align-items:flex-end;font:400 12.5px/1.25 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.cb{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:30px;min-width:30px;padding:0 8px;border-radius:3px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.7);color:#A9A7A6;font:500 11px 'JetBrains Mono',monospace;cursor:pointer}
+.cb:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}.cb:focus-visible{outline:2px solid #F0660D;outline-offset:2px}
+.cb svg{width:14px;height:14px;fill:currentColor}.cb svg path[fill=none]{fill:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1}}
+a.cb{text-decoration:none;box-sizing:border-box}a.cb.off{opacity:.3;pointer-events:none}.cb-sep{width:1px;align-self:stretch;margin:4px 4px;background:currentColor;opacity:.18}
+</style>
+<!--navfx--><script>(function(){var h=document.documentElement;if(/[?&]capture/.test(location.search)||window.CAPTURE)h.classList.add('live');setTimeout(function(){h.classList.add('live')},4000)})()</script>
+<style>html:not(.live) #stage>:not(#ctrls){filter:opacity(0)}@view-transition{navigation:auto}</style>
+<link rel="prefetch" href="/gfs/graphics/indonesia-sweden">
+</head>
+<body>
+<div id="stage">
+  <div class="mono" style="position:absolute;right:72px;top:30px;font-size:10px;letter-spacing:.14em;color:var(--dim)">SOURCE: LOMAS ET AL., "A COMPARATIVE 'REPORT CARD' WELLBEING ASSESSMENT OF 22 COUNTRIES IN THE GLOBAL FLOURISHING STUDY", TABLE 1</div>
+
+  <div style="position:absolute;left:72px;top:66px;width:440px" class="rv" data-a="0">
+    <div class="lab">Global Flourishing Study · Country comparison</div>
+    <div style="font:600 64px/1 'Figtree',sans-serif;letter-spacing:-.035em;margin-top:16px">Where they<br>differ most</div>
+    <div style="font:600 30px/1.1 'Figtree',sans-serif;letter-spacing:-.02em;margin-top:14px"><span style="color:var(--idn)">Indonesia</span> <span style="font-weight:300;color:var(--mute)">×</span> <span style="color:var(--swe)">Sweden</span></div>
+    <div style="margin-top:16px;font-size:18px;font-weight:300;color:var(--mute);line-height:1.45">Mean scores on the five flourishing domains with the widest rank gap between the two countries. Bars start at zero.</div>
+  </div>
+
+  <div class="card rv" data-a=".3" style="left:72px;top:470px;width:440px;height:236px;padding:20px 24px">
+    <div class="lab">Overall · Secure Flourish Index</div>
+    <div class="row" style="justify-content:space-between;margin-top:18px;height:58px;border-bottom:1px solid var(--line)">
+      <span class="row" style="gap:10px;font-size:18px"><span class="dot" style="background:var(--idn);width:12px;height:12px"></span>Indonesia</span>
+      <span class="mono" style="font-size:13px;color:var(--mute)"><span style="font-size:28px;color:var(--idn)" class="cnt" data-to="8.10" data-d="2">0.00</span> · #01</span>
+    </div>
+    <div class="row" style="justify-content:space-between;height:58px;border-bottom:1px solid var(--line)">
+      <span class="row" style="gap:10px;font-size:18px"><span class="dot" style="background:var(--swe);width:12px;height:12px"></span>Sweden</span>
+      <span class="mono" style="font-size:13px;color:var(--mute)"><span style="font-size:28px;color:var(--swe)" class="cnt" data-to="7.10" data-d="2">0.00</span> · #14</span>
+    </div>
+    <div style="font-size:12px;color:var(--dim);margin-top:12px">0–10 scale · rank of 23 GFS places</div>
+  </div>
+
+  <div class="card rv" data-a=".5" style="left:72px;top:730px;width:440px;height:286px;padding:20px 24px">
+    <div class="lab">Reading the gaps</div>
+    <div style="margin-top:16px;font-size:17px;line-height:1.5;font-weight:300">Indonesia leads on <span style="color:var(--idn);font-weight:500">four of five</span> domains, by 1.22 to 1.84 points.</div>
+    <div style="margin-top:12px;font-size:17px;line-height:1.5;font-weight:300">Sweden leads only on <span style="color:var(--swe);font-weight:500">financial &amp; material security</span>, by 1.09 points, where it ranks 1st of 23.</div>
+    <div class="mono" style="margin-top:14px;font-size:11px;letter-spacing:.06em;color:var(--dim)">ORDERED BY RANK GAP, WIDEST FIRST</div>
+  </div>
+
+  <div class="card rv" data-a=".2" style="left:566px;top:64px;width:1282px;height:952px;padding:22px 28px">
+    <div class="row" style="justify-content:space-between"><span class="lab">Mean score by flourishing domain · 0–10</span>
+      <span class="row mono" style="gap:18px;font-size:12px;color:var(--mute)"><span class="row" style="gap:7px"><span style="width:14px;height:14px;background:var(--idn);display:inline-block"></span>INDONESIA</span><span class="row" style="gap:7px"><span style="width:14px;height:14px;background:var(--swe);display:inline-block"></span>SWEDEN</span></span></div>
+    <svg id="chart" viewBox="0 0 1226 870" style="width:1226px;height:870px;margin-top:14px;overflow:visible" role="img" aria-label="Paired bar chart of mean scores for Indonesia and Sweden on five flourishing domains"></svg>
+  </div>
+
+  <div id="ctrls" role="group" aria-label="Playback and navigation" style="position:absolute;right:72px;bottom:22px;display:flex;gap:6px;z-index:5">
+    <a class="cb" id="c-first" href="/gfs/graphics/lomas-v5" aria-label="First slide: Subjective × Objective" title="First slide"><svg viewBox="0 0 16 16"><path d="M4 3.5v9M11.5 3.5 7 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="cb" id="c-prev" href="/gfs/graphics/indonesia-sweden" aria-label="Previous: Indonesia × Sweden" title="Previous: Indonesia × Sweden"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prev</span></a><span class="cb-sep" aria-hidden="true"></span>
+    <button class="cb" id="c-back" aria-label="Back 3 seconds" title="Back 3s"><svg viewBox="0 0 16 16"><path d="M8 3.5a4.5 4.5 0 1 1-4.3 5.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M3.2 2.6v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>3</span></button>
+    <button class="cb" id="c-play" aria-label="Pause"></button>
+    <button class="cb" id="c-fwd" aria-label="Forward 3 seconds" title="Forward 3s"><span>3</span><svg viewBox="0 0 16 16"><path d="M8 3.5a4.5 4.5 0 1 0 4.3 5.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12.8 2.6v3.6H9.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="cb" id="c-replay" aria-label="Replay" title="Replay"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M4.2 1.8v2.8H7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="cb-sep" aria-hidden="true"></span><a class="cb off" id="c-next" aria-disabled="true" aria-label="Next graphic"><span>Next</span><svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+</div>
+
+<script>
+{
+const T={ink:'#F9F2EE',swe:'#70B2A7',dim:'#6E6C6B',grid:'rgba(200,198,197,.12)',axis:'rgba(200,198,197,.35)'};
+// Table 1, Lomas et al. — [domain, IDN rank, SWE rank, IDN mean, SWE mean]; the five widest rank gaps
+const G=[
+ ['Meaning & purpose',1,20,8.70,6.86],
+ ['Character & virtue',1,20,8.49,7.27],
+ ['Physical & mental health',2,19,8.43,6.80],
+ ['Close social relationships',1,16,8.68,7.23],
+ ['Financial & material security',10,1,6.27,7.36]];
+const pad=n=>String(n).padStart(2,'0');
+const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const $=id=>document.getElementById(id);
+const L=64,Rr=1216,TOP=96,BASE=706,H=BASE-TOP,y=v=>BASE-v/10*H,GW=(Rr-L)/G.length,BW=78,GAPB=14;
+const AT=i=>1.0+i*.28;
+{
+ let s=`<g font-family="JetBrains Mono,monospace" font-size="12" fill="${T.dim}">`;
+ for(let v=0;v<=10;v+=2)s+=`<line x1="${L}" x2="${Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${v?T.grid:T.axis}" ${v?'stroke-dasharray="2 6"':''}/><text x="${L-14}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ s+='</g>';
+ G.forEach(([n,ri,rs,vi,vs],i)=>{
+  const cx=L+GW*i+GW/2,xi=cx-GAPB/2-BW,xs=cx+GAPB/2,idnLead=vi>vs,top=Math.min(y(vi),y(vs))-64,gap=Math.abs(vi-vs).toFixed(2),rg=Math.abs(ri-rs);
+  s+=`<g class="grpb" data-i="${i}">
+   <rect class="bi" x="${xi}" width="${BW}" y="${BASE}" height="0" fill="#F0660D" data-v="${vi}"/>
+   <rect class="bs" x="${xs}" width="${BW}" y="${BASE}" height="0" fill="${T.swe}" data-v="${vs}"/>
+   <text class="vi" x="${xi+BW/2}" y="${BASE-10}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="20" fill="#F0660D" data-v="${vi}">0.00</text>
+   <text class="vs" x="${xs+BW/2}" y="${BASE-10}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="20" fill="${T.swe}" data-v="${vs}">0.00</text>
+   <g class="gp" opacity="0"><path d="M${xi+BW/2} ${top+16} V${top} H${xs+BW/2} V${top+16}" fill="none" stroke="${idnLead?'#F0660D':T.swe}" stroke-width="1.5"/>
+    <text x="${cx}" y="${top-12}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" letter-spacing=".5" fill="${T.ink}">Δ ${gap} · ${rg} PLACES</text></g>
+   <text x="${xi+BW/2}" y="${BASE+30}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" fill="#F0660D">#${pad(ri)}</text>
+   <text x="${xs+BW/2}" y="${BASE+30}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" fill="${T.swe}">#${pad(rs)}</text>
+   <text x="${cx}" y="${BASE+66}" text-anchor="middle" font-family="Figtree,sans-serif" font-size="18" fill="${T.ink}">${n.split(' ').length>2?n.split(' ').slice(0,-1).join(' '):n.split(' ')[0]}</text>
+   ${n.split(' ').length>1?`<text x="${cx}" y="${BASE+90}" text-anchor="middle" font-family="Figtree,sans-serif" font-size="18" fill="${T.ink}">${n.split(' ').slice(-1)}</text>`:''}
+   <text x="${cx}" y="${BASE+124}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" letter-spacing=".8" fill="${idnLead?'#F0660D':T.swe}">${idnLead?'INDONESIA':'SWEDEN'} AHEAD</text>
+  </g>`});
+ s+=`<text x="${L}" y="${BASE+30}" text-anchor="end" dx="-14" font-family="JetBrains Mono,monospace" font-size="11" fill="${T.dim}">RANK</text>`;
+ $('chart').innerHTML=s;
+}
+const rvs=[...document.querySelectorAll('.rv')],cnts=[...document.querySelectorAll('.cnt')],grps=[...document.querySelectorAll('.grpb')];
+const END=4.6;
+function renderAt(t){
+  for(const el of rvs){const u=eo(cl((t-+el.dataset.a)/.5));el.style.opacity=u.toFixed(3);el.style.transform=`translateY(${((1-u)*8).toFixed(1)}px)`}
+  for(const el of cnts){const to=+el.dataset.to,d=+el.dataset.d,u=eo(cl((t-.6)/1.2));el.textContent=(to*u).toFixed(d)}
+  for(const g of grps){const i=+g.dataset.i,a=AT(i);
+    for(const [b,v,dl] of [['.bi','.vi',0],['.bs','.vs',.12]]){const r=g.querySelector(b),tx=g.querySelector(v),val=+r.dataset.v,u=eio(cl((t-a-dl)/.9)),hv=val*u,yy=y(hv);
+      r.setAttribute('y',yy.toFixed(1));r.setAttribute('height',(BASE-yy).toFixed(1));tx.setAttribute('y',(yy-10).toFixed(1));tx.textContent=hv.toFixed(2);tx.setAttribute('opacity',cl((t-a)/.3).toFixed(3))}
+    g.querySelector('.gp').setAttribute('opacity',eo(cl((t-a-1.0)/.45)).toFixed(3));
+    g.style.opacity=cl((t-a+.3)/.3).toFixed(3)}
+}
+window.renderAt=renderAt;window.SINGLE=END+1;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=(innerWidth-1920*s)/2+'px';st.style.top=(innerHeight-1080*s)/2+'px'}
+addEventListener('resize',fit);fit();
+const capture=/[?&]capture/.test(location.search);
+document.fonts.ready.then(()=>{
+  if(capture){renderAt(0);window.READY=true;return}
+  let reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  let t=reduce?END:0,playing=!reduce,last=null;const pb=$('c-play');
+  const setIcon=()=>{pb.innerHTML=playing?'<svg viewBox="0 0 16 16"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg>':'<svg viewBox="0 0 16 16"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z"/></svg>';pb.setAttribute('aria-label',playing?'Pause':'Play')};
+  const seek=v=>{t=Math.max(0,Math.min(END,v));renderAt(t)};
+  pb.onclick=()=>{if(!playing&&t>=END)t=0;playing=!playing;last=null;setIcon()};
+  $('c-back').onclick=()=>seek(t-3);$('c-fwd').onclick=()=>seek(t+3);
+  $('c-replay').onclick=()=>{t=0;playing=true;last=null;setIcon();renderAt(0)};
+  addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();pb.click()}else if(e.code==='Home'){e.preventDefault();if(!e.repeat)$('c-first').click()}else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();if(!e.repeat)$(e.code==='ArrowLeft'?'c-prev':'c-next').click()}});
+ // navfx: slide transitions. Exit rewinds the timeline and drifts panels off; entry drifts panels on, then the build plays.
+ const R=v=>renderAt(v,false),H=document.documentElement;
+ const kids=[...$('stage').children].filter(e=>e.id!=='ctrls');
+ const sorted=d=>{const k=kids.map(e=>[e,e.offsetLeft+e.offsetTop*.5]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);return d<0?k.reverse():k};
+ let dir=0;try{dir=+sessionStorage.getItem('gfsdir')||0;sessionStorage.removeItem('gfsdir')}catch(e){}
+ const enter=cb=>{H.classList.add('live');if(reduce){cb();return}
+  sorted(dir||1).forEach((el,i)=>el.animate([{filter:'opacity(0)',translate:`${Math.sign(dir)*36}px ${dir?0:12}px`},{filter:'opacity(1)',translate:'0 0'}],{duration:560,delay:i*50,easing:'cubic-bezier(.16,.8,.24,1)',fill:'backwards'}));
+  setTimeout(cb,dir?300:200)};
+ let leaving=false;
+ const leave=(href,d)=>{if(leaving)return;leaving=true;playing=false;setIcon();
+  try{sessionStorage.setItem('gfsdir',d)}catch(e){}
+  if(reduce){location.href=href;return}
+  $('ctrls').style.pointerEvents='none';
+  const t0=Math.max(0,t),D=Math.min(1100,Math.max(450,t0*120)),s0=performance.now(),ks=sorted(d);let out=false;
+  const step=now=>{const u=Math.min(1,(now-s0)/D),e=u*u*(3-2*u);t=t0*(1-e);R(t);
+   if(!out&&u>=.5){out=true;ks.forEach((el,i)=>el.animate([{filter:'opacity(1)',translate:'0 0'},{filter:'opacity(0)',translate:`${-Math.sign(d)*36}px 0`}],{duration:380,delay:i*40,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'}));
+    setTimeout(()=>{location.href=href},380+ks.length*40+30)}
+   if(u<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step)};
+ [['c-first',-2],['c-prev',-1],['c-next',1]].forEach(([id,d])=>{const a=$(id);if(a&&a.getAttribute('href'))a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();leave(a.href,d)})});
+ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+  setIcon();renderAt(t);
+  const loop=ts=>{if(playing){if(last!==null)t+=(ts-last)/1000;last=ts;if(t>=END){t=END;playing=false;setIcon()}renderAt(t)}else last=null;requestAnimationFrame(loop)};R(t);enter(()=>{last=null;requestAnimationFrame(loop)});
+});
+}
+</script>
+</body>
+</html>
