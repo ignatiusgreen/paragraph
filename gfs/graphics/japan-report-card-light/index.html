@@ -198,7 +198,7 @@ document.fonts.ready.then(()=>{
   pb.onclick=()=>{if(!playing&&t>=END)t=0;playing=!playing;last=null;setIcon()};
   $('c-back').onclick=()=>seek(t-3);$('c-fwd').onclick=()=>seek(t+3);
   $('c-replay').onclick=()=>{t=0;playing=true;last=null;setIcon();renderAt(0)};
-  addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();pb.click()}else if(e.code==='ArrowLeft')seek(t-3);else if(e.code==='ArrowRight')seek(t+3)});
+  addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();pb.click()}else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();if(!e.repeat)$(e.code==='ArrowLeft'?'c-prev':'c-next').click()}});
  // navfx: slide transitions. Exit rewinds the timeline and drifts panels off; entry drifts panels on, then the build plays.
  const R=v=>renderAt(v,false),H=document.documentElement;
  const kids=[...$('stage').children].filter(e=>e.id!=='ctrls');
