@@ -41,7 +41,7 @@ body{font:15px/1.5 'Figtree',system-ui,sans-serif}
 .gap{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font:400 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--mute)}
 .gap b{font-weight:500;color:var(--ink)}
 .grp{display:flex;align-items:center;justify-content:space-between;margin:14px 0 2px}
-.vr{display:grid;grid-template-columns:200px 1fr 84px;align-items:center;gap:14px;height:50px;border-bottom:1px solid rgba(200,198,197,.12)}
+.vr{display:grid;grid-template-columns:200px 1fr 84px;align-items:center;gap:14px;height:46px;border-bottom:1px solid rgba(200,198,197,.12)}
 .vr .n{font-size:15px;line-height:1.2}
 .vr .n sup{font:10px 'JetBrains Mono',monospace;color:var(--mute);margin-left:2px}
 .vr .s{display:flex;flex-direction:column;align-items:flex-end;font:400 14px/1.25 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
@@ -65,7 +65,7 @@ a.cb{text-decoration:none;box-sizing:border-box}a.cb.off{opacity:.3;pointer-even
 </head>
 <body>
 <div id="stage">
-  <div class="mono" style="position:absolute;right:72px;top:30px;font-size:10px;letter-spacing:.14em;color:var(--dim)">SOURCE: LOMAS ET AL., "A COMPARATIVE 'REPORT CARD' WELLBEING ASSESSMENT OF 22 COUNTRIES IN THE GLOBAL FLOURISHING STUDY", TABLES 1, 14 AND 24</div>
+  <div class="mono" style="position:absolute;right:72px;top:30px;font-size:10px;letter-spacing:.14em;color:var(--dim)">SOURCE: LOMAS ET AL., "A COMPARATIVE 'REPORT CARD' WELLBEING ASSESSMENT OF 22 COUNTRIES IN THE GLOBAL FLOURISHING STUDY", TABLES 14 AND 24</div>
 
   <div style="position:absolute;left:72px;top:66px;width:460px" class="rv" data-a="0">
     <div class="lab">Global Flourishing Study · Country comparison</div>
@@ -105,14 +105,12 @@ a.cb{text-decoration:none;box-sizing:border-box}a.cb.off{opacity:.3;pointer-even
   </div>
 
   <div class="card" style="left:566px;top:326px;width:620px;height:648px;padding:20px 26px"><div id="colA"></div></div>
-  <div class="card" style="left:1228px;top:326px;width:620px;height:268px;padding:18px 26px"><div id="colG"></div></div>
-  <div class="card" style="left:1228px;top:614px;width:620px;height:360px;padding:16px 26px"><div id="colB"></div></div>
+  <div class="card" style="left:1228px;top:326px;width:620px;height:648px;padding:20px 26px"><div id="colB"></div></div>
 
-  <div class="mono rv" data-a="3.8" style="position:absolute;left:566px;top:990px;width:1060px;font-size:10.5px;line-height:1.5;color:var(--dim)">* Sweden ranked jointly with Hong Kong. † Table 14 lists Indonesia as also 1st on hope but gives no score. ‡ 100 minus the published unemployment rate (Indonesia 3.30, Sweden 8.53); ranks unchanged. Domain ranks and means from Table 1. Ranks are among the 23 GFS places (01 is the top rank); scores as published, units vary by variable.</div>
+  <div class="mono rv" data-a="3.8" style="position:absolute;left:566px;top:990px;width:1060px;font-size:10.5px;line-height:1.5;color:var(--dim)">* Sweden ranked jointly with Hong Kong. † Table 14 lists Indonesia as also 1st on hope but gives no score. ‡ 100 minus the published unemployment rate (Indonesia 3.30, Sweden 8.53); ranks unchanged.  Ranks are among the 23 GFS places (01 is the top rank); scores as published, units vary by variable.</div>
 
   <div id="ctrls" role="group" aria-label="Playback and navigation" style="position:absolute;right:72px;bottom:22px;display:flex;gap:6px;z-index:5">
-    <a class="cb" id="c-first" href="/gfs/graphics/lomas-v5" aria-label="First slide: Subjective × Objective" title="First slide"><svg viewBox="0 0 16 16"><path d="M4 3.5v9M11.5 3.5 7 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    <a class="cb" id="c-prev" href="/gfs/graphics/indonesia-report-card" aria-label="Previous: Indonesia" title="Previous: Indonesia"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prev</span></a><span class="cb-sep" aria-hidden="true"></span>
+    <a class="cb" id="c-first" href="/gfs/graphics/lomas-v5" aria-label="First slide: Subjective × Objective" title="First slide"><svg viewBox="0 0 16 16"><path d="M4 3.5v9M11.5 3.5 7 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="cb" id="c-prev" href="/gfs/graphics/indonesia-report-card" aria-label="Previous: Indonesia" title="Previous: Indonesia"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prev</span></a><span class="cb-sep" aria-hidden="true"></span>
     <button class="cb" id="c-back" aria-label="Back 3 seconds" title="Back 3s"><svg viewBox="0 0 16 16"><path d="M8 3.5a4.5 4.5 0 1 1-4.3 5.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M3.2 2.6v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>3</span></button>
     <button class="cb" id="c-play" aria-label="Pause"></button>
     <button class="cb" id="c-fwd" aria-label="Forward 3 seconds" title="Forward 3s"><span>3</span><svg viewBox="0 0 16 16"><path d="M8 3.5a4.5 4.5 0 1 0 4.3 5.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12.8 2.6v3.6H9.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -127,37 +125,30 @@ const LAND=[831,-770,-1,829,-445,-1,827,-646,-1,825,-321,-1,824,-846,-1,820,-722
 {
 const T={ink:'#F9F2EE',swe:'#70B2A7',tick:'#C8C6C5',track:'rgba(200,198,197,.12)',link:'rgba(249,242,238,.28)',base:'rgba(200,198,197,.22)',gfs:'rgba(200,198,197,.55)',rim:'rgba(255,255,255,.45)',g0:'#141414',g1:'#070707',g2:'#000',axis:'rgba(200,198,197,.35)',qbg:'rgba(42,42,42,.35)'};
 // Tables 14 (Indonesia) and 24 (Sweden), Lomas et al. — [label, IDN rank, SWE rank, IDN value, SWE value, footnote]
-const SUM=[
- ['SUBJECTIVE · GFS',[
+// Tables 14 (Indonesia) and 24 (Sweden), Lomas et al. — [label, IDN rank, SWE rank, IDN value, SWE value, footnote]
+const LEFT=[
+ ['SUBJECTIVE · SUMMARY',[
   ['Secure Flourish Index',1,14,'8.10','7.10'],
   ['Mean rank, all variables',1,15,'5.72','12.92'],
   ['SD of rank',12,23,'5.97','7.44'],
   ['Wave 2 SFI',1,8,'7.94','7.11'],
   ['SFI standard deviation',2,12,'1.35','1.54']]],
- ['OBJECTIVE · NON-GFS',[
+ ['SUBJECTIVE · ON BOTH REPORT CARDS',[
+  ['Purpose',1,21,'8.88','6.65'],
+  ['Hope',1,22,'—','7.26','†']]]];
+const RIGHT=[
+ ['OBJECTIVE · SUMMARY',[
   ['Objective Flourishing Index',16,4,'103.68','40.57'],
   ['Mean rank, all variables',14,3,'14.75','5.63'],
   ['SD of rank',10,19,'4.77','6.46']]],
- ['COMBINED',[
-  ['SFI/OFI mean rank',5,6,'8.5','9','*']]]];
-// Variables that appear on both countries' top-5 / bottom-5 lists
-const H2H=[
- ['SUBJECTIVE · GFS',[
-  ['Purpose',1,21,'8.88','6.65'],
-  ['Hope',1,22,'—','7.26','†']]],
- ['OBJECTIVE · NON-GFS',[
+ ['OBJECTIVE · ON BOTH REPORT CARDS',[
   ['Marriage rate',2,16,'7.6','3.6'],
   ['GDP growth',7,22,'5.05','-0.31'],
   ['Labour force employed',9,21,'96.70','91.47','‡'],
   ['Air quality',20,2,'35.50','5.30'],
-  ['Education spending',22,1,'1.28','7.57']]]];
-// Table 1, Lomas et al. — the five flourishing domains with the widest rank gap. [domain, IDN rank, SWE rank, IDN mean, SWE mean]
-const GAPS=[
- ['Meaning & purpose',1,20,'8.70','6.86'],
- ['Character & virtue',1,20,'8.49','7.27'],
- ['Physical & mental health',2,19,'8.43','6.80'],
- ['Close social relationships',1,16,'8.68','7.23'],
- ['Financial & material security',10,1,'6.27','7.36']];
+  ['Education spending',22,1,'1.28','7.57']]],
+ ['COMBINED',[
+  ['SFI/OFI mean rank',5,6,'8.5','9','*']]]];
 const pad=n=>String(n).padStart(2,'0');
 const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const $=id=>document.getElementById(id);
@@ -168,7 +159,7 @@ let delay=1.1;
 function rows(groups,compact){
   let h='';
   groups.forEach(([g,rs],gi)=>{
-    if(!compact)h+=`<div class="grp rv" data-a="${delay.toFixed(2)}" style="margin-top:${gi?16:0}px"><span class="chip"><b style="background:${g.startsWith('SUBJ')?'#F0660D':g.startsWith('OBJ')?'#C8C6C5':'#687065'};color:${g.startsWith('SUBJ')?'#000':g.startsWith('OBJ')?'#000':'#F9F2EE'}">${g[0]}</b><span>${g}</span></span><span class="mono" style="font-size:10px;color:var(--dim)">${gi?'':'RANK 23 ← → 01'}</span></div>`;
+    if(!compact)h+=`<div class="grp rv" data-a="${delay.toFixed(2)}" style="margin-top:${gi?12:0}px"><span class="chip"><b style="background:${g.startsWith('SUBJ')?'#F0660D':g.startsWith('OBJ')?'#C8C6C5':'#687065'};color:${g.startsWith('SUBJ')?'#000':g.startsWith('OBJ')?'#000':'#F9F2EE'}">${g[0]}</b><span>${g}</span></span><span class="mono" style="font-size:10px;color:var(--dim)">${gi?'':'RANK 23 ← → 01'}</span></div>`;
     if(!compact)delay+=.12;
     const cy=compact?19:22,ty1=compact?7:9,ty2=compact?37:43;
     for(const [n,ri,rs2,vi,vs,f] of rs){
@@ -187,20 +178,9 @@ function rows(groups,compact){
   return h;
 }
 const legend=`<span class="row mono" style="gap:14px;font-size:11px;color:var(--mute)"><span class="row" style="gap:6px"><span class="dot" style="background:#F0660D"></span>IDN</span><span class="row" style="gap:6px"><span class="dot" style="background:${T.swe}"></span>SWE</span></span>`;
-$('colA').innerHTML=`<div class="row rv" data-a="1" style="justify-content:space-between;margin-bottom:10px"><span class="lab">Report card summary · rank of 23</span>${legend}</div>`+rows(SUM);
+$('colA').innerHTML=`<div class="row rv" data-a="1" style="justify-content:space-between;margin-bottom:10px"><span class="lab">Subjective (GFS) · rank of 23</span>${legend}</div>`+rows(LEFT);
 delay=1.2;
-{
- let h=`<div class="row rv" data-a="1.05" style="justify-content:space-between;margin-bottom:8px"><span class="lab">Where they differ most · flourishing domains</span><span class="mono" style="font-size:10px;color:var(--dim)">RANK GAP · PLACES OF 22</span></div>`;
- GAPS.forEach(([n,ri,rs,vi,vs],j)=>{const g=Math.abs(ri-rs),idn=ri<rs,col=idn?'#F0660D':T.swe;
-  h+=`<div class="gr rv" data-a="${delay.toFixed(2)}"><span class="i">${pad(j+1)}</span>
-   <span class="n">${n}<small style="color:${col}">${idn?'Indonesia':'Sweden'} ahead</small></span>
-   <span class="tr"><span class="bar" data-w="${(g/22*100).toFixed(2)}" data-a="${delay.toFixed(2)}" style="background:${col}"></span><span class="gv" data-a="${delay.toFixed(2)}" data-g="${g}" style="color:${col}">${g}</span></span>
-   <span class="d"><span><span style="color:#F0660D">${pad(ri)}</span> · <span style="color:${T.swe}">${pad(rs)}</span></span><span><span style="color:#F0660D">${vi}</span> · <span style="color:${T.swe}">${vs}</span></span></span></div>`;
-  delay+=.12});
- $('colG').innerHTML=h;
-}
-delay=2.0;
-$('colB').innerHTML=`<div class="row rv" data-a="1.15" style="justify-content:space-between;margin-bottom:4px"><span class="lab">Head to head · on both report cards</span><span class="mono" style="font-size:10px;color:var(--dim)">INDONESIA AHEAD ON <span style="color:var(--ink)">5 OF 7</span></span></div>`+rows(H2H,1);
+$('colB').innerHTML=`<div class="row rv" data-a="1.05" style="justify-content:space-between;margin-bottom:10px"><span class="lab">Objective (non-GFS) · rank of 23</span>${legend}</div>`+rows(RIGHT);
 
 /* ---- mini quadrant (Lomas axes: OFI rank 23 → 1 left to right, SFI rank 1 at top) ---- */
 {

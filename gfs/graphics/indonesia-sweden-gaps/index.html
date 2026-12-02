@@ -64,13 +64,13 @@ a.cb{text-decoration:none;box-sizing:border-box}a.cb.off{opacity:.3;pointer-even
 </head>
 <body>
 <div id="stage">
-  <div class="mono" style="position:absolute;right:72px;top:30px;font-size:10px;letter-spacing:.14em;color:var(--dim)">SOURCE: LOMAS ET AL., "A COMPARATIVE 'REPORT CARD' WELLBEING ASSESSMENT OF 22 COUNTRIES IN THE GLOBAL FLOURISHING STUDY", TABLE 1</div>
+  <div class="mono" style="position:absolute;right:72px;top:30px;font-size:10px;letter-spacing:.14em;color:var(--dim)">SOURCE: LOMAS ET AL., "A COMPARATIVE 'REPORT CARD' WELLBEING ASSESSMENT OF 22 COUNTRIES IN THE GLOBAL FLOURISHING STUDY", TABLES 1, 14 AND 24</div>
 
   <div style="position:absolute;left:72px;top:66px;width:440px" class="rv" data-a="0">
     <div class="lab">Global Flourishing Study · Country comparison</div>
     <div style="font:600 64px/1 'Figtree',sans-serif;letter-spacing:-.035em;margin-top:16px">Where they<br>differ most</div>
     <div style="font:600 30px/1.1 'Figtree',sans-serif;letter-spacing:-.02em;margin-top:14px"><span style="color:var(--idn)">Indonesia</span> <span style="font-weight:300;color:var(--mute)">×</span> <span style="color:var(--swe)">Sweden</span></div>
-    <div style="margin-top:16px;font-size:18px;font-weight:300;color:var(--mute);line-height:1.45">Mean scores on the five flourishing domains with the widest rank gap between the two countries. The scale starts at 5 to show the gaps more clearly.</div>
+    <div style="margin-top:16px;font-size:18px;font-weight:300;color:var(--mute);line-height:1.45">Top: mean scores on the five flourishing domains with the widest rank gap, on a scale from 5. Bottom: the seven measures on both report cards, by rank.</div>
   </div>
 
   <div class="card rv" data-a=".3" style="left:72px;top:470px;width:440px;height:236px;padding:20px 24px">
@@ -90,17 +90,18 @@ a.cb{text-decoration:none;box-sizing:border-box}a.cb.off{opacity:.3;pointer-even
     <div class="lab">Reading the gaps</div>
     <div style="margin-top:16px;font-size:17px;line-height:1.5;font-weight:300">Indonesia leads on <span style="color:var(--idn);font-weight:500">four of five</span> domains, by 1.22 to 1.84 points.</div>
     <div style="margin-top:12px;font-size:17px;line-height:1.5;font-weight:300">Sweden leads only on <span style="color:var(--swe);font-weight:500">financial &amp; material security</span>, by 1.09 points, where it ranks 1st of 23.</div>
-    <div class="mono" style="margin-top:14px;font-size:11px;letter-spacing:.06em;color:var(--dim)">ORDERED BY RANK GAP, WIDEST FIRST</div>
+    <div style="margin-top:12px;font-size:17px;line-height:1.5;font-weight:300">Head to head, Indonesia ranks ahead on <span style="color:var(--idn);font-weight:500">5 of 7</span> measures.</div>
   </div>
 
   <div class="card rv" data-a=".2" style="left:566px;top:64px;width:1282px;height:952px;padding:22px 28px">
-    <div class="row" style="justify-content:space-between"><span class="lab">Mean score by flourishing domain · 0–10 scale, axis from 5</span>
+    <div class="row" style="justify-content:space-between"><span class="lab">Indonesia × Sweden · domains and report-card measures</span>
       <span class="row mono" style="gap:18px;font-size:12px;color:var(--mute)"><span class="row" style="gap:7px"><span style="width:14px;height:14px;background:var(--idn);display:inline-block"></span>INDONESIA</span><span class="row" style="gap:7px"><span style="width:14px;height:14px;background:var(--swe);display:inline-block"></span>SWEDEN</span></span></div>
     <svg id="chart" viewBox="0 0 1226 870" style="width:1226px;height:870px;margin-top:14px;overflow:visible" role="img" aria-label="Paired bar chart of mean scores for Indonesia and Sweden on five flourishing domains"></svg>
   </div>
 
   <div id="ctrls" role="group" aria-label="Playback and navigation" style="position:absolute;right:72px;bottom:22px;display:flex;gap:6px;z-index:5">
-    <a class="cb" id="c-first" href="/gfs/graphics/lomas-v5" aria-label="First slide: Subjective × Objective" title="First slide"><svg viewBox="0 0 16 16"><path d="M4 3.5v9M11.5 3.5 7 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="cb" id="c-prev" href="/gfs/graphics/indonesia-sweden" aria-label="Previous: Indonesia × Sweden" title="Previous: Indonesia × Sweden"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prev</span></a><span class="cb-sep" aria-hidden="true"></span>
+    <a class="cb" id="c-first" href="/gfs/graphics/lomas-v5" aria-label="First slide: Subjective × Objective" title="First slide"><svg viewBox="0 0 16 16"><path d="M4 3.5v9M11.5 3.5 7 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a class="cb" id="c-prev" href="/gfs/graphics/indonesia-sweden" aria-label="Previous: Indonesia × Sweden" title="Previous: Indonesia × Sweden"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prev</span></a><span class="cb-sep" aria-hidden="true"></span>
     <button class="cb" id="c-back" aria-label="Back 3 seconds" title="Back 3s"><svg viewBox="0 0 16 16"><path d="M8 3.5a4.5 4.5 0 1 1-4.3 5.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M3.2 2.6v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>3</span></button>
     <button class="cb" id="c-play" aria-label="Pause"></button>
     <button class="cb" id="c-fwd" aria-label="Forward 3 seconds" title="Forward 3s"><span>3</span><svg viewBox="0 0 16 16"><path d="M8 3.5a4.5 4.5 0 1 0 4.3 5.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12.8 2.6v3.6H9.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -121,40 +122,68 @@ const G=[
 const pad=n=>String(n).padStart(2,'0');
 const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const $=id=>document.getElementById(id);
-const L=64,Rr=1216,TOP=96,BASE=706,H=BASE-TOP,y=v=>BASE-(v-5)/5*H,V0=5,GW=(Rr-L)/G.length,BW=78,GAPB=14;
-const AT=i=>1.0+i*.28;
+// Head to head: variables on both report cards (Tables 14 and 24) — [label, IDN rank, SWE rank, IDN value, SWE value, note]
+const HH=[
+ ['Purpose',1,21,'8.88','6.65'],
+ ['Hope',1,22,'—','7.26','†'],
+ ['Marriage rate',2,16,'7.6','3.6'],
+ ['GDP growth',7,22,'5.05','-0.31'],
+ ['Labour force employed',9,21,'96.70','91.47','‡'],
+ ['Air quality',20,2,'35.50','5.30','§'],
+ ['Education spending',22,1,'1.28','7.57']];
+const L=64,Rr=1216,mono='font-family="JetBrains Mono,monospace"',fig='font-family="Figtree,sans-serif"';
+// panel A: domain means, axis 5–10
+const TOP=58,BASE=356,H=BASE-TOP,y=v=>BASE-(v-5)/5*H,V0=5,GW=(Rr-L)/G.length,BW=70,GAPB=12;
+// panel B: head-to-head ranks, bar height = 24 - rank (taller is better)
+const TOP2=566,BASE2=748,H2=BASE2-TOP2,yr=r=>BASE2-(24-r)/23*H2,GW2=(Rr-L)/HH.length,BW2=44,GAPB2=8;
+const AT=i=>1.0+i*.24,AT2=i=>2.4+i*.16;
+const words=n=>{const w=n.split(' ');if(w.length<2)return [n];const k=w.length>2?w.length-1:1;return [w.slice(0,k).join(' '),w.slice(k).join(' ')]};
 {
- let s=`<g font-family="JetBrains Mono,monospace" font-size="12" fill="${T.dim}">`;
- for(let v=5;v<=10;v+=1)s+=`<line x1="${L}" x2="${Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${v>5?T.grid:T.axis}" ${v>5?'stroke-dasharray="2 6"':''}/><text x="${L-14}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
- s+=`<path d="M${L-8} ${BASE+4} l8 -6 l8 6" fill="none" stroke="${T.axis}" stroke-width="1.5"/><path d="M${L-8} ${BASE+10} l8 -6 l8 6" fill="none" stroke="${T.axis}" stroke-width="1.5"/>`;
- s+='</g>';
+ let s=`<g ${mono} font-size="11" letter-spacing="1.6" fill="${T.dim}"><text x="0" y="16">A · FLOURISHING DOMAINS · MEAN SCORE, AXIS FROM 5</text><text x="0" y="${TOP2-44}">B · HEAD TO HEAD · ON BOTH REPORT CARDS · BAR HEIGHT = RANK OF 23, TALLER IS BETTER</text></g>`;
+ s+=`<line x1="0" x2="${Rr}" y1="${TOP2-74}" y2="${TOP2-74}" stroke="${T.grid}"/>`;
+ s+=`<g ${mono} font-size="12" fill="${T.dim}">`;
+ for(let v=5;v<=10;v++)s+=`<line x1="${L}" x2="${Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${v>5?T.grid:T.axis}" ${v>5?'stroke-dasharray="2 6"':''}/><text x="${L-14}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ for(const r of [1,6,12,18,23])s+=`<line x1="${L}" x2="${Rr}" y1="${yr(r)}" y2="${yr(r)}" stroke="${T.grid}" stroke-dasharray="2 6"/><text x="${L-14}" y="${yr(r)+4}" text-anchor="end">#${pad(r)}</text>`;
+ s+=`<line x1="${L}" x2="${Rr}" y1="${BASE2}" y2="${BASE2}" stroke="${T.axis}"/></g>`;
+ s+=`<path d="M${L-8} ${BASE+4} l8 -6 l8 6 M${L-8} ${BASE+10} l8 -6 l8 6" fill="none" stroke="${T.axis}" stroke-width="1.5"/>`;
  G.forEach(([n,ri,rs,vi,vs],i)=>{
-  const cx=L+GW*i+GW/2,xi=cx-GAPB/2-BW,xs=cx+GAPB/2,idnLead=vi>vs,top=Math.min(y(vi),y(vs))-64,gap=Math.abs(vi-vs).toFixed(2),rg=Math.abs(ri-rs);
-  s+=`<g class="grpb" data-i="${i}">
+  const cx=L+GW*i+GW/2,xi=cx-GAPB/2-BW,xs=cx+GAPB/2,lead=vi>vs,top=Math.min(y(vi),y(vs))-60,gap=Math.abs(vi-vs).toFixed(2),rg=Math.abs(ri-rs),[l1,l2]=words(n);
+  s+=`<g class="grpb" data-i="${i}" data-p="a">
    <rect class="bi" x="${xi}" width="${BW}" y="${BASE}" height="0" fill="#F0660D" data-v="${vi}"/>
    <rect class="bs" x="${xs}" width="${BW}" y="${BASE}" height="0" fill="${T.swe}" data-v="${vs}"/>
-   <text class="vi" x="${xi+BW/2}" y="${BASE-10}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="20" fill="#F0660D" data-v="${vi}">0.00</text>
-   <text class="vs" x="${xs+BW/2}" y="${BASE-10}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="20" fill="${T.swe}" data-v="${vs}">0.00</text>
-   <g class="gp" opacity="0"><path d="M${xi+BW/2} ${top+16} V${top} H${xs+BW/2} V${top+16}" fill="none" stroke="${idnLead?'#F0660D':T.swe}" stroke-width="1.5"/>
-    <text x="${cx}" y="${top-12}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" letter-spacing=".5" fill="${T.ink}">Δ ${gap} · ${rg} PLACES</text></g>
-   <text x="${xi+BW/2}" y="${BASE+30}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" fill="#F0660D">#${pad(ri)}</text>
-   <text x="${xs+BW/2}" y="${BASE+30}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" fill="${T.swe}">#${pad(rs)}</text>
-   <text x="${cx}" y="${BASE+66}" text-anchor="middle" font-family="Figtree,sans-serif" font-size="18" fill="${T.ink}">${n.split(' ').length>2?n.split(' ').slice(0,-1).join(' '):n.split(' ')[0]}</text>
-   ${n.split(' ').length>1?`<text x="${cx}" y="${BASE+90}" text-anchor="middle" font-family="Figtree,sans-serif" font-size="18" fill="${T.ink}">${n.split(' ').slice(-1)}</text>`:''}
-   <text x="${cx}" y="${BASE+124}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" letter-spacing=".8" fill="${idnLead?'#F0660D':T.swe}">${idnLead?'INDONESIA':'SWEDEN'} AHEAD</text>
+   <text class="vi" x="${xi+BW/2}" y="${BASE-10}" text-anchor="middle" ${mono} font-size="19" fill="#F0660D">0.00</text>
+   <text class="vs" x="${xs+BW/2}" y="${BASE-10}" text-anchor="middle" ${mono} font-size="19" fill="${T.swe}">0.00</text>
+   <g class="gp" opacity="0"><path d="M${xi+BW/2} ${top+14} V${top} H${xs+BW/2} V${top+14}" fill="none" stroke="${lead?'#F0660D':T.swe}" stroke-width="1.5"/>
+    <text x="${cx}" y="${top-10}" text-anchor="middle" ${mono} font-size="12.5" letter-spacing=".5" fill="${T.ink}">Δ ${gap} · ${rg} PLACES</text></g>
+   <text x="${xi+BW/2}" y="${BASE+24}" text-anchor="middle" ${mono} font-size="13" fill="#F0660D">#${pad(ri)}</text>
+   <text x="${xs+BW/2}" y="${BASE+24}" text-anchor="middle" ${mono} font-size="13" fill="${T.swe}">#${pad(rs)}</text>
+   <text x="${cx}" y="${BASE+52}" text-anchor="middle" ${fig} font-size="17" fill="${T.ink}">${l1}</text>${l2?`<text x="${cx}" y="${BASE+73}" text-anchor="middle" ${fig} font-size="17" fill="${T.ink}">${l2}</text>`:''}
+   <text x="${cx}" y="${BASE+98}" text-anchor="middle" ${mono} font-size="10.5" letter-spacing=".8" fill="${lead?'#F0660D':T.swe}">${lead?'INDONESIA':'SWEDEN'} AHEAD</text>
   </g>`});
- s+=`<text x="${L}" y="${BASE+30}" text-anchor="end" dx="-14" font-family="JetBrains Mono,monospace" font-size="11" fill="${T.dim}">RANK</text>`;
+ HH.forEach(([n,ri,rs,vi,vs,f],i)=>{
+  const cx=L+GW2*i+GW2/2,xi=cx-GAPB2/2-BW2,xs=cx+GAPB2/2,[l1,l2]=words(n);
+  s+=`<g class="grpb" data-i="${i}" data-p="b">
+   <rect class="bi" x="${xi}" width="${BW2}" y="${BASE2}" height="0" fill="#F0660D" data-r="${ri}"/>
+   <rect class="bs" x="${xs}" width="${BW2}" y="${BASE2}" height="0" fill="${T.swe}" data-r="${rs}"/>
+   <text class="vi" x="${xi+BW2/2}" y="${BASE2-8}" text-anchor="middle" ${mono} font-size="13" fill="#F0660D">#${pad(ri)}</text>
+   <text class="vs" x="${xs+BW2/2}" y="${BASE2-8}" text-anchor="middle" ${mono} font-size="13" fill="${T.swe}">#${pad(rs)}</text>
+   <text x="${cx}" y="${BASE2+24}" text-anchor="middle" ${fig} font-size="15" fill="${T.ink}">${l1}${f&&!l2?f:''}</text>${l2?`<text x="${cx}" y="${BASE2+42}" text-anchor="middle" ${fig} font-size="15" fill="${T.ink}">${l2}${f||''}</text>`:''}
+   <text x="${cx}" y="${BASE2+66}" text-anchor="middle" ${mono} font-size="12"><tspan fill="#F0660D">${vi}</tspan><tspan fill="${T.dim}"> · </tspan><tspan fill="${T.swe}">${vs}</tspan></text>
+  </g>`});
+ s+=`<text x="${L}" y="${BASE+24}" dx="-14" text-anchor="end" ${mono} font-size="10.5" fill="${T.dim}">RANK</text>`;
+ s+=`<text x="0" y="866" ${mono} font-size="10.5" fill="${T.dim}">Values as published, units vary. † Indonesia also 1st on hope; no score published. ‡ 100 minus unemployment rate. § Pollution reading: lower ranks better.</text>`;
  $('chart').innerHTML=s;
 }
 const rvs=[...document.querySelectorAll('.rv')],cnts=[...document.querySelectorAll('.cnt')],grps=[...document.querySelectorAll('.grpb')];
-const END=4.6;
+const END=5.6;
 function renderAt(t){
   for(const el of rvs){const u=eo(cl((t-+el.dataset.a)/.5));el.style.opacity=u.toFixed(3);el.style.transform=`translateY(${((1-u)*8).toFixed(1)}px)`}
   for(const el of cnts){const to=+el.dataset.to,d=+el.dataset.d,u=eo(cl((t-.6)/1.2));el.textContent=(to*u).toFixed(d)}
-  for(const g of grps){const i=+g.dataset.i,a=AT(i);
-    for(const [b,v,dl] of [['.bi','.vi',0],['.bs','.vs',.12]]){const r=g.querySelector(b),tx=g.querySelector(v),val=+r.dataset.v,u=eio(cl((t-a-dl)/.9)),hv=V0+(val-V0)*u,yy=y(hv);
-      r.setAttribute('y',yy.toFixed(1));r.setAttribute('height',(BASE-yy).toFixed(1));tx.setAttribute('y',(yy-10).toFixed(1));tx.textContent=hv.toFixed(2);tx.setAttribute('opacity',cl((t-a)/.3).toFixed(3))}
-    g.querySelector('.gp').setAttribute('opacity',eo(cl((t-a-1.0)/.45)).toFixed(3));
+  for(const g of grps){const i=+g.dataset.i,b=g.dataset.p=='b',a=b?AT2(i):AT(i);
+    for(const [bk,vk,dl] of [['.bi','.vi',0],['.bs','.vs',.1]]){const r=g.querySelector(bk),tx=g.querySelector(vk),u=eio(cl((t-a-dl)/(b?.7:.9)));let yy;
+      if(b){yy=BASE2-(BASE2-yr(+r.dataset.r))*u}else{const val=+r.dataset.v,hv=V0+(val-V0)*u;yy=y(hv);tx.textContent=hv.toFixed(2)}
+      r.setAttribute('y',yy.toFixed(1));r.setAttribute('height',((b?BASE2:BASE)-yy).toFixed(1));tx.setAttribute('y',(yy-(b?8:10)).toFixed(1));tx.setAttribute('opacity',cl((t-a-dl-(b?.4:0))/.3).toFixed(3))}
+    const gp=g.querySelector('.gp');if(gp)gp.setAttribute('opacity',eo(cl((t-a-1.0)/.45)).toFixed(3));
     g.style.opacity=cl((t-a+.3)/.3).toFixed(3)}
 }
 window.renderAt=renderAt;window.SINGLE=END+1;
