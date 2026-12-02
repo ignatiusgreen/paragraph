@@ -10,10 +10,10 @@
 <style>
 /*
 VOICE: a quiet screening-room index of data graphics.
-IDEA: a contact sheet of finished frames, black like the graphics themselves.
-PICTURE: each graphic's own final frame as a 16:9 thumbnail.
-COLOUR and TYPE: black ground, soft sage / mustard / clay / slate washes from the graphics; Figtree + JetBrains Mono.
-LAYOUT: title, then a grid of thumbnails that wraps to one column on a phone.
+IDEA: a contact sheet sorted into folders, black like the graphics themselves.
+PICTURE: each folder shows a fanned stack of its own thumbnails; inside, a grid of final frames.
+COLOUR and TYPE: black ground, soft sage / clay washes from the graphics, lime accent; Figtree + JetBrains Mono.
+LAYOUT: title, three folders; a folder opens to a thumbnail grid with a breadcrumb back.
 */
 :root{color-scheme:dark;--bg:#050505;--ink:#EDEEE8;--mute:#9A9C92;--dim:#64665E;--line:rgba(230,232,215,.09);--lime:#D6EF6A}
 *{box-sizing:border-box;min-width:0}
@@ -25,7 +25,13 @@ body{font:16px/1.55 'Figtree',system-ui,sans-serif;min-height:100vh;
 h1{margin:16px 0 10px;font-weight:600;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
 h1 span{font-weight:300;color:#B9D29A}
 .intro{margin:0;color:var(--mute);max-width:60ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;margin-top:44px}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:28px;font:500 13px 'JetBrains Mono',monospace;letter-spacing:.06em;min-height:40px}
+.crumb a{color:var(--mute);text-decoration:none;padding:10px 0}
+.crumb a:hover{color:var(--ink)}
+.crumb a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.crumb b{font-weight:500;color:var(--ink)}
+.crumb .sep{color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;margin-top:20px}
 .tile{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:rgba(22,23,21,.6);transition:border-color .2s,transform .2s}
 .tile:hover{border-color:rgba(214,239,106,.45);transform:translateY(-2px)}
 .tile:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
@@ -34,40 +40,79 @@ h1 span{font-weight:300;color:#B9D29A}
 .meta b{font-weight:600;font-size:19px;letter-spacing:-.01em}
 .meta small{color:var(--mute);font-size:14px}
 .meta .mono{font:400 11px/1.4 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--dim);margin-top:6px}
+.stack{position:relative;aspect-ratio:16/10;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));border-bottom:1px solid var(--line);overflow:hidden}
+.stack img{position:absolute;width:62%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 30px -12px rgba(0,0,0,.85);transition:transform .25s}
+.stack img:nth-child(1){left:6%;top:26%;transform:rotate(-6deg)}
+.stack img:nth-child(2){left:32%;top:12%;transform:rotate(5deg)}
+.stack img:nth-child(3){left:19%;top:36%;transform:rotate(-1deg)}
+.folder:hover .stack img:nth-child(1){transform:rotate(-9deg) translateX(-8px)}
+.folder:hover .stack img:nth-child(2){transform:rotate(8deg) translateX(8px)}
+.ftitle{display:flex;align-items:center;gap:9px}
+.ftitle svg{width:20px;height:20px;flex:none;color:var(--lime)}
+.count{font:500 12px 'JetBrains Mono',monospace;color:var(--mute);border:1px solid var(--line);border-radius:12px;padding:2px 9px;margin-left:auto}
 .empty{color:var(--dim)}
-@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.tile,.stack img{transition:none}.tile:hover{transform:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <div class="lab">Global Flourishing Study</div>
   <h1>Graphics <span>selector</span></h1>
-  <p class="intro">Animated data graphics from Wave 1 of the Global Flourishing Study. Choose one to open it full screen.</p>
+  <p class="intro">Animated data graphics from Wave 1 of the Global Flourishing Study. Open a folder, then choose a graphic to view it full screen.</p>
+  <nav class="crumb" id="crumb" aria-label="Breadcrumb"></nav>
   <div class="grid" id="grid"></div>
 </main>
 <script>
 {
-// Add new graphics here: newest first.
+// Folders shown on the landing view, in this order.
+const FOLDERS=[
+  {id:'graphics-light',key:'light',name:'Graphics Light',desc:'Current graphics on a white background'},
+  {id:'graphics-dark',key:'dark',name:'Graphics Dark',desc:'Current graphics on a black background'},
+  {id:'old-versions',key:'old',name:'Old Versions',desc:'Earlier design explorations'}
+];
+// Add new graphics here with folder 'light', 'dark' or 'old'. Newest first within a folder.
 const GRAPHICS=[
-  {slug:'japan-report-card-light',title:'Japan Report Card · Light',desc:'Strengths and weaknesses, Table 16 of the Lomas report-card paper, white background',date:'Dec 2026'},
-  {slug:'japan-report-card',title:'Japan Report Card',desc:'Strengths and weaknesses, Table 16 of the Lomas report-card paper',date:'Dec 2026'},
-  {slug:'mexico-report-card-light',title:'Mexico Report Card · Light',desc:'Strengths and weaknesses, Table 18 of the Lomas report-card paper, white background',date:'Dec 2026'},
-  {slug:'mexico-report-card',title:'Mexico Report Card',desc:'Strengths and weaknesses, Table 18 of the Lomas report-card paper',date:'Dec 2026'},
-  {slug:'indonesia-report-card-light',title:'Indonesia Report Card · Light',desc:'Strengths and weaknesses, Table 14 of the Lomas report-card paper, white background',date:'Dec 2026'},
-  {slug:'indonesia-report-card',title:'Indonesia Report Card',desc:'Strengths and weaknesses, Table 14 of the Lomas report-card paper',date:'Dec 2026'},
-  {slug:'sweden-report-card-light',title:'Sweden Report Card · Light',desc:'Strengths and weaknesses, Table 24 of the Lomas report-card paper, white background',date:'Dec 2026'},
-  {slug:'sweden-report-card',title:'Sweden Report Card',desc:'Strengths and weaknesses, Table 24 of the Lomas report-card paper',date:'Dec 2026'},
-  {slug:'lomas-v5-light',title:'Lomas v5 · Light',desc:'Subjective rank × objective rank, white background',date:'Dec 2026'},
-  {slug:'lomas-v5',title:'Lomas v5',desc:'Subjective rank × objective rank, instrument style in autumn orange',date:'Dec 2026'},
-  {slug:'lomas-v4',title:'Lomas v4',desc:'Subjective rank × objective rank, graphite with minimal colour',date:'Dec 2026'},
-  {slug:'lomas-v3',title:'Lomas v3',desc:'Subjective rank × objective rank, black and white instrument',date:'Dec 2026'},
-  {slug:'lomas-v2',title:'Lomas v2',desc:'Subjective rank × objective rank, orange and charcoal',date:'Dec 2026'},
-  {slug:'lomas-v1',title:'Lomas v1',desc:'Subjective rank × objective rank, 23 places',date:'Dec 2026'}
+  {folder:'light',slug:'lomas-v5-light',title:'Lomas v5 · Light',desc:'Subjective rank × objective rank, white background',date:'Dec 2026'},
+  {folder:'light',slug:'sweden-report-card-light',title:'Sweden Report Card · Light',desc:'Strengths and weaknesses, Table 24 of the Lomas report-card paper',date:'Dec 2026'},
+  {folder:'light',slug:'indonesia-report-card-light',title:'Indonesia Report Card · Light',desc:'Strengths and weaknesses, Table 14 of the Lomas report-card paper',date:'Dec 2026'},
+  {folder:'light',slug:'mexico-report-card-light',title:'Mexico Report Card · Light',desc:'Strengths and weaknesses, Table 18 of the Lomas report-card paper',date:'Dec 2026'},
+  {folder:'light',slug:'japan-report-card-light',title:'Japan Report Card · Light',desc:'Strengths and weaknesses, Table 16 of the Lomas report-card paper',date:'Dec 2026'},
+  {folder:'dark',slug:'lomas-v5',title:'Lomas v5',desc:'Subjective rank × objective rank, instrument style in autumn orange',date:'Dec 2026'},
+  {folder:'dark',slug:'sweden-report-card',title:'Sweden Report Card',desc:'Strengths and weaknesses, Table 24 of the Lomas report-card paper',date:'Dec 2026'},
+  {folder:'dark',slug:'indonesia-report-card',title:'Indonesia Report Card',desc:'Strengths and weaknesses, Table 14 of the Lomas report-card paper',date:'Dec 2026'},
+  {folder:'dark',slug:'mexico-report-card',title:'Mexico Report Card',desc:'Strengths and weaknesses, Table 18 of the Lomas report-card paper',date:'Dec 2026'},
+  {folder:'dark',slug:'japan-report-card',title:'Japan Report Card',desc:'Strengths and weaknesses, Table 16 of the Lomas report-card paper',date:'Dec 2026'},
+  {folder:'old',slug:'lomas-v4',title:'Lomas v4',desc:'Subjective rank × objective rank, graphite with minimal colour',date:'Dec 2026'},
+  {folder:'old',slug:'lomas-v3',title:'Lomas v3',desc:'Subjective rank × objective rank, black and white instrument',date:'Dec 2026'},
+  {folder:'old',slug:'lomas-v2',title:'Lomas v2',desc:'Subjective rank × objective rank, orange and charcoal',date:'Dec 2026'},
+  {folder:'old',slug:'lomas-v1',title:'Lomas v1',desc:'Subjective rank × objective rank, 23 places',date:'Dec 2026'}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('grid').innerHTML=GRAPHICS.length?GRAPHICS.map(g=>`<a class="tile" href="/gfs/graphics/${esc(g.slug)}">
-  <img class="thumb" src="/gfs/graphics/${esc(g.slug)}/thumb.jpg" alt="${esc(g.title)} thumbnail" loading="lazy" width="1200" height="675">
-  <div class="meta"><b>${esc(g.title)}</b><small>${esc(g.desc)}</small><span class="mono">${esc(g.date.toUpperCase())}</span></div></a>`).join(''):'<p class="empty">No graphics yet.</p>';
+const thumb=g=>`/gfs/graphics/${esc(g.slug)}/thumb.jpg`;
+const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const grid=document.getElementById('grid'),crumb=document.getElementById('crumb');
+function render(){
+  const f=FOLDERS.find(x=>'#'+x.id===location.hash);
+  if(!f){
+    crumb.innerHTML='<b>All folders</b>';
+    grid.innerHTML=FOLDERS.map(x=>{
+      const items=GRAPHICS.filter(g=>g.folder===x.key);
+      const imgs=items.slice(0,3).reverse().map(g=>`<img src="${thumb(g)}" alt="" loading="lazy" width="1200" height="675">`).join('');
+      return `<a class="tile folder" href="#${x.id}"><div class="stack">${imgs}</div>
+      <div class="meta"><span class="ftitle">${icon}<b>${esc(x.name)}</b><span class="count">${items.length}</span></span><small>${esc(x.desc)}</small></div></a>`;
+    }).join('');
+    document.title='GFS Graphics · Paragraph';
+    return;
+  }
+  crumb.innerHTML=`<a href="#">All folders</a><span class="sep" aria-hidden="true">/</span><b aria-current="page">${esc(f.name)}</b>`;
+  const items=GRAPHICS.filter(g=>g.folder===f.key);
+  grid.innerHTML=items.length?items.map(g=>`<a class="tile" href="/gfs/graphics/${esc(g.slug)}">
+    <img class="thumb" src="${thumb(g)}" alt="${esc(g.title)} thumbnail" loading="lazy" width="1200" height="675">
+    <div class="meta"><b>${esc(g.title)}</b><small>${esc(g.desc)}</small><span class="mono">${esc(g.date.toUpperCase())}</span></div></a>`).join(''):'<p class="empty">No graphics in this folder yet.</p>';
+  document.title=f.name+' · GFS Graphics · Paragraph';
+}
+addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+render();
 }
 </script>
 </body>
