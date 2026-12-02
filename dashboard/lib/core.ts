@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { deleteGcal, pushEvent, pushTodo } from "./google";
+import { deleteGcal, driveTrash, pushEvent, pushTodo } from "./google";
 import { STAGES, type Event, type Kind, type Project, type Todo } from "./types";
 
 type Result<T> = { row: T | null; error?: string; warning?: string };
@@ -139,4 +139,12 @@ export async function removeLead(sb: SupabaseClient, id: string) {
   const { data: linked } = await sb.from("todos").select("id").eq("lead_id", id).eq("done", false);
   for (const t of linked ?? []) await removeTodo(sb, t.id);
   return { error: (await sb.from("leads").delete().eq("id", id)).error?.message };
+}
+
+/** Remove a file from a project's list and move it to the trash in Google Drive. */
+export async function removeProjectFile(sb: SupabaseClient, id: string) {
+  const { data } = await sb.from("project_files").select("drive_file_id").eq("id", id).maybeSingle();
+  const { error } = await sb.from("project_files").delete().eq("id", id);
+  if (!error && data?.drive_file_id) await driveTrash(data.drive_file_id);
+  return { error: error?.message };
 }

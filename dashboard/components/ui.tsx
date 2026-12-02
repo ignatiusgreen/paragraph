@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ColorField, Delete, ImageField, LinksField, Modal, Submit, TodoCheck } from "./client";
+import { ColorField, Delete, ImageField, Modal, Submit, TodoCheck } from "./client";
 import { deleteRow, saveRow, saveSection } from "@/app/(app)/actions";
 import { getSection, getTodoBars } from "@/lib/data";
 import { fmtDate, fmtTime, money, relDay } from "@/lib/format";
@@ -244,7 +244,6 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
         </>
       ) : null}
       <F label={kind === "client" ? "Brief" : "Logline"} name="logline" type="textarea" defaultValue={project?.logline} full rows={2} />
-      <div className="full"><LinksField defaultValue={project?.links} label="Production documents + links" /></div>
       <div className="full"><ImageField name="image_url" label={kind === "client" ? "Thumbnail" : "Key art / thumbnail"} defaultValue={project?.image_url} folder="projects" /></div>
       <F label="Notes" name="notes" type="textarea" defaultValue={project?.notes} full rows={3} />
       {project ? <Check label="Archive (hide from boards)" name="archived" defaultChecked={project.archived} /> : null}

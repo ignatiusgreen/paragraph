@@ -333,3 +333,50 @@ export async function driveTrash(fileId: string | null) {
   if (!fileId || !(await getGoogle())) return;
   try { await g(`${DRIVE}/${fileId}`, { method: "PATCH", body: { trashed: true } }); } catch { /* already gone */ }
 }
+
+// ---------------- Project files → Google Drive ----------------
+export type DriveFile = { id: string; name: string; mimeType?: string; size?: string; webViewLink?: string; parents?: string[]; trashed?: boolean };
+
+/** The Drive folder for a project's files ("Paragraph Project Files / <project>"), created on first use. Null when Google isn't connected. */
+export async function projectFilesFolder(projectId: string): Promise<string | null> {
+  const auth = await getGoogle();
+  if (!auth) return null;
+  const sb = adminDb();
+  const { data: project } = await sb.from("projects").select("title,files_folder_id").eq("id", projectId).maybeSingle();
+  if (!project) return null;
+  if (project.files_folder_id && (await stillThere(project.files_folder_id))) return project.files_folder_id;
+  let root = (auth as { files_root_id?: string }).files_root_id;
+  if (!root || !(await stillThere(root))) {
+    root = await createFolder("Paragraph Project Files");
+    await setIntegration("google", { ...(await getIntegration("google")), files_root_id: root });
+  }
+  const id = await createFolder(project.title, root);
+  await sb.from("projects").update({ files_folder_id: id }).eq("id", projectId);
+  return id;
+}
+
+/**
+ * Open an upload into a Drive folder and return the one-time address the browser sends the file's bytes to.
+ * The file goes straight from the browser to Google, so its size isn't limited by this app's server.
+ */
+export async function driveUploadSession(folderId: string, name: string, mime: string, size: number, origin: string): Promise<string> {
+  const token = await accessToken();
+  if (!token) throw new Error("Google isn't connected");
+  const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,webViewLink", {
+    method: "POST", cache: "no-store",
+    headers: {
+      authorization: `Bearer ${token}`, "content-type": "application/json; charset=UTF-8", origin,
+      "x-upload-content-type": mime || "application/octet-stream", "x-upload-content-length": String(size),
+    },
+    body: JSON.stringify({ name, parents: [folderId] }),
+  });
+  const session = res.headers.get("location");
+  if (!res.ok || !session) {
+    const json = await res.json().catch(() => ({}));
+    throw new Error(json?.error?.message ?? `Google Drive ${res.status}`);
+  }
+  return session;
+}
+
+/** What Drive knows about a file this app created. */
+export const driveFileInfo = (id: string) => g<DriveFile>(`${DRIVE}/${encodeURIComponent(id)}?fields=id,name,mimeType,size,webViewLink,parents,trashed`);

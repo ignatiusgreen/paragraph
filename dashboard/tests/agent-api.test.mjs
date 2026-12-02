@@ -85,7 +85,7 @@ test("the tool list advertises every operation with a schema and instructions", 
   for (const n of ["get_summary", "list_todos", "add_todo", "update_todo", "delete_todo", "list_events", "add_event", "update_event", "delete_event", "list_projects", "update_project_stage", "add_note", "list_notes", "list_industry_events", "save_industry_event"]) assert.ok(names.includes(n), `existing tool ${n}`);
   for (const n of ["list_gear", "add_gear", "update_gear", "mark_gear_purchased", "delete_gear", "add_project", "update_project", "get_project", "delete_project", "list_timeline", "add_timeline_item", "update_note", "delete_note",
     "list_leads", "add_lead", "list_clients", "list_contacts", "import_contacts", "list_gifts", "record_metric", "get_finance_summary", "list_overhead", "list_pins", "delete_industry_event", "get_settings", "update_settings",
-    "set_page_appearance", "set_dashboard_layout", "list_mood_items", "add_mood_link", "move_mood_item", "delete_mood_item", "sync_calendar", "sync_notebook", "sync_quickbooks"]) assert.ok(names.includes(n), `new tool ${n}`);
+    "set_page_appearance", "set_dashboard_layout", "list_project_files", "delete_project_file", "list_mood_items", "add_mood_link", "move_mood_item", "delete_mood_item", "sync_calendar", "sync_notebook", "sync_quickbooks"]) assert.ok(names.includes(n), `new tool ${n}`);
   for (const t of tools.filter((t) => t.name.startsWith("delete_"))) assert.ok(t.input.properties.confirm, `${t.name} asks for confirmation`);
   const gear = tools.find((t) => t.name === "add_gear").input;
   assert.deepEqual(gear.required, ["list", "name"]);
@@ -214,6 +214,9 @@ test("projects: create, read, edit, stage, timeline, linked to-do bar, notes, ar
   assert.equal(page.client.id, client.id);
   assert.deepEqual(page.timeline.map((x) => x.title).sort(), ["Edit", "Picture lock"]);
   assert.ok(page.open_todos.length >= 3); assert.ok(page.notes.some((x) => x.id === note.id));
+  assert.deepEqual(page.files, []); assert.deepEqual(await call("list_project_files", { project_id: p.id }), []);
+  assert.equal(page.project.links[0].url, "https://example.com/brief");
+  await refused("delete_project_file", { id: NOBODY, confirm: true }, /No project file has the id/);
 
   // archive hides, delete removes (and needs confirmation)
   await call("update_project", { id: p.id, archived: true });

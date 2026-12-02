@@ -5,12 +5,13 @@ import { Card, Empty, EventFields, eventWhen, PageHead, ProjectFields, RowForm, 
 import { AutoSelect, Modal, ScrollList, Submit } from "@/components/client";
 import { Gantt } from "@/components/Gantt";
 import { MoodBoard } from "@/components/MoodBoard";
+import { ProjectLinks } from "@/components/ProjectLinks";
 import { saveRow } from "@/app/(app)/actions";
 import { db } from "@/lib/supabase/server";
 import { getClients, getEvents, getNotes, getProjects, getTodos, getTz } from "@/lib/data";
 import { driveFolderUrl, getGoogle } from "@/lib/google";
 import { addDays, fmtDate, money, relDay, today } from "@/lib/format";
-import { KIND_LABEL, KIND_PATH, STAGES, stageLabel, type MoodItem, type Project, type TimelineItem, type Todo } from "@/lib/types";
+import { KIND_LABEL, KIND_PATH, STAGES, stageLabel, type MoodItem, type Project, type ProjectFile, type TimelineItem, type Todo } from "@/lib/types";
 
 const SECTION = { client: "clients", documentary: "documentary", narrative: "narrative" } as const;
 /** Urgent first, then soonest deadline, then oldest. */
@@ -24,10 +25,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const tz = await getTz();
   const t = today(tz);
   const supabase = await db();
-  const [{ data }, { data: timelineRows }, { data: moodRows }, clients, todos, events, notes, projects, google] = await Promise.all([
+  const [{ data }, { data: timelineRows }, { data: moodRows }, { data: fileRows }, clients, todos, events, notes, projects, google] = await Promise.all([
     supabase.from("projects").select("*").eq("id", id).maybeSingle(),
     supabase.from("timeline_items").select("*").eq("project_id", id).order("start_date"),
     supabase.from("mood_items").select("*").eq("project_id", id).order("created_at"),
+    supabase.from("project_files").select("*").eq("project_id", id).order("created_at"),
     getClients(), getTodos(), getEvents(addDays(t, -1), addDays(t, 365)), getNotes(), getProjects(), getGoogle(),
   ]);
   const project = data as Project | null;
@@ -120,11 +122,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             </div>
           ) : null}
           {project.notes ? <p style={{ whiteSpace: "pre-wrap" }}>{project.notes}</p> : null}
-          {project.links?.length ? (
-            <div className="row" style={{ gap: 6 }}>
-              {project.links.map((l, i) => <a key={i} className="chip sky" href={l.url} target="_blank" rel="noreferrer">{l.label || "Link"} ↗</a>)}
-            </div>
-          ) : null}
+        </Card>
+
+        <Card className="s12" title="Links + files">
+          <ProjectLinks projectId={project.id} initialLinks={project.links ?? []} initialFiles={(fileRows ?? []) as ProjectFile[]} google={!!google}
+            folderUrl={project.files_folder_id ? driveFolderUrl(project.files_folder_id) : null} />
         </Card>
 
         <Card className="s12" title="Mood board">

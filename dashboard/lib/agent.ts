@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "./supabase/admin";
 import { hasServiceKey } from "./integrations";
-import { createProject, removeEvent, removeLead, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar } from "./core";
+import { createProject, removeEvent, removeLead, removeProjectFile, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar } from "./core";
 import { pullCalendar, syncNotebook, driveFolderUrl } from "./google";
 import { syncQbo } from "./qbo";
 import { snapshotMetrics } from "./metrics";
@@ -34,7 +34,7 @@ export const INSTRUCTIONS = [
   "Updates change only the fields you send. Send null to clear an optional field. Unknown fields are refused.",
   "Deleting is permanent. Every delete_ tool first returns what it would remove (needs_confirmation); ask the owner, and only then call it again with confirm: true.",
   "The gear purchase list is list_gear with list \"buy\": add_gear (list \"buy\", buy_url, est_cost, priority, notes), update_gear, mark_gear_purchased (moves the item into inventory) and delete_gear.",
-  "Not available here, by design: creating or revoking access tokens, connecting or disconnecting Google or QuickBooks, and uploading files (images are given by web address). QuickBooks is read-only.",
+  "Not available here, by design: creating or revoking access tokens, connecting or disconnecting Google or QuickBooks, and uploading files (images are given by web address; project files are uploaded by the owner in the app). QuickBooks is read-only.",
 ].join(" ");
 
 async function tz() {
@@ -389,12 +389,14 @@ const TOOL_DEFS: ToolDef[] = [
         sb.from("notes").select("id,title,tags,noted_on").eq("project_id", id).order("noted_on", { ascending: false }),
         sb.from("mood_items").select("id,kind,title,source_url,image_url").eq("project_id", id).order("created_at"),
       ]);
+      const files = await sb.from("project_files").select("*").eq("project_id", id).order("created_at");
       const all = (todos.data ?? []) as Todo[];
       return {
         project, client: client.data ?? null,
         open_todos: all.filter((x) => !x.done), done_todos: all.filter((x) => x.done).slice(-20),
         upcoming_events: events.data ?? [], timeline: timeline.data ?? [], notes: notes.data ?? [], mood_board: mood.data ?? [],
         mood_board_drive_folder: project.mood_folder_id ? driveFolderUrl(project.mood_folder_id) : null,
+        files: files.data ?? [], files_drive_folder: project.files_folder_id ? driveFolderUrl(project.files_folder_id) : null,
       };
     },
   },
@@ -446,9 +448,27 @@ const TOOL_DEFS: ToolDef[] = [
     run: async (a) => {
       const p = await find<Project>("projects", a.id, "project");
       return removal(a, "project", { id: p.id, title: p.title, kind: p.kind, stage: p.stage },
-        "Its timeline and mood board are deleted with it; its to-dos, events and notes are kept but lose their project tag. Archiving (update_project with archived: true) is the reversible alternative.",
+        "Its timeline, mood board and file list are deleted with it (the files themselves stay in Google Drive); its to-dos, events and notes are kept but lose their project tag. Archiving (update_project with archived: true) is the reversible alternative.",
         async () => ({ error: (await adminDb().from("projects").delete().eq("id", a.id)).error?.message }));
     },
+  },
+
+  // ----- Project links + files -----
+  {
+    name: "list_project_files",
+    description: "Files uploaded to a project (they live in the project's Google Drive folder). The project's links are the `links` field of the project itself: change them with update_project.",
+    fields: PROJECT_REF,
+    run: async (a) => {
+      const { data, error } = await adminDb().from("project_files").select("*").eq("project_id", await requireProject(a)).order("created_at");
+      db(error, "list the files");
+      return data;
+    },
+  },
+  {
+    name: "delete_project_file",
+    description: "Remove a file from a project and move it to the trash in Google Drive. Needs confirm: true.",
+    fields: { id: idOf("project file"), confirm: CONFIRM },
+    run: async (a) => removal(a, "project file", await find("project_files", a.id, "project file"), "The file is moved to the trash in Google Drive.", () => removeProjectFile(adminDb(), a.id)),
   },
 
   // ----- Timeline (Gantt) -----

@@ -57,7 +57,7 @@ Dashboard → **Settings → AI access → Create access token**. Give the assis
 - MCP server URL `https://dashboard.paragraphfilms.com/api/mcp` with header `Authorization: Bearer <token>`, or
 - REST: `GET /api/agent` lists the tools; `POST /api/agent/<tool>` runs one with a JSON body.
 
-The tool list is self-describing: `GET /api/agent` (or MCP `tools/list`) returns every tool with its inputs, plus instructions for the assistant. The 71 tools cover what you can do in the app:
+The tool list is self-describing: `GET /api/agent` (or MCP `tools/list`) returns every tool with its inputs, plus instructions for the assistant. The 73 tools cover what you can do in the app:
 
 - **To-dos and schedule**: list, add, update, complete, delete; put a to-do on a Gantt chart; pull Google Calendar.
 - **Projects**: list, read one project's whole page (`get_project`), create (`add_project`), edit, change stage, archive, delete; timeline tasks and milestones; mood board links.
