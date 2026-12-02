@@ -216,6 +216,11 @@ $('ranks').innerHTML=TOPQ.map(([q,nm,k,cs])=>`<div class="row" style="gap:0;marg
 const rks=[...document.querySelectorAll('.rk')];
 if(0)$('recent').innerHTML=[0,1,2].map(j=>`<div class="row" style="gap:14px"><span id="rn${j}" style="width:120px;font-size:14px;white-space:nowrap">—</span><div style="flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.05)"><div id="rb${j}" style="height:6px;border-radius:3px;width:0"></div></div><span id="rv${j}" class="mono" style="width:36px;text-align:right;font-size:12px;color:var(--mute)"></span></div>`).join('');
 const pops=[...document.querySelectorAll('.pop')],lbls=[...document.querySelectorAll('.lbl')];
+/* ---------- highlight keyframe: Mexico, Sweden, Japan, Indonesia ---------- */
+let HLV=0;const HI=new Set(['MEX','SWE','JPN','IDN'].map(c=>IDX[c]));const dimf=i=>HI.has(i)?1:1-.84*HLV;
+const rings=[...HI].map(i=>{const c=document.querySelector(`#quad .pop[data-i="${i}"] circle[fill="none"]`);const n=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ n.setAttribute('cx',c.getAttribute('cx'));n.setAttribute('cy',c.getAttribute('cy'));n.setAttribute('fill','none');n.setAttribute('stroke','#F0660D');n.setAttribute('stroke-width','2.5');n.setAttribute('opacity','0');n.dataset.r=c.getAttribute('r');$('quad').appendChild(n);return n});
+const hbars=rks.filter(el=>HI.has(+el.dataset.i)).map(el=>{const b=document.createElement('div');b.style.cssText='position:absolute;left:-14px;top:9px;bottom:9px;width:3px;background:#F0660D;opacity:0;transform-origin:center';el.appendChild(b);return b});
 
 /* ---------- globe ---------- */
 const GC=$('globe'),gx=setup(GC,900,900),CX=450,CY=450,R=330;
@@ -331,9 +336,9 @@ function renderAt(t,fade){
  const g=fade?1-cl((t-(PERIOD-FADE))/FADE):1;
  const n=nAt(t);
  drawGlobe(t,g);drawIntake(t,g);
- for(const el of pops){const u=t-ATi[+el.dataset.i];el.style.opacity=(cl(u/.45)*g).toFixed(3);
+ for(const el of pops){const u=t-ATi[+el.dataset.i];el.style.opacity=(cl(u/.45)*g*dimf(+el.dataset.i)).toFixed(3);
   el.style.transform=u<=0?'scale(.15)':'scale('+(0.15+.85*back(cl(u/.75))).toFixed(4)+')'}
- for(const el of lbls){const u=eo(cl((t-ATi[+el.dataset.i]-.2)/.5));el.style.opacity=(u*g).toFixed(3)}
+ for(const el of lbls){const u=eo(cl((t-ATi[+el.dataset.i]-.2)/.5));el.style.opacity=(u*g*dimf(+el.dataset.i)).toFixed(3)}
  const q={hh:0,hp:0,uh:0,up:0,ax:0};for(let k=0;k<n;k++)q[D[SEQ[k]][5]]++;
  for(const k of ['hh','hp','uh','up']){$('qn-'+k).textContent=q[k];}
  for(const k in q)$('sb-'+k).style.flex=String(q[k]||0.0001);
@@ -342,9 +347,10 @@ function renderAt(t,fade){
  const done=t>=DONE,cur=n?D[SEQ[n-1]]:null;
  $('curName').textContent=done?'All 23 places':cur?cur[1]:'—';
  $('curStats').textContent=done?'SFI × OFI · WAVE 1':cur?`SFI ${pad(cur[2])} · OFI ${pad(cur[3])} · MEAN ≈ ${cur[4].toFixed(2)}`:'AWAITING DATA';
+ {const h=HLV,e=h*h*(3-2*h);for(const n of rings){n.setAttribute('r',(+n.dataset.r+5+(1-e)*22).toFixed(1));n.setAttribute('opacity',e.toFixed(3))}for(const b of hbars){b.style.opacity=e.toFixed(3);b.style.transform=`scaleY(${e.toFixed(3)})`}}
  const qp=$('qping');
  if(cur&&!done){const u=cl((t-AT[n-1])/1.1);qp.setAttribute('cx',qx(cur[3]));qp.setAttribute('cy',qy(cur[2]));qp.setAttribute('r',(brad(cur[8])+4+18*eo(u)).toFixed(1));qp.setAttribute('opacity',(.9*(1-u)).toFixed(3))}else qp.setAttribute('opacity',0);
- for(const el of rks){const u=eo(cl((t-ATi[+el.dataset.i])/.45));const c=el.querySelector('.rc'),e=el.querySelector('.re');c.style.opacity=(u*g).toFixed(3);c.style.transform=`translateX(${((1-u)*-14).toFixed(1)}px)`;e.style.opacity=((1-u)*g).toFixed(3)}
+ for(const el of rks){const u=eo(cl((t-ATi[+el.dataset.i])/.45));const c=el.querySelector('.rc'),e=el.querySelector('.re');c.style.opacity=(u*g*dimf(+el.dataset.i)).toFixed(3);c.style.transform=`translateX(${((1-u)*-14).toFixed(1)}px)`;e.style.opacity=((1-u)*g).toFixed(3)}
 }
 window.renderAt=renderAt;window.SINGLE=PERIOD;
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=(innerWidth-1920*s)/2+'px';st.style.top=(innerHeight-1080*s)/2+'px'}
@@ -382,8 +388,18 @@ document.fonts.ready.then(()=>{
     setTimeout(()=>{location.href=href},380+ks.length*40+30)}
    if(u<1)requestAnimationFrame(step)};
   requestAnimationFrame(step)};
- [['c-prev',-1],['c-next',1]].forEach(([id,d])=>{const a=$(id);if(a&&a.getAttribute('href'))a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();leave(a.href,d)})});
+ [['c-prev',-1],['c-next',1]].forEach(([id,d])=>{const a=$(id);if(a&&a.getAttribute('href'))a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();if(step(d))return;leave(a.href,d)})});
  addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ // keyframes: finished build, then highlight of the four report-card countries
+ const pv=$('c-prev');let hlTarget=0,hlAnim=null;
+ const setPrev=on=>{pv.classList.toggle('off',!on);if(on){pv.removeAttribute('aria-disabled');pv.setAttribute('aria-label','Previous: overview');pv.title='Previous: overview';pv.href='#'}else{pv.setAttribute('aria-disabled','true');pv.removeAttribute('href')}};
+ const toHL=v=>{hlTarget=v;setPrev(v>0);if(reduce){HLV=v;R(t);return}const a=HLV,s0=performance.now(),D=v?700:450;cancelAnimationFrame(hlAnim);
+  const f=now=>{const u=Math.min(1,(now-s0)/D);HLV=a+(v-a)*u;R(t);if(u<1)hlAnim=requestAnimationFrame(f)};hlAnim=requestAnimationFrame(f)};
+ const step=d=>{if(d>0){if(t<END){playing=false;setIcon();t=END;R(t);return true}if(hlTarget<1){toHL(1);return true}return false}
+  if(hlTarget>0){toHL(0);return true}return false};
+ pv.addEventListener('click',e=>{e.preventDefault();step(-1)});
+ for(const id of ['c-back','c-replay'])$(id).addEventListener('click',()=>{if(hlTarget)toHL(0)});
+ if(dir<0&&!reduce){playing=false;setIcon();t=END;setTimeout(()=>{if(!leaving)toHL(1)},650)}
  setIcon();
  const loop=ts=>{if(playing){if(last!==null)t+=(ts-last)/1000;last=ts;if(t>=END){t=END;playing=false;setIcon()}renderAt(t,false)}else last=null;requestAnimationFrame(loop)};R(t);enter(()=>{last=null;requestAnimationFrame(loop)});
 });
