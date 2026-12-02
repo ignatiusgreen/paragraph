@@ -160,13 +160,13 @@ const pad=n=>String(n).padStart(2,'0');
 const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const $=id=>document.getElementById(id);
 const ord=k=>k+(k%100>10&&k%100<14?'th':['th','st','nd','rd'][k%10]||'th');
-const X=k=>6+(k-1)/22*88;
+const X=k=>6+(23-k)/22*88;
 
 let delay=1.1;
 function rows(groups,compact){
   let h='';
   groups.forEach(([g,rs],gi)=>{
-    if(!compact)h+=`<div class="grp rv" data-a="${delay.toFixed(2)}" style="margin-top:${gi?16:0}px"><span class="chip"><b style="background:${g.startsWith('SUBJ')?'#F0660D':g.startsWith('OBJ')?'#C8C6C5':'#687065'};color:${g.startsWith('SUBJ')?'#000':g.startsWith('OBJ')?'#000':'#F9F2EE'}">${g[0]}</b><span>${g}</span></span><span class="mono" style="font-size:10px;color:var(--dim)">${gi?'':'RANK 01 ← → 23'}</span></div>`;
+    if(!compact)h+=`<div class="grp rv" data-a="${delay.toFixed(2)}" style="margin-top:${gi?16:0}px"><span class="chip"><b style="background:${g.startsWith('SUBJ')?'#F0660D':g.startsWith('OBJ')?'#C8C6C5':'#687065'};color:${g.startsWith('SUBJ')?'#000':g.startsWith('OBJ')?'#000':'#F9F2EE'}">${g[0]}</b><span>${g}</span></span><span class="mono" style="font-size:10px;color:var(--dim)">${gi?'':'RANK 23 ← → 01'}</span></div>`;
     if(!compact)delay+=.12;
     const cy=compact?19:22,ty1=compact?7:9,ty2=compact?37:43;
     for(const [n,ri,rs2,vi,vs,f] of rs){
@@ -174,10 +174,10 @@ function rows(groups,compact){
       const tag=compact?`<span class="tg" style="background:${g.startsWith('SUBJ')?'#F0660D':'#C8C6C5'};color:${g.startsWith('SUBJ')?'#000':'#000'}">${g[0]}</span>`:'';
       h+=`<div class="vr rv${compact?' c':''}" data-a="${delay.toFixed(2)}"><span class="n">${tag}${n}${f?`<sup>${f}</sup>`:''}</span>
         <svg aria-label="${n}: Indonesia ${ord(ri)}, Sweden ${ord(rs2)} of 23">${ticks}<line x1="6%" y1="${cy}" x2="94%" y2="${cy}" stroke="${T.track}"/>
-        <g class="db" data-i="${ri}" data-s="${rs2}" data-a="${delay.toFixed(2)}"><line class="dl" x1="94%" y1="${cy}" x2="94%" y2="${cy}" stroke="${T.link}" stroke-width="2"/>
-        <circle class="ds" cx="94%" cy="${cy}" r="${compact?5.5:6.5}" fill="${T.swe}"/><circle class="di" cx="94%" cy="${cy}" r="${compact?5.5:6.5}" fill="#F0660D"/>
-        <text class="ti" x="94%" y="${ty1}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${compact?10:11}" fill="#F0660D">${pad(ri)}</text>
-        <text class="ts" x="94%" y="${ty2}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${compact?10:11}" fill="${T.swe}">${pad(rs2)}</text></g></svg>
+        <g class="db" data-i="${ri}" data-s="${rs2}" data-a="${delay.toFixed(2)}"><line class="dl" x1="6%" y1="${cy}" x2="6%" y2="${cy}" stroke="${T.link}" stroke-width="2"/>
+        <circle class="ds" cx="6%" cy="${cy}" r="${compact?5.5:6.5}" fill="${T.swe}"/><circle class="di" cx="6%" cy="${cy}" r="${compact?5.5:6.5}" fill="#F0660D"/>
+        <text class="ti" x="6%" y="${ty1}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${compact?10:11}" fill="#F0660D">${pad(ri)}</text>
+        <text class="ts" x="6%" y="${ty2}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${compact?10:11}" fill="${T.swe}">${pad(rs2)}</text></g></svg>
         <span class="s"><span style="color:#F0660D">${vi}</span><span style="color:${T.swe}">${vs}</span></span></div>`;
       delay+=.1;
     }
