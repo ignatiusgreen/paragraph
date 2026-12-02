@@ -88,7 +88,7 @@ a.cb{text-decoration:none;box-sizing:border-box}a.cb.off{opacity:.3;pointer-even
     <div class="pair">
       <div><div class="who"><span class="dot" style="background:var(--idn)"></span>Indonesia</div><div class="big cnt" data-to="8.10" data-d="2">0.00</div><div class="rk">GFS rank <b style="color:var(--idn)">#<span class="cnt" data-to="1" data-d="0" data-pad="2">00</span></b></div></div>
       <div class="sep"></div>
-      <div><div class="who"><span class="dot" style="background:var(--swe)"></span>Sweden</div><div class="big cnt" data-to="7.10" data-d="2">0.00</div><div class="rk">GFS rank <b style="color:var(--ink)">#<span class="cnt" data-to="14" data-d="0" data-pad="2">00</span></b></div></div>
+      <div><div class="who"><span class="dot" style="background:var(--swe)"></span>Sweden</div><div class="big cnt" data-to="7.10" data-d="2">0.00</div><div class="rk">GFS rank <b style="color:var(--swe)">#<span class="cnt" data-to="14" data-d="0" data-pad="2">00</span></b></div></div>
     </div>
     <div class="gap">GAP <b>1.00</b> POINTS · <b>13</b> PLACES · INDONESIA AHEAD</div>
   </div>
@@ -96,7 +96,7 @@ a.cb{text-decoration:none;box-sizing:border-box}a.cb.off{opacity:.3;pointer-even
   <div class="card rv" data-a=".35" style="left:1228px;top:64px;width:620px;height:236px;padding:22px 26px">
     <div class="row" style="justify-content:space-between"><span class="chip"><b style="background:#2A2A2A;color:#FFFFFF">O</b><span>OBJECTIVE · OBJECTIVE FLOURISHING INDEX</span></span><span class="mono" style="font-size:11px;color:var(--dim)">Non-GFS data</span></div>
     <div class="pair">
-      <div><div class="who"><span class="dot" style="background:var(--idn)"></span>Indonesia</div><div class="big cnt" data-to="103.68" data-d="2">0.00</div><div class="rk">GFS rank <b style="color:var(--ink)">#<span class="cnt" data-to="16" data-d="0" data-pad="2">00</span></b> · global 104</div></div>
+      <div><div class="who"><span class="dot" style="background:var(--idn)"></span>Indonesia</div><div class="big cnt" data-to="103.68" data-d="2">0.00</div><div class="rk">GFS rank <b style="color:var(--idn)">#<span class="cnt" data-to="16" data-d="0" data-pad="2">00</span></b> · global 104</div></div>
       <div class="sep"></div>
       <div><div class="who"><span class="dot" style="background:var(--swe)"></span>Sweden</div><div class="big cnt" data-to="40.57" data-d="2">0.00</div><div class="rk">GFS rank <b style="color:var(--swe)">#<span class="cnt" data-to="4" data-d="0" data-pad="2">00</span></b> · global 15</div></div>
     </div>
@@ -177,8 +177,8 @@ function rows(groups,compact){
         <g class="db" data-i="${ri}" data-s="${rs2}" data-a="${delay.toFixed(2)}"><line class="dl" x1="94%" y1="${cy}" x2="94%" y2="${cy}" stroke="${T.link}" stroke-width="2"/>
         <circle class="ds" cx="94%" cy="${cy}" r="${compact?5.5:6.5}" fill="${T.swe}"/><circle class="di" cx="94%" cy="${cy}" r="${compact?5.5:6.5}" fill="#F0660D"/>
         <text class="ti" x="94%" y="${ty1}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${compact?10:11}" fill="#F0660D">${pad(ri)}</text>
-        <text class="ts" x="94%" y="${ty2}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${compact?10:11}" fill="${T.ink}">${pad(rs2)}</text></g></svg>
-        <span class="s"><span style="color:#F0660D">${vi}</span><span>${vs}</span></span></div>`;
+        <text class="ts" x="94%" y="${ty2}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${compact?10:11}" fill="${T.swe}">${pad(rs2)}</text></g></svg>
+        <span class="s"><span style="color:#F0660D">${vi}</span><span style="color:${T.swe}">${vs}</span></span></div>`;
       delay+=.1;
     }
   });
@@ -193,7 +193,7 @@ delay=1.2;
   h+=`<div class="gr rv" data-a="${delay.toFixed(2)}"><span class="i">${pad(j+1)}</span>
    <span class="n">${n}<small style="color:${col}">${idn?'Indonesia':'Sweden'} ahead</small></span>
    <span class="tr"><span class="bar" data-w="${(g/22*100).toFixed(2)}" data-a="${delay.toFixed(2)}" style="background:${col}"></span><span class="gv" data-a="${delay.toFixed(2)}" data-g="${g}" style="color:${col}">${g}</span></span>
-   <span class="d"><span><span style="color:#F0660D">${pad(ri)}</span> · ${pad(rs)}</span><span style="color:var(--mute)"><span style="color:#F0660D">${vi}</span> · ${vs}</span></span></div>`;
+   <span class="d"><span><span style="color:#F0660D">${pad(ri)}</span> · <span style="color:${T.swe}">${pad(rs)}</span></span><span><span style="color:#F0660D">${vi}</span> · <span style="color:${T.swe}">${vs}</span></span></span></div>`;
   delay+=.12});
  $('colG').innerHTML=h;
 }
@@ -211,10 +211,10 @@ $('colB').innerHTML=`<div class="row rv" data-a="1.15" style="justify-content:sp
   s+=`<g font-family="Figtree,sans-serif">
    <g class="rv" data-a="2.2"><rect x="176" y="18" width="24" height="16" fill="#F0660D"/><text x="188" y="30" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="500" fill="#000">Q1</text>
    <text x="208" y="30" font-family="JetBrains Mono,monospace" font-size="11" letter-spacing="1.2" fill="${T.ink}">HAPPY HARDSHIP</text>
-   <text x="176" y="56" font-size="17" font-weight="600" fill="#F0660D">Indonesia</text><text x="176" y="74" font-family="JetBrains Mono,monospace" font-size="11" fill="${T.ink}" fill-opacity=".6">SFI 01 · OFI 16</text></g>
+   <text x="176" y="56" font-size="17" font-weight="600" fill="#F0660D">Indonesia</text><text x="176" y="74" font-family="JetBrains Mono,monospace" font-size="11" fill="#F0660D">SFI 01 · OFI 16</text></g>
    <g class="rv" data-a="2.45"><rect x="176" y="92" width="24" height="16" fill="#2A2A2A"/><text x="188" y="104" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="500" fill="#FFFFFF">Q4</text>
    <text x="208" y="104" font-family="JetBrains Mono,monospace" font-size="11" letter-spacing="1.2" fill="${T.ink}">UNHAPPY PROSPERITY</text>
-   <text x="176" y="130" font-size="17" font-weight="600" fill="${T.swe}">Sweden</text><text x="176" y="148" font-family="JetBrains Mono,monospace" font-size="11" fill="${T.ink}" fill-opacity=".6">SFI 14 · OFI 04</text></g></g>`;
+   <text x="176" y="130" font-size="17" font-weight="600" fill="${T.swe}">Sweden</text><text x="176" y="148" font-family="JetBrains Mono,monospace" font-size="11" fill="${T.swe}">SFI 14 · OFI 04</text></g></g>`;
   $('mini').innerHTML=s;
 }
 
