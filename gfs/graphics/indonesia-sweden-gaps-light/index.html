@@ -70,7 +70,7 @@ a.cb{text-decoration:none;box-sizing:border-box}a.cb.off{opacity:.3;pointer-even
     <div class="lab">Global Flourishing Study · Country comparison</div>
     <div style="font:600 64px/1 'Figtree',sans-serif;letter-spacing:-.035em;margin-top:16px">Where they<br>differ most</div>
     <div style="font:600 30px/1.1 'Figtree',sans-serif;letter-spacing:-.02em;margin-top:14px"><span style="color:var(--idn)">Indonesia</span> <span style="font-weight:300;color:var(--mute)">×</span> <span style="color:var(--swe)">Sweden</span></div>
-    <div style="margin-top:16px;font-size:18px;font-weight:300;color:var(--mute);line-height:1.45">Mean scores on the five flourishing domains with the widest rank gap between the two countries. Bars start at zero.</div>
+    <div style="margin-top:16px;font-size:18px;font-weight:300;color:var(--mute);line-height:1.45">Mean scores on the five flourishing domains with the widest rank gap between the two countries. The scale starts at 5 to show the gaps more clearly.</div>
   </div>
 
   <div class="card rv" data-a=".3" style="left:72px;top:470px;width:440px;height:236px;padding:20px 24px">
@@ -94,7 +94,7 @@ a.cb{text-decoration:none;box-sizing:border-box}a.cb.off{opacity:.3;pointer-even
   </div>
 
   <div class="card rv" data-a=".2" style="left:566px;top:64px;width:1282px;height:952px;padding:22px 28px">
-    <div class="row" style="justify-content:space-between"><span class="lab">Mean score by flourishing domain · 0–10</span>
+    <div class="row" style="justify-content:space-between"><span class="lab">Mean score by flourishing domain · 0–10 scale, axis from 5</span>
       <span class="row mono" style="gap:18px;font-size:12px;color:var(--mute)"><span class="row" style="gap:7px"><span style="width:14px;height:14px;background:var(--idn);display:inline-block"></span>INDONESIA</span><span class="row" style="gap:7px"><span style="width:14px;height:14px;background:var(--swe);display:inline-block"></span>SWEDEN</span></span></div>
     <svg id="chart" viewBox="0 0 1226 870" style="width:1226px;height:870px;margin-top:14px;overflow:visible" role="img" aria-label="Paired bar chart of mean scores for Indonesia and Sweden on five flourishing domains"></svg>
   </div>
@@ -121,11 +121,12 @@ const G=[
 const pad=n=>String(n).padStart(2,'0');
 const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const $=id=>document.getElementById(id);
-const L=64,Rr=1216,TOP=96,BASE=706,H=BASE-TOP,y=v=>BASE-v/10*H,GW=(Rr-L)/G.length,BW=78,GAPB=14;
+const L=64,Rr=1216,TOP=96,BASE=706,H=BASE-TOP,y=v=>BASE-(v-5)/5*H,V0=5,GW=(Rr-L)/G.length,BW=78,GAPB=14;
 const AT=i=>1.0+i*.28;
 {
  let s=`<g font-family="JetBrains Mono,monospace" font-size="12" fill="${T.dim}">`;
- for(let v=0;v<=10;v+=2)s+=`<line x1="${L}" x2="${Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${v?T.grid:T.axis}" ${v?'stroke-dasharray="2 6"':''}/><text x="${L-14}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ for(let v=5;v<=10;v+=1)s+=`<line x1="${L}" x2="${Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${v>5?T.grid:T.axis}" ${v>5?'stroke-dasharray="2 6"':''}/><text x="${L-14}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ s+=`<path d="M${L-8} ${BASE+4} l8 -6 l8 6" fill="none" stroke="${T.axis}" stroke-width="1.5"/><path d="M${L-8} ${BASE+10} l8 -6 l8 6" fill="none" stroke="${T.axis}" stroke-width="1.5"/>`;
  s+='</g>';
  G.forEach(([n,ri,rs,vi,vs],i)=>{
   const cx=L+GW*i+GW/2,xi=cx-GAPB/2-BW,xs=cx+GAPB/2,idnLead=vi>vs,top=Math.min(y(vi),y(vs))-64,gap=Math.abs(vi-vs).toFixed(2),rg=Math.abs(ri-rs);
@@ -151,7 +152,7 @@ function renderAt(t){
   for(const el of rvs){const u=eo(cl((t-+el.dataset.a)/.5));el.style.opacity=u.toFixed(3);el.style.transform=`translateY(${((1-u)*8).toFixed(1)}px)`}
   for(const el of cnts){const to=+el.dataset.to,d=+el.dataset.d,u=eo(cl((t-.6)/1.2));el.textContent=(to*u).toFixed(d)}
   for(const g of grps){const i=+g.dataset.i,a=AT(i);
-    for(const [b,v,dl] of [['.bi','.vi',0],['.bs','.vs',.12]]){const r=g.querySelector(b),tx=g.querySelector(v),val=+r.dataset.v,u=eio(cl((t-a-dl)/.9)),hv=val*u,yy=y(hv);
+    for(const [b,v,dl] of [['.bi','.vi',0],['.bs','.vs',.12]]){const r=g.querySelector(b),tx=g.querySelector(v),val=+r.dataset.v,u=eio(cl((t-a-dl)/.9)),hv=V0+(val-V0)*u,yy=y(hv);
       r.setAttribute('y',yy.toFixed(1));r.setAttribute('height',(BASE-yy).toFixed(1));tx.setAttribute('y',(yy-10).toFixed(1));tx.textContent=hv.toFixed(2);tx.setAttribute('opacity',cl((t-a)/.3).toFixed(3))}
     g.querySelector('.gp').setAttribute('opacity',eo(cl((t-a-1.0)/.45)).toFixed(3));
     g.style.opacity=cl((t-a+.3)/.3).toFixed(3)}
