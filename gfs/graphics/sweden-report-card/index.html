@@ -102,7 +102,7 @@ a.cb{text-decoration:none;box-sizing:border-box}a.cb.off{opacity:.3;pointer-even
   <div class="mono rv" data-a="3.6" style="position:absolute;left:566px;top:988px;width:1050px;font-size:10.5px;line-height:1.5;color:var(--dim)">¹ Also 2nd on experienced religious criticism. ² Also 21st on religious/spiritual connection, belief in life after death, transformative religious experience, prayer or meditation, belief in God/gods/spiritual forces, religious centrality, religious/spiritual comfort, feel loved by God, faith sharing. ³ Also 2nd on climate risk index. Scores as published; units vary by variable.</div>
 
   <div id="ctrls" role="group" aria-label="Playback and navigation" style="position:absolute;right:72px;bottom:22px;display:flex;gap:6px;z-index:5">
-    <a class="cb" id="c-prev" href="/gfs/graphics/mexico-report-card" aria-label="Previous: Mexico" title="Previous: Mexico"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prev</span></a><span class="cb-sep" aria-hidden="true"></span>
+    <a class="cb" id="c-first" href="/gfs/graphics/lomas-v5" aria-label="First slide: Subjective × Objective" title="First slide"><svg viewBox="0 0 16 16"><path d="M4 3.5v9M11.5 3.5 7 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="cb" id="c-prev" href="/gfs/graphics/mexico-report-card" aria-label="Previous: Mexico" title="Previous: Mexico"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prev</span></a><span class="cb-sep" aria-hidden="true"></span>
     <button class="cb" id="c-back" aria-label="Back 3 seconds" title="Back 3s"><svg viewBox="0 0 16 16"><path d="M8 3.5a4.5 4.5 0 1 1-4.3 5.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M3.2 2.6v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>3</span></button>
     <button class="cb" id="c-play" aria-label="Pause"></button>
     <button class="cb" id="c-fwd" aria-label="Forward 3 seconds" title="Forward 3s"><span>3</span><svg viewBox="0 0 16 16"><path d="M8 3.5a4.5 4.5 0 1 0 4.3 5.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12.8 2.6v3.6H9.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -198,14 +198,14 @@ document.fonts.ready.then(()=>{
   pb.onclick=()=>{if(!playing&&t>=END)t=0;playing=!playing;last=null;setIcon()};
   $('c-back').onclick=()=>seek(t-3);$('c-fwd').onclick=()=>seek(t+3);
   $('c-replay').onclick=()=>{t=0;playing=true;last=null;setIcon();renderAt(0)};
-  addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();pb.click()}else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();if(!e.repeat)$(e.code==='ArrowLeft'?'c-prev':'c-next').click()}});
+  addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();pb.click()}else if(e.code==='Home'){e.preventDefault();if(!e.repeat)$('c-first').click()}else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();if(!e.repeat)$(e.code==='ArrowLeft'?'c-prev':'c-next').click()}});
  // navfx: slide transitions. Exit rewinds the timeline and drifts panels off; entry drifts panels on, then the build plays.
  const R=v=>renderAt(v,false),H=document.documentElement;
  const kids=[...$('stage').children].filter(e=>e.id!=='ctrls');
  const sorted=d=>{const k=kids.map(e=>[e,e.offsetLeft+e.offsetTop*.5]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);return d<0?k.reverse():k};
  let dir=0;try{dir=+sessionStorage.getItem('gfsdir')||0;sessionStorage.removeItem('gfsdir')}catch(e){}
  const enter=cb=>{H.classList.add('live');if(reduce){cb();return}
-  sorted(dir||1).forEach((el,i)=>el.animate([{filter:'opacity(0)',translate:`${(dir||0)*36}px ${dir?0:12}px`},{filter:'opacity(1)',translate:'0 0'}],{duration:560,delay:i*50,easing:'cubic-bezier(.16,.8,.24,1)',fill:'backwards'}));
+  sorted(dir||1).forEach((el,i)=>el.animate([{filter:'opacity(0)',translate:`${Math.sign(dir)*36}px ${dir?0:12}px`},{filter:'opacity(1)',translate:'0 0'}],{duration:560,delay:i*50,easing:'cubic-bezier(.16,.8,.24,1)',fill:'backwards'}));
   setTimeout(cb,dir?300:200)};
  let leaving=false;
  const leave=(href,d)=>{if(leaving)return;leaving=true;playing=false;setIcon();
@@ -214,11 +214,11 @@ document.fonts.ready.then(()=>{
   $('ctrls').style.pointerEvents='none';
   const t0=Math.max(0,t),D=Math.min(1100,Math.max(450,t0*120)),s0=performance.now(),ks=sorted(d);let out=false;
   const step=now=>{const u=Math.min(1,(now-s0)/D),e=u*u*(3-2*u);t=t0*(1-e);R(t);
-   if(!out&&u>=.5){out=true;ks.forEach((el,i)=>el.animate([{filter:'opacity(1)',translate:'0 0'},{filter:'opacity(0)',translate:`${-d*36}px 0`}],{duration:380,delay:i*40,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'}));
+   if(!out&&u>=.5){out=true;ks.forEach((el,i)=>el.animate([{filter:'opacity(1)',translate:'0 0'},{filter:'opacity(0)',translate:`${-Math.sign(d)*36}px 0`}],{duration:380,delay:i*40,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'}));
     setTimeout(()=>{location.href=href},380+ks.length*40+30)}
    if(u<1)requestAnimationFrame(step)};
   requestAnimationFrame(step)};
- [['c-prev',-1],['c-next',1]].forEach(([id,d])=>{const a=$(id);if(a&&a.getAttribute('href'))a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();leave(a.href,d)})});
+ [['c-first',-2],['c-prev',-1],['c-next',1]].forEach(([id,d])=>{const a=$(id);if(a&&a.getAttribute('href'))a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();leave(a.href,d)})});
  addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   setIcon();renderAt(t);
   // keep the globe turning gently after the build finishes
