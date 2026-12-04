@@ -717,3 +717,5 @@ input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
 td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 
 .rowbtn.inline { display: inline-block; width: auto; flex: none; }
+
+.todo-col.kind-architecture .col-head { border-bottom: 4px solid var(--saffron); }

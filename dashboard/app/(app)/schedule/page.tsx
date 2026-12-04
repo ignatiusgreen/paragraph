@@ -7,7 +7,7 @@ import { PortfolioGantt } from "@/components/PortfolioGantt";
 import { getEvents, getProjects, getTodos, getTz, rows } from "@/lib/data";
 import { getGoogle, googleConfigured, pullCalendar } from "@/lib/google";
 import { addDays, addMonths, fmtDate, fmtTime, monthGrid, relDay, today } from "@/lib/format";
-import type { Event, TimelineItem } from "@/lib/types";
+import { isClientWork, type Event, type TimelineItem } from "@/lib/types";
 
 export default async function Schedule({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   await loadPrivacy();
@@ -28,7 +28,7 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
     getEvents(addDays(first, -31), last), getEvents(t, addDays(t, 30)), getTodos(), getProjects(), rows<TimelineItem>("timeline_items", "start_date"),
   ]);
   // Same set as the dashboard: branded work not yet delivered, every documentary, narrative in development or being written.
-  const activeProjects = projects.filter((p) => (p.kind === "client" ? p.stage !== "delivered" : p.kind === "narrative" ? ["in_development", "writing"].includes(p.stage) : true));
+  const activeProjects = projects.filter((p) => (isClientWork(p.kind) ? p.stage !== "delivered" : p.kind === "narrative" ? ["in_development", "writing"].includes(p.stage) : true));
   const dueTodos = todos.filter((x) => !x.done && x.due_date);
   const onDay = (d: string) => events.filter((e) => e.date <= d && (e.end_date ?? e.date) >= d);
   const edit = (e: Event) => (
@@ -54,6 +54,7 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
             <span><i style={{ background: "var(--sky)" }} />Branded</span>
             <span><i style={{ background: "var(--leaf)" }} />Documentary</span>
             <span><i style={{ background: "var(--dusk)" }} />Narrative</span>
+            <span><i style={{ background: "var(--saffron)" }} />Architecture</span>
             <span><i style={{ background: "var(--dusk)", transform: "rotate(45deg) scale(.8)" }} />Milestone</span>
             <span className="muted">Each bar spans the project’s own timeline. Click one to open the project.</span>
           </div>

@@ -61,16 +61,16 @@ const PROJECT_REF = {
   project: text("Title (or part of the title) of the project", { maxLength: 200 }),
   project_id: { type: "uuid", description: "Id of the project (alternative to `project`)" } as Field,
 };
-const KINDS = ["client", "documentary", "narrative"] as const;
+const KINDS = ["client", "documentary", "narrative", "architecture"] as const;
 /** What callers may send: the dashboard calls client projects "Branded", so that name is accepted too. */
-const KIND_NAMES = ["client", "branded", "documentary", "narrative"] as const;
+const KIND_NAMES = ["client", "branded", "documentary", "narrative", "architecture"] as const;
 const asKind = (v: unknown) => (v === "branded" ? "client" : v);
-const STAGE_HELP = `Stages. client (shown as Branded): ${STAGES.client.map((s) => s.value).join(", ")}; documentary: ${STAGES.documentary.map((s) => s.value).join(", ")}; narrative: ${STAGES.narrative.map((s) => s.value).join(", ")}.`;
+const STAGE_HELP = `Stages. client (shown as Branded): ${STAGES.client.map((s) => s.value).join(", ")}; documentary: ${STAGES.documentary.map((s) => s.value).join(", ")}; narrative: ${STAGES.narrative.map((s) => s.value).join(", ")}; architecture: same as client.`;
 
 /** Settings an assistant may read and change. Everything else in the settings table (sync state, QuickBooks figures) stays private to the app. */
 const SETTING_KEYS = ["timezone", "feeds", "cash_on_hand", "inspiration_sources"];
 /** Pages that have their own header and background (the Appearance settings). */
-const PAGES = ["dashboard", "todos", "schedule", "clients", "documentary", "narrative", "bizdev", "ops", "finance", "gear", "notebook", "settings"];
+const PAGES = ["dashboard", "todos", "schedule", "clients", "documentary", "narrative", "architecture", "bizdev", "ops", "finance", "gear", "notebook", "settings"];
 /** Widgets on the dashboard's front page. */
 const WIDGETS = ["now", "weather", "calendar", "todos", "projects", "bizdev", "video", "finance", "news", "inspiration"];
 const webAddress = (v: unknown): v is string => { try { return typeof v === "string" && /^https?:$/.test(new URL(v).protocol); } catch { return false; } };
@@ -198,8 +198,8 @@ const eventFields: Fields = {
 const EVENT_COLS = ["title", "date", "end_date", "start_time", "end_time", "location", "notes"];
 const projectFields: Fields = {
   title: text("Project title", { required: true, maxLength: 300 }),
-  kind: choice(KIND_NAMES, "Section the project belongs to: branded (the Branded section; stored as client), documentary or narrative", { required: true }),
-  stage: text(`Stage; when adding, defaults to bidding for branded/client projects, concept_dev for documentary and ideation for narrative. ${STAGE_HELP}`, { maxLength: 40, notNull: true }),
+  kind: choice(KIND_NAMES, "Section the project belongs to: branded (the Branded section; stored as client), documentary, narrative or architecture", { required: true }),
+  stage: text(`Stage; when adding, defaults to bidding for branded/client and architecture projects, concept_dev for documentary and ideation for narrative. ${STAGE_HELP}`, { maxLength: 40, notNull: true }),
   client_id: { type: "uuid", description: "Id of the client (from list_clients), for client projects" },
   logline: text("Logline, or the brief for a client project"),
   notes: text("Notes"),
@@ -367,8 +367,8 @@ const TOOL_DEFS: ToolDef[] = [
   // ----- Projects -----
   {
     name: "list_projects",
-    description: "List client (Branded), documentary and narrative projects with their stage and details.",
-    fields: { kind: choice(KIND_NAMES, "Only this section: branded (same as client), documentary or narrative"), include_archived: bool("Include archived projects") },
+    description: "List client (Branded), documentary, narrative and architecture projects with their stage and details.",
+    fields: { kind: choice(KIND_NAMES, "Only this section: branded (same as client), documentary, narrative or architecture"), include_archived: bool("Include archived projects") },
     run: async (a) => {
       let q = adminDb().from("projects").select("*").order("created_at");
       if (!a.include_archived) q = q.eq("archived", false);

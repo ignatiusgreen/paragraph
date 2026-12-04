@@ -11,9 +11,9 @@ import { db } from "@/lib/supabase/server";
 import { getClients, getEvents, getNotes, getProjects, getTodos, getTz } from "@/lib/data";
 import { driveFolderUrl, getGoogle } from "@/lib/google";
 import { addDays, fmtDate, money, relDay, today } from "@/lib/format";
-import { KIND_LABEL, KIND_PATH, STAGES, stageLabel, type MoodItem, type Project, type ProjectFile, type TimelineItem, type Todo } from "@/lib/types";
+import { KIND_LABEL, KIND_PATH, STAGES, stageLabel, type MoodItem, type Project, type ProjectFile, type TimelineItem, type Todo, isClientWork } from "@/lib/types";
 
-const SECTION = { client: "clients", documentary: "documentary", narrative: "narrative" } as const;
+const SECTION = { client: "clients", documentary: "documentary", narrative: "narrative", architecture: "architecture" } as const;
 /** Urgent first, then soonest deadline, then oldest. */
 const byPriority = (a: Todo, b: Todo) =>
   Number(b.urgent) - Number(a.urgent) || (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || a.created_at.localeCompare(b.created_at);
@@ -160,7 +160,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         {hasMoney ? (
           <Card tone="teal" className="s4" title="Money">
             <div className="tiles two">
-              <div className="tile"><span className="tile-label">{project.kind === "client" ? "Budget" : "Expected revenue"}</span><span className="tile-value">{money(project.budget, { compact: true })}</span></div>
+              <div className="tile"><span className="tile-label">{isClientWork(project.kind) ? "Budget" : "Expected revenue"}</span><span className="tile-value">{money(project.budget, { compact: true })}</span></div>
               <div className="tile"><span className="tile-label">Hard costs</span><span className="tile-value">{money(project.hard_costs, { compact: true })}</span></div>
               <div className="tile"><span className="tile-label">Invoiced</span><span className="tile-value">{money(project.invoiced, { compact: true })}</span></div>
               <div className="tile"><span className="tile-label">Margin</span><span className="tile-value">{money(project.budget != null ? Number(project.budget) - Number(project.hard_costs ?? 0) : null, { compact: true })}</span></div>

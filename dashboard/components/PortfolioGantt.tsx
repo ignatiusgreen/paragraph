@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { addDays, fmtDate, weekday } from "@/lib/format";
-import { KIND_LABEL, stageLabel, type Kind, type Project, type TimelineItem } from "@/lib/types";
+import { KIND_LABEL, KINDS, stageLabel, type Kind, type Project, type TimelineItem } from "@/lib/types";
 
 const DAY = 86400000;
 const days = (a: string, b: string) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / DAY);
@@ -9,6 +9,7 @@ const KIND_COLOR: Record<Kind, { bar: string; text: string }> = {
   client: { bar: "var(--sky)", text: "var(--dusk)" },
   documentary: { bar: "var(--leaf)", text: "var(--dusk)" },
   narrative: { bar: "var(--dusk)", text: "#fff" },
+  architecture: { bar: "var(--saffron)", text: "var(--dusk)" },
 };
 
 /**
@@ -39,7 +40,7 @@ export function PortfolioGantt({ projects, items, today }: { projects: Project[]
     months.push({ key: ym, from: d, to });
     d = addDays(to, 1);
   }
-  const kinds = (["client", "documentary", "narrative"] as Kind[]).filter((k) => rows.some((r) => r.project.kind === k));
+  const kinds = KINDS.filter((k) => rows.some((r) => r.project.kind === k));
 
   return (
     <div className="gantt-scroll">

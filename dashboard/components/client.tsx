@@ -356,7 +356,7 @@ export function ScrollList({ show, label, children }: { show: number; label: str
   );
 }
 
-const PROJECT_KINDS = [{ value: "client", label: "Branded" }, { value: "documentary", label: "Documentary" }, { value: "narrative", label: "Narrative" }];
+const PROJECT_KINDS = [{ value: "client", label: "Branded" }, { value: "documentary", label: "Documentary" }, { value: "narrative", label: "Narrative" }, { value: "architecture", label: "Architecture" }];
 
 /**
  * Project pull-down used wherever something can be tagged to a project. Its first choice, "+ Create Project",

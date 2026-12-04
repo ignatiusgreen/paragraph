@@ -3,7 +3,7 @@ import { ColorField, Delete, ImageField, Modal, ProjectPicker, Submit, TodoCheck
 import { deleteRow, saveRow, saveSection } from "@/app/(app)/actions";
 import { getSection, getTodoBars } from "@/lib/data";
 import { fmtDate, fmtTime, money, relDay } from "@/lib/format";
-import { categoryLabel, GLOBAL_SECTION, KIND_LABEL, listValue, REMINDERS, TODO_LISTS, STAGES, stageLabel, type Client, type Event, type Kind, type Project, type Section, type Todo, firstStage, type Lead } from "@/lib/types";
+import { categoryLabel, GLOBAL_SECTION, KIND_LABEL, listValue, REMINDERS, TODO_LISTS, STAGES, stageLabel, type Client, type Event, type Kind, type Project, type Section, type Todo, firstStage, type Lead, isClientWork } from "@/lib/types";
 
 /** Perceived brightness of a #rrggbb colour: true when white text reads better on it. */
 function isDark(hex: string) {
@@ -141,7 +141,7 @@ export const projectOptions = (projects: Project[]) =>
   projects.map((p) => ({ value: p.id, label: p.title, group: KIND_LABEL[p.kind] }));
 
 /** Chip colour for a project tag, by the kind of project: Branded sky blue, Documentary green, Narrative dark. */
-export const KIND_CHIP: Record<Kind, string> = { client: "sky", documentary: "leaf", narrative: "dusk" };
+export const KIND_CHIP: Record<Kind, string> = { client: "sky", documentary: "leaf", narrative: "dusk", architecture: "sun" };
 
 /** Project choices for a to-do: Operations and Personal first, then the projects. */
 export const todoProjectOptions = (projects: Project[]) => [...Object.entries(TODO_LISTS).map(([value, l]) => ({ value, label: l.label })), ...projectOptions(projects)];
@@ -224,17 +224,18 @@ const MONEY_LABEL: Record<Kind, [string, string]> = {
   client: ["Budget", "Estimated hard costs"],
   documentary: ["Expected revenue to Paragraph", "Estimated hard costs"],
   narrative: ["Expected revenue to Paragraph", "Estimated hard costs"],
+  architecture: ["Budget", "Hard costs"],
 };
 
 export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; project?: Project; clients: Client[]; stage?: string }) {
   const [budget, costs] = MONEY_LABEL[kind];
   return (
     <div className="fgrid">
-      <F label="Title" name="title" defaultValue={project?.title} required full={kind !== "client"} />
-      {kind === "client" ? <F label="Client" name="client_id" options={clients.map((c) => ({ value: c.id, label: c.name }))} blank="Choose a client" defaultValue={project?.client_id} /> : null}
+      <F label="Title" name="title" defaultValue={project?.title} required full={!isClientWork(kind)} />
+      {isClientWork(kind) ? <F label="Client" name="client_id" options={clients.map((c) => ({ value: c.id, label: c.name }))} blank="Choose a client" defaultValue={project?.client_id} /> : null}
       <F label="Stage" name="stage" options={STAGES[kind]} defaultValue={project?.stage ?? stage ?? firstStage(kind)} required />
       {/* Money fields: always for Branded; for documentary only under Edit project; never for narrative. */}
-      {kind === "client" || (project && kind !== "narrative") ? (
+      {isClientWork(kind) || (project && kind !== "narrative") ? (
         <>
           <F label="Money expected by" name="expected_on" type="date" defaultValue={project?.expected_on} />
           <F label={budget} name="budget" type="number" defaultValue={project?.budget} placeholder="0" />
@@ -243,8 +244,8 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
           <F label="Odds of landing, % (if not booked)" name="probability" type="number" min={0} max={100} defaultValue={project?.probability} placeholder="e.g. 50" />
         </>
       ) : null}
-      <F label={kind === "client" ? "Brief" : "Logline"} name="logline" type="textarea" defaultValue={project?.logline} full rows={2} />
-      <div className="full"><ImageField name="image_url" label={kind === "client" ? "Thumbnail" : "Key art / thumbnail"} defaultValue={project?.image_url} folder="projects" /></div>
+      <F label={isClientWork(kind) ? "Brief" : "Logline"} name="logline" type="textarea" defaultValue={project?.logline} full rows={2} />
+      <div className="full"><ImageField name="image_url" label={isClientWork(kind) ? "Thumbnail" : "Key art / thumbnail"} defaultValue={project?.image_url} folder="projects" /></div>
       <F label="Notes" name="notes" type="textarea" defaultValue={project?.notes} full rows={3} />
       {project ? <Check label="Archive (hide from boards)" name="archived" defaultChecked={project.archived} /> : null}
     </div>

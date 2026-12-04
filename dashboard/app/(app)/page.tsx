@@ -16,7 +16,7 @@ import { PortfolioGantt } from "@/components/PortfolioGantt";
 import { Spark } from "@/components/charts";
 import { REVIEW_PORTAL_URL, videoAnalytics } from "@/lib/video-analytics";
 import { addDays, fmtDate, money, monthGrid, nowTime, relDay, today } from "@/lib/format";
-import { type IndustryEvent, type TimelineItem, KIND_LABEL, KIND_PATH, stageLabel, STAGES, type Kind, type Lead, type Pin } from "@/lib/types";
+import { type IndustryEvent, type TimelineItem, KIND_LABEL, KIND_PATH, stageLabel, STAGES, type Kind, type Lead, type Pin, isClientWork } from "@/lib/types";
 
 // The Finance panel can start a background refresh of the bank balances, which may take most of a minute.
 export const maxDuration = 60;
@@ -61,7 +61,7 @@ export default async function Dashboard() {
   const va = await videoAnalytics();
   const savedLayout = Array.isArray(settings.dashboard_layout) ? (settings.dashboard_layout as { id: string; span: string }[]) : null;
   // The Projects panel: active work only. Narrative ideas still in Ideation are left out.
-  const activeProjects = projects.filter((p) => (p.kind === "client" ? p.stage !== "delivered" : p.kind === "narrative" ? ["in_development", "writing"].includes(p.stage) : true));
+  const activeProjects = projects.filter((p) => (isClientWork(p.kind) ? p.stage !== "delivered" : p.kind === "narrative" ? ["in_development", "writing"].includes(p.stage) : true));
   const timelineItems = await rows<TimelineItem>("timeline_items", "start_date");
   // Industry events: the ones kept by hand (festival deadlines) plus anything read from event feeds.
   const [manualEvents, feedResults] = await Promise.all([rows<IndustryEvent>("industry_events", "date"), getFeedEvents().catch(() => [])]);
@@ -193,6 +193,7 @@ export default async function Dashboard() {
             <span><i style={{ background: "var(--sky)" }} />Branded</span>
             <span><i style={{ background: "var(--leaf)" }} />Documentary</span>
             <span><i style={{ background: "var(--dusk)" }} />Narrative</span>
+            <span><i style={{ background: "var(--saffron)" }} />Architecture</span>
             <span><i style={{ background: "var(--dusk)", transform: "rotate(45deg) scale(.8)" }} />Milestone</span>
             <span className="muted">Each bar spans the project’s own timeline. Click one to open the project.</span>
           </div>

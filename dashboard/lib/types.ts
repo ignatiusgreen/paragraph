@@ -1,5 +1,7 @@
 export type LinkItem = { label: string; url: string };
-export type Kind = "client" | "documentary" | "narrative";
+export type Kind = "client" | "documentary" | "narrative" | "architecture";
+/** Every kind of project, in the order the sections appear. */
+export const KINDS: Kind[] = ["client", "documentary", "narrative", "architecture"];
 
 export type Client = { id: string; name: string; qbo_id: string | null; email: string | null; phone: string | null; notes: string | null };
 export type Project = {
@@ -74,13 +76,24 @@ export const STAGES: Record<Kind, { group?: string; value: string; label: string
     { value: "in_development", label: "In development" },
     { value: "writing", label: "Currently writing" },
   ],
+  // Architecture films are client work too, so they move through the same stages as Branded.
+  architecture: [
+    { value: "research", label: "Research" },
+    { value: "bidding", label: "Bidding" },
+    { value: "in_production", label: "In production" },
+    { value: "post_production", label: "Post production" },
+    { value: "finishing", label: "Finishing" },
+    { value: "delivered", label: "Delivered" },
+  ],
 };
 /** The stage a new project starts in. Research is there to choose, but new projects begin where they always have. */
-const FIRST_STAGE: Record<Kind, string> = { client: "bidding", documentary: "concept_dev", narrative: "ideation" };
+const FIRST_STAGE: Record<Kind, string> = { client: "bidding", documentary: "concept_dev", narrative: "ideation", architecture: "bidding" };
 export const firstStage = (kind: Kind) => FIRST_STAGE[kind];
 export const stageLabel = (kind: Kind, stage: string) => STAGES[kind].find((s) => s.value === stage)?.label ?? stage;
-export const KIND_PATH: Record<Kind, string> = { client: "/clients", documentary: "/documentary", narrative: "/narrative" };
-export const KIND_LABEL: Record<Kind, string> = { client: "Branded", documentary: "Documentary", narrative: "Narrative" };
+export const KIND_PATH: Record<Kind, string> = { client: "/clients", documentary: "/documentary", narrative: "/narrative", architecture: "/architecture" };
+export const KIND_LABEL: Record<Kind, string> = { client: "Branded", documentary: "Documentary", narrative: "Narrative", architecture: "Architecture" };
+/** Work done for a client: it has a client, money fields from the start, and is active until delivered. */
+export const isClientWork = (kind: Kind) => kind === "client" || kind === "architecture";
 /** Project-picker values for to-dos with no project that belong to a named list (the Operations and Personal columns). */
 export type TodoCategory = "personal" | "operations" | "newbiz";
 export const NEWBIZ = "__newbiz";

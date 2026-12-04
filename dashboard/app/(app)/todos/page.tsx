@@ -6,7 +6,7 @@ import { createProjectFromTodos, saveRow } from "@/app/(app)/actions";
 import { getProjects, getSettings, getTodos, getTz } from "@/lib/data";
 import { getGoogle } from "@/lib/google";
 import { addDays, today } from "@/lib/format";
-import { KIND_LABEL, NEWBIZ, OPERATIONS, PERSONAL, REMINDERS, type Kind, type Todo } from "@/lib/types";
+import { KIND_LABEL, NEWBIZ, OPERATIONS, PERSONAL, REMINDERS, type Kind, type Todo, KINDS } from "@/lib/types";
 
 type Column = { key: string; title: string; note?: string; tone?: string; todos: Todo[]; add: Record<string, string>; isNew?: boolean; done?: Todo[] };
 
@@ -29,7 +29,7 @@ export default async function Todos({ searchParams }: { searchParams: Promise<{ 
 
   // Urgent to-dos sit in their own column on the left; everything else is filed by project, then General and Personal.
   const rest = open.filter((x) => !x.urgent);
-  const kinds: Kind[] = ["client", "documentary", "narrative"];
+  const kinds = KINDS;
   const columns: Column[] = ([
     { key: "urgent", title: "Urgent", tone: "urgent", todos: open.filter((x) => x.urgent), add: { urgent: "on" } },
     ...kinds.flatMap((kind) => projects.filter((p) => p.kind === kind).map((p) => ({
@@ -88,13 +88,13 @@ export default async function Todos({ searchParams }: { searchParams: Promise<{ 
           <Link href="/todos?show=done" aria-current={show === "done"}>Done · {done.length}</Link>
         </nav>
         <div className="kind-key" aria-label="Project tag colours">
-          <span className="chip sky">Branded</span><span className="chip leaf">Documentary</span><span className="chip dusk">Narrative</span>
+          <span className="chip sky">Branded</span><span className="chip leaf">Documentary</span><span className="chip dusk">Narrative</span><span className="chip sun">Architecture</span>
         </div>
         <Modal label="+ New project" title="New project" className="btn ghost">
           <form action={createProjectFromTodos} className="stack">
             <div className="fgrid">
               <F label="Project name" name="title" required full />
-              <F label="Type" name="kind" options={(["client", "documentary", "narrative"] as Kind[]).map((k) => ({ value: k, label: KIND_LABEL[k] }))} defaultValue="narrative" />
+              <F label="Type" name="kind" options={KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))} defaultValue="narrative" />
               <F label="First to-do (optional)" name="todo_title" placeholder="e.g. Write outline" />
             </div>
             <p className="tiny muted">The project starts in the first stage of its type and gets its own column here. Add its budget, logline or key art later on its own page.</p>
