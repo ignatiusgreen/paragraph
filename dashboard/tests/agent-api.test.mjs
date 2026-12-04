@@ -326,6 +326,7 @@ test("cash flow projection: not-yet-invoiced amounts and New Biz leads land in t
   assert.equal(row(after, month(3)).projected_in, row(before, month(3)).projected_in, "below 70% odds counts as nothing");
   assert.equal(after.projection.length, 6, "six months ahead");
   assert.ok(after.projection.slice(1).every((m) => m.salary_out === after.monthly_overhead.salary && m.opex_out === after.monthly_overhead.opex));
+  assert.equal(after.projection[0].salary_out, 0, "this month's salary was paid on the 27th of last month");
   // at 70% odds or more a lead is counted in full; below that, not at all
   await call("update_lead", { id: lead.id, probability: 70 });
   const full = await call("get_finance_summary");

@@ -39,36 +39,6 @@ const AddOverhead = ({ category, label = "+ Add item", className = "btn sm" }: {
   </Modal>
 );
 
-/** One half of the Overhead panel: salary or operating costs, with its own subtotal and add button. */
-function OverheadList({ title, category, items, total }: { title: string; category: string; items: Overhead[]; total: number }) {
-  return (
-    <div className="s6 stack overhead-list">
-      <div className="row between" style={{ alignItems: "baseline" }}>
-        <h3 className="eyebrow" style={{ margin: 0 }}>{title}</h3>
-        <span><strong>{money(total)}</strong><span className="small muted"> / mo</span></span>
-      </div>
-      {items.length ? (
-        <table>
-          <tbody>
-            {items.map((o) => (
-              <tr key={o.id}>
-                <td>
-                  <Modal label={<span className="rowtitle">{o.name}</span>} title="Edit overhead" className="rowbtn" ariaLabel={`Edit ${o.name}`}>
-                    <RowForm table="overhead" id={o.id} what="this item"><OverheadFields item={o} /></RowForm>
-                  </Modal>
-                  {o.notes ? <div className="tiny muted">{o.notes}</div> : null}
-                </td>
-                <td className="num">{money(o.monthly)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : <p className="small muted" style={{ margin: 0 }}>Nothing listed yet.</p>}
-      <div><AddOverhead category={category} label={`+ Add ${title.toLowerCase()}`} className="btn ghost sm" /></div>
-    </div>
-  );
-}
-
 // Refreshing bank balances can take most of a minute.
 export const maxDuration = 60;
 
@@ -192,7 +162,7 @@ export default async function Finance() {
                   </tbody>
                 </table>
               </div>
-              <p className="tiny muted">Each month starts with the cash left from the month before, adds the money expected that month, and takes off salary and operating costs. The credit card balance owed today is paid on the next 20th. Salary goes out in full on the 27th of each month and pays for the month after, so each row’s salary is the payment that leaves on its 27th (the current month shows “paid” once the 27th has passed). <strong>Confirmed</strong> is open invoices (assumed to arrive next month), the not-yet-invoiced amounts below, and booked project budgets. <strong>Projected</strong> is New Biz leads and pitched projects, counted in full when the odds of landing are 70% or more, and not at all below that. Money with a date already past is counted this month.</p>
+              <p className="tiny muted">Each month starts with the cash left from the month before, adds the money expected that month, and takes off salary and operating costs. The credit card balance owed today is paid on the next 20th. Each month’s salary is paid in full on the 27th of the month before, so the current month’s salary has already gone out and shows as “paid”. <strong>Confirmed</strong> is open invoices (assumed to arrive next month), the not-yet-invoiced amounts below, and booked project budgets. <strong>Projected</strong> is New Biz leads and pitched projects, counted in full when the odds of landing are 70% or more, and not at all below that. Money with a date already past is counted this month.</p>
             </>
           ) : <Empty>Enter a cash figure and at least one overhead line to see the projection.</Empty>}
         </Card>
@@ -231,7 +201,32 @@ export default async function Finance() {
           <p className="tiny muted">Once you send the invoice, delete the line here: QuickBooks then counts it as an open invoice. A project listed here is counted through these lines, not through its budget.</p>
         </Card>
 
-        <Card className="s6" title="Projected from New Biz" more="/bizdev">
+        <Card className="s6" title="Overhead" actions={<span className="mid">{money(f.burn.total)}<span className="small muted"> / mo</span></span>}>
+          {f.overhead.length ? (
+            <table>
+              <tbody>
+                {[...f.overhead].sort((x, y) => Number(y.category === "salary") - Number(x.category === "salary") || Number(y.monthly) - Number(x.monthly)).map((o) => (
+                  <tr key={o.id}>
+                    <td>
+                      <Modal label={<span className="rowtitle">{o.name}</span>} title="Edit overhead" className="rowbtn" ariaLabel={`Edit ${o.name}`}>
+                        <RowForm table="overhead" id={o.id} what="this item"><OverheadFields item={o} /></RowForm>
+                      </Modal>
+                      {o.category === "salary" ? <span className="chip" style={{ marginLeft: 8 }}>Salary</span> : null}
+                      {o.notes ? <div className="tiny muted">{o.notes}</div> : null}
+                    </td>
+                    <td className="num">{money(o.monthly)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <p className="small muted" style={{ margin: 0 }}>Nothing listed yet.</p>}
+          <div className="row between">
+            <AddOverhead category="opex" className="btn ghost sm" />
+            <span className="small muted">Salary {money(f.burn.salary)} · Op ex {money(f.burn.opex)}</span>
+          </div>
+        </Card>
+
+        <Card className="s12" title="Projected from New Biz" more="/bizdev">
           <p className="small muted">Open leads with an estimated value, in the month you expect to be paid. A lead counts in full when its odds of landing are 70% or more, and not at all below that. With two payment dates, half lands on each. Set the dates and odds on each lead in New Biz.</p>
           {f.leads.length ? (
             <div className="tablewrap">
@@ -258,17 +253,6 @@ export default async function Finance() {
           {f.leads.some((l) => !l.month) ? <p className="tiny muted">Leads with no payment or project end date aren’t in the projection yet.</p> : null}
         </Card>
 
-        <Card className="s12" title="Overhead" actions={
-          <div className="row" style={{ gap: 14, flexWrap: "nowrap", alignItems: "center" }}>
-            <span className="mid">{money(f.burn.total)}<span className="small muted"> / mo</span></span>
-            <AddOverhead />
-          </div>
-        }>
-          <div className="grid">
-            <OverheadList title="Salary" category="salary" items={f.overhead.filter((o) => o.category === "salary")} total={f.burn.salary} />
-            <OverheadList title="Op ex" category="opex" items={f.overhead.filter((o) => o.category === "opex")} total={f.burn.opex} />
-          </div>
-        </Card>
 
         <Card className="s12" title="Projected revenue">
           {f.pipe.length ? (

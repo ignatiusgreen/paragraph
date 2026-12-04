@@ -53,7 +53,7 @@ export function leadForecast(leads: Lead[]): LeadForecast[] {
   });
 }
 
-/** The day of the month salaries go out. Each payment covers the following month. */
+/** The day of the month salaries go out. Each payment covers the following month, so a month's salary is paid before it starts. */
 export const SALARY_DAY = 27;
 export const PROJECTION_MONTHS = 6;
 /** The day of the month the credit card bill is paid. */
@@ -65,13 +65,13 @@ export const cardDueMonth = (today: string) => (Number(today.slice(8, 10)) <= CA
 
 /**
  * Month-by-month cash for the coming months: confirmed money only, and with projected work counted at its odds.
- * Salary leaves in full on the 27th of each month (for the month after), so the current month's payment is only
- * taken off if the 27th hasn't passed yet. Money with a date already past is assumed to land this month; money
- * with no date is left out.
+ * Each month's salary is paid in full on the 27th of the month before, so the current month's salary has already
+ * gone out and is never taken off; every later month takes off its own. Money with a date already past is assumed
+ * to land this month; money with no date is left out.
  */
 export function projection(opts: { cash: number; salary: number; opex: number; inflows: Inflow[]; outflows?: Outflow[]; today: string; months?: number }): ProjectionMonth[] {
   const { cash, salary, opex, inflows, outflows = [], today, months = PROJECTION_MONTHS } = opts;
-  const thisMonth = today.slice(0, 7), salaryPaidThisMonth = Number(today.slice(8, 10)) > SALARY_DAY;
+  const thisMonth = today.slice(0, 7);
   const out: ProjectionMonth[] = [];
   let a = cash, b = cash;
   for (let i = 0; i < months; i++) {
@@ -79,7 +79,7 @@ export function projection(opts: { cash: number; salary: number; opex: number; i
     const lands = (f: Inflow) => f.month != null && (f.month < thisMonth ? thisMonth : f.month) === month;
     const inBooked = inflows.filter((f) => f.booked && lands(f)).reduce((s, f) => s + f.amount, 0);
     const inPitches = inflows.filter((f) => !f.booked && lands(f)).reduce((s, f) => s + f.amount, 0);
-    const salaryOut = i === 0 && salaryPaidThisMonth ? 0 : salary;
+    const salaryOut = i === 0 ? 0 : salary;
     const cards = outflows.filter((o) => o.month === month).reduce((s, o) => s + o.amount, 0);
     const start = a;
     a += inBooked - salaryOut - opex - cards;
