@@ -130,10 +130,10 @@ const ord=k=>k+(k%100>10&&k%100<14?'th':['th','st','nd','rd'][k%10]||'th');
 /* ---- rank rulers ---- */
 let delay=1.1;
 function block(title,chipBg,chipFg,rows,obj){
-  let h=`<div class="row rv" data-a="${delay.toFixed(2)}" style="justify-content:space-between;margin:${title.startsWith('BOTTOM')?'18px':'0'} 0 6px"><span class="chip"><b style="background:${chipBg};color:${chipFg}">${title.split(' ')[0]}</b><span>${title.split(' ').slice(1).join(' ')}</span></span><span class="mono" style="font-size:10px;color:var(--dim)">RANK 01 ← → 23${obj?' · GLOBAL':''}</span></div>`;
+  let h=`<div class="row rv" data-a="${delay.toFixed(2)}" style="justify-content:space-between;margin:${title.startsWith('BOTTOM')?'18px':'0'} 0 6px"><span class="chip"><b style="background:${chipBg};color:${chipFg}">${title.split(' ')[0]}</b><span>${title.split(' ').slice(1).join(' ')}</span></span><span class="mono" style="font-size:10px;color:var(--dim)">RANK 23 ← → 01${obj?' · GLOBAL':''}</span></div>`;
   delay+=.15;
   for(const [n,r,s,g,f] of rows){
-    const x=k=>6+(k-1)/22*(100-12);
+    const x=k=>6+(23-k)/22*(100-12);
     let ticks='';for(let k=1;k<=23;k++)ticks+=`<circle cx="${x(k)}%" cy="17" r="${k==12?2:1.6}" fill="rgba(42,42,42,${k==12?.45:.25})"/>`;
     h+=`<div class="vr rv" data-a="${delay.toFixed(2)}"><span class="n">${n}${f?`<sup>${f}</sup>`:''}</span>
       <svg aria-label="${n}: ranked ${ord(r)} of 23">${ticks}<line x1="6%" y1="17" x2="94%" y2="17" stroke="rgba(42,42,42,.12)"/>
@@ -180,7 +180,7 @@ function drawGlobe(t){
 const END=5.2;
 function renderAt(t){
   for(const el of rvs){const u=eo(cl((t-+el.dataset.a)/.5));el.style.opacity=u.toFixed(3);el.style.transform=`translateY(${((1-u)*8).toFixed(1)}px)`}
-  for(const g of mks){const r=+g.dataset.r,u=eio(cl((t-+g.dataset.a-.15)/.9)),k=23+(r-23)*u,x=(6+(k-1)/22*88)+'%';
+  for(const g of mks){const r=+g.dataset.r,u=eio(cl((t-+g.dataset.a-.15)/.9)),k=23+(r-23)*u,x=(6+(23-k)/22*88)+'%';
     g.querySelector('.mkc').setAttribute('cx',x);g.querySelector('.mkt').setAttribute('x',x);g.querySelector('.mkl').setAttribute('x2',x);
     g.querySelector('.mkt').textContent=pad(Math.round(k))}
   for(const el of cnts){const to=+el.dataset.to,d=+el.dataset.d,u=eo(cl((t-.6)/1.2)),v=to*u;el.textContent=el.dataset.pad?pad(Math.round(v)):v.toFixed(d)}
