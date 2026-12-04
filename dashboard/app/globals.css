@@ -715,3 +715,5 @@ input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
 
 .lead-move .fgrid { margin-top: 4px; }
 td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
+
+.rowbtn.inline { display: inline-block; width: auto; flex: none; }

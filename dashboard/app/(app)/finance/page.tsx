@@ -208,10 +208,12 @@ export default async function Finance() {
                 {[...f.overhead].sort((x, y) => Number(y.category === "salary") - Number(x.category === "salary") || Number(y.monthly) - Number(x.monthly)).map((o) => (
                   <tr key={o.id}>
                     <td>
-                      <Modal label={<span className="rowtitle">{o.name}</span>} title="Edit overhead" className="rowbtn" ariaLabel={`Edit ${o.name}`}>
-                        <RowForm table="overhead" id={o.id} what="this item"><OverheadFields item={o} /></RowForm>
-                      </Modal>
-                      {o.category === "salary" ? <span className="chip" style={{ marginLeft: 8 }}>Salary</span> : null}
+                      <div className="row" style={{ gap: 10, flexWrap: "nowrap", alignItems: "center" }}>
+                        <Modal label={<span className="rowtitle">{o.name}</span>} title="Edit overhead" className="rowbtn inline" ariaLabel={`Edit ${o.name}`}>
+                          <RowForm table="overhead" id={o.id} what="this item"><OverheadFields item={o} /></RowForm>
+                        </Modal>
+                        {o.category === "salary" ? <span className="chip">Salary</span> : null}
+                      </div>
                       {o.notes ? <div className="tiny muted">{o.notes}</div> : null}
                     </td>
                     <td className="num">{money(o.monthly)}</td>
