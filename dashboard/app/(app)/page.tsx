@@ -183,7 +183,7 @@ export default async function Dashboard() {
         ) },
 
         { id: "projects", label: "Projects", span: "s8", node: (
-        <Card title={`Active projects · ${activeProjects.length}`}>
+        <Card title={`Active projects · ${activeProjects.filter((p) => timelineItems.some((i) => i.project_id === p.id)).length}`}>
           {/* Branded work not yet delivered, every documentary, and narrative projects in development or being written. */}
           <PortfolioGantt projects={activeProjects} items={timelineItems} today={t} />
           <div className="legend">

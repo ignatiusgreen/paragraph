@@ -16,13 +16,14 @@ const KIND_COLOR: Record<Kind, { bar: string; text: string }> = {
  * timeline), its milestones as diamonds, and a line for today. Projects without a timeline are listed with a prompt.
  */
 export function PortfolioGantt({ projects, items, today }: { projects: Project[]; items: TimelineItem[]; today: string }) {
+  // Only projects that have something on their own timeline are charted.
   const rows = projects.map((p) => {
     const mine = items.filter((i) => i.project_id === p.id);
     const dates = mine.flatMap((i) => [i.start_date, i.kind === "task" && i.end_date && i.end_date >= i.start_date ? i.end_date : i.start_date]).sort();
     return { project: p, from: dates[0] ?? null, to: dates[dates.length - 1] ?? null, milestones: mine.filter((i) => i.kind === "milestone") };
-  });
-  const dated = rows.filter((r) => r.from);
-  if (!projects.length) return <p className="small muted">No active projects yet. Add them under Branded, Documentary and Narrative.</p>;
+  }).filter((r) => r.from);
+  const dated = rows;
+  if (!rows.length) return <p className="small muted">{projects.length ? "None of the active projects has a timeline yet. Add tasks or milestones on a project's page and it will appear here." : "No active projects yet. Add them under Branded, Documentary and Narrative."}</p>;
 
   // Scale: Monday before the first date to Sunday after the last, never less than about ten weeks around today.
   const all = [...dated.flatMap((r) => [r.from!, r.to!]), addDays(today, -14), addDays(today, 56)].sort();

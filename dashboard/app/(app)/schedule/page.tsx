@@ -48,7 +48,7 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
       {stale ? <div className="notice warn">Couldn’t refresh from Google Calendar: {stale}</div> : null}
 
       <div className="grid">
-        <Card className="s12" title={`Active projects · ${activeProjects.length}`}>
+        <Card className="s12" title={`Active projects · ${activeProjects.filter((p) => timelineItems.some((i) => i.project_id === p.id)).length}`}>
           <PortfolioGantt projects={activeProjects} items={timelineItems} today={t} />
           <div className="legend">
             <span><i style={{ background: "var(--sky)" }} />Branded</span>
