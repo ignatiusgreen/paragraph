@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deleteGcal, driveTrash, pushEvent, pushTodo } from "./google";
-import { firstStage, STAGES, type Event, type Kind, type Project, type Todo } from "./types";
+import { firstStage, STAGES, type Event, type ExpectedPayment, type Kind, type Lead, type Project, type Todo } from "./types";
 
 type Result<T> = { row: T | null; error?: string; warning?: string };
 
@@ -147,4 +147,26 @@ export async function removeProjectFile(sb: SupabaseClient, id: string) {
   const { error } = await sb.from("project_files").delete().eq("id", id);
   if (!error && data?.drive_file_id) await driveTrash(data.drive_file_id);
   return { error: error?.message };
+}
+
+/**
+ * A lead has turned into real work: list its money under "not yet invoiced" (confirmed in the cash flow projection)
+ * and mark the lead won, so it is no longer counted as projected. Amount and date default to the lead's own.
+ */
+export async function leadToPayment(
+  sb: SupabaseClient, leadId: string, opts: { label?: string | null; amount?: number | null; expected_on?: string | null; project_id?: string | null; today: string },
+): Promise<{ payment: ExpectedPayment | null; lead?: Lead; error?: string }> {
+  const { data } = await sb.from("leads").select("*").eq("id", leadId).maybeSingle();
+  const lead = data as Lead | null;
+  if (!lead) return { payment: null, error: "That lead wasn't found." };
+  const amount = opts.amount ?? (lead.est_value != null ? Number(lead.est_value) : null);
+  if (amount == null || !Number.isFinite(amount) || amount < 0) return { payment: null, error: "Give an amount: the lead has no estimated value." };
+  const expected_on = opts.expected_on || lead.paid_on || lead.project_end || null;
+  if (!expected_on) return { payment: null, error: "Give the date you expect to be paid: the lead has none." };
+  const label = (opts.label ?? "").trim() || [lead.company, lead.name].filter(Boolean).join(" · ");
+  const { data: rows, error } = await sb.from("expected_payments").insert({ label: label.slice(0, 300), amount, expected_on, project_id: opts.project_id || null, notes: `From New Biz lead: ${lead.name}` }).select();
+  const payment = rows?.[0] as ExpectedPayment | undefined;
+  if (error || !payment) return { payment: null, error: error?.message ?? "The amount couldn't be added." };
+  const { data: updated } = await sb.from("leads").update({ status: "won" }).eq("id", leadId).select();
+  return { payment, lead: (updated?.[0] as Lead | undefined) ?? lead };
 }

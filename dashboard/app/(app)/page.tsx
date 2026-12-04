@@ -18,6 +18,9 @@ import { REVIEW_PORTAL_URL, videoAnalytics } from "@/lib/video-analytics";
 import { addDays, fmtDate, money, monthGrid, nowTime, relDay, today } from "@/lib/format";
 import { type IndustryEvent, type TimelineItem, KIND_LABEL, KIND_PATH, stageLabel, STAGES, type Kind, type Lead, type Pin } from "@/lib/types";
 
+// The Finance panel can start a background refresh of the bank balances, which may take most of a minute.
+export const maxDuration = 60;
+
 const EVENT_KINDS = [{ value: "deadline", label: "Submission deadline" }, { value: "event", label: "Event" }];
 function IndustryFields({ event }: { event?: IndustryEvent }) {
   return (

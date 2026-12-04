@@ -9,9 +9,10 @@ import type { ExpectedPayment, Lead, Overhead, Project } from "./types";
 
 /** The finance picture worked out from the rows themselves (used by the pages and by the assistant API). */
 export function financeFrom(
-  settings: Record<string, unknown>, projects: Project[], overhead: Overhead[], thisMonth: string,
-  bank: BankSnapshot | null = null, bankError: string | null = null, extra: { leads?: Lead[]; payments?: ExpectedPayment[] } = {},
+  settings: Record<string, unknown>, projects: Project[], overhead: Overhead[], todayDate: string,
+  bank: BankSnapshot | null = null, bankError: string | null = null, extra: { leads?: Lead[]; payments?: ExpectedPayment[]; bankPending?: boolean } = {},
 ) {
+  const thisMonth = todayDate.slice(0, 7);
   const qbo = (settings.qbo_snapshot as QboSnapshot | undefined) ?? null;
   const manualCash = typeof settings.cash_on_hand === "number" ? settings.cash_on_hand : null;
   // Cash comes from the live bank balances when they are available, then QuickBooks, then the figure typed in by hand.
@@ -32,13 +33,13 @@ export function financeFrom(
     ...pipe.map((p) => ({ label: p.project.title, source: "project" as const, amount: p.booked ? p.remaining : p.weighted, month: p.project.expected_on?.slice(0, 7) ?? nextMonth, booked: p.booked, href: `/projects/${p.project.id}` })),
     ...leads.map((l) => ({ label: [l.lead.name, l.lead.company].filter(Boolean).join(", "), source: "newbiz" as const, amount: l.weighted, month: l.month, booked: false, href: "/bizdev" })),
   ];
-  const series = projection({ cash: cash ?? 0, monthlyBurn: b.total, inflows, thisMonth });
+  const series = projection({ cash: cash ?? 0, salary: b.salary, opex: b.opex, inflows, today: todayDate });
   const uninvoiced = payments.reduce((s, p) => s + Number(p.amount), 0);
   const booked = pipe.filter((p) => p.booked).reduce((s, p) => s + p.remaining, 0) + uninvoiced;
   const pitched = pipe.filter((p) => !p.booked).reduce((s, p) => s + p.weighted, 0) + leads.reduce((s, l) => s + l.weighted, 0);
   const known = cash != null && b.total > 0;
   return {
-    qbo, bank, bankError, manualCash, cash, receivables, burn: b, overhead, pipe, series, booked, pitched, known,
+    qbo, bank, bankError, bankPending: !!extra.bankPending, manualCash, cash, receivables, burn: b, overhead, pipe, series, booked, pitched, known,
     payments, uninvoiced, leads, inflows,
     // Simple runway: what's in hand or owed, divided by monthly overhead.
     monthsCashOnly: known ? cash! / b.total : null,
@@ -54,6 +55,6 @@ export async function financeSummary() {
   const [settings, projects, overhead, tz, live, leads, payments] = await Promise.all([
     getSettings(), getProjects(), rows<Overhead>("overhead", "monthly", false), getTz(), getBank(), rows<Lead>("leads"), rows<ExpectedPayment>("expected_payments", "expected_on"),
   ]);
-  return financeFrom(settings, projects, overhead, today(tz).slice(0, 7), live.bank, live.error, { leads, payments });
+  return financeFrom(settings, projects, overhead, today(tz), live.bank, live.error, { leads, payments, bankPending: live.pending });
 }
 export const months = (n: number | null) => (isPrivate() ? "••" : n == null ? "—" : n >= 24 ? "24+" : n.toFixed(1));

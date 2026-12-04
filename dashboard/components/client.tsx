@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState, useTransition, useId } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
@@ -356,30 +356,40 @@ export function ScrollList({ show, label, children }: { show: number; label: str
   );
 }
 
-/** Project pull-down for a to-do. Its first choice, "+ Create Project", reveals a name and type so a new project is made along with the to-do. */
-export function ProjectPicker({ options, defaultValue, kinds, label = "Project" }: {
-  options: { value: string; label: string; group?: string }[]; defaultValue?: string | null; kinds: { value: string; label: string }[]; label?: string;
+const PROJECT_KINDS = [{ value: "client", label: "Branded" }, { value: "documentary", label: "Documentary" }, { value: "narrative", label: "Narrative" }];
+
+/**
+ * Project pull-down used wherever something can be tagged to a project. Its first choice, "+ Create Project",
+ * reveals a name and type, and the project is created when the form is saved.
+ */
+export function ProjectPicker({ options, defaultValue, label = "Project", blank = "No project", newName = "", newKind = "narrative" }: {
+  options: { value: string; label: string; group?: string }[]; defaultValue?: string | null; label?: string; blank?: string;
+  /** Name and type suggested when "+ Create Project" is chosen. */
+  newName?: string; newKind?: string;
 }) {
   const NEW = "__new";
+  const id = useId();
   const [value, setValue] = useState(defaultValue ?? "");
   const select = useRef<HTMLSelectElement>(null);
   const name = useRef<HTMLInputElement>(null);
+  const chosen = useRef(false);
   const groups = [...new Set(options.map((o) => o.group))];
-  // The form clears itself after saving; go back to the plain pull-down when it does.
+  // The form clears itself after saving; go back to the starting choice when it does.
   useEffect(() => {
     const form = select.current?.form;
     const reset = () => setValue(defaultValue ?? "");
     form?.addEventListener("reset", reset);
     return () => form?.removeEventListener("reset", reset);
   }, [defaultValue]);
-  useEffect(() => { if (value === NEW) name.current?.focus(); }, [value]);
+  // Move to the name box only when the person picked "+ Create Project" themselves, not when a form opens with it.
+  useEffect(() => { if (value === NEW && chosen.current) name.current?.focus(); }, [value]);
   return (
     <>
       <div className="field">
-        <label htmlFor="pp-project">{label}</label>
-        <select ref={select} id="pp-project" name="project_id" value={value} onChange={(e) => setValue(e.target.value)}>
+        <label htmlFor={`${id}-project`}>{label}</label>
+        <select ref={select} id={`${id}-project`} name="project_id" value={value} onChange={(e) => { chosen.current = true; setValue(e.target.value); }}>
           <option value={NEW}>+ Create Project</option>
-          <option value="">No project</option>
+          <option value="">{blank}</option>
           {groups.map((g) => {
             const opts = options.filter((o) => o.group === g).map((o) => <option key={o.value} value={o.value}>{o.label}</option>);
             return g ? <optgroup key={g} label={g}>{opts}</optgroup> : opts;
@@ -389,12 +399,12 @@ export function ProjectPicker({ options, defaultValue, kinds, label = "Project" 
       {value === NEW ? (
         <>
           <div className="field">
-            <label htmlFor="pp-name">New project name</label>
-            <input ref={name} id="pp-name" name="new_project_title" required placeholder="Project name" />
+            <label htmlFor={`${id}-name`}>New project name</label>
+            <input ref={name} id={`${id}-name`} name="new_project_title" required placeholder="Project name" defaultValue={newName} />
           </div>
           <div className="field">
-            <label htmlFor="pp-kind">Type</label>
-            <select id="pp-kind" name="new_project_kind" defaultValue="narrative">{kinds.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}</select>
+            <label htmlFor={`${id}-kind`}>Type</label>
+            <select id={`${id}-kind`} name="new_project_kind" defaultValue={newKind}>{PROJECT_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}</select>
           </div>
         </>
       ) : null}

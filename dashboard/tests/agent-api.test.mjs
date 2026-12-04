@@ -85,7 +85,7 @@ test("the tool list advertises every operation with a schema and instructions", 
   for (const n of ["get_summary", "list_todos", "add_todo", "update_todo", "delete_todo", "list_events", "add_event", "update_event", "delete_event", "list_projects", "update_project_stage", "add_note", "list_notes", "list_industry_events", "save_industry_event"]) assert.ok(names.includes(n), `existing tool ${n}`);
   for (const n of ["list_gear", "add_gear", "update_gear", "mark_gear_purchased", "delete_gear", "add_project", "update_project", "get_project", "delete_project", "list_timeline", "add_timeline_item", "update_note", "delete_note",
     "list_leads", "add_lead", "list_clients", "list_contacts", "import_contacts", "list_gifts", "record_metric", "get_finance_summary", "list_overhead", "list_pins", "delete_industry_event", "get_settings", "update_settings",
-    "set_page_appearance", "set_dashboard_layout", "list_project_files", "delete_project_file", "list_mood_items", "add_mood_link", "move_mood_item", "delete_mood_item", "sync_calendar", "sync_notebook", "sync_quickbooks"]) assert.ok(names.includes(n), `new tool ${n}`);
+    "set_page_appearance", "set_dashboard_layout", "list_project_files", "delete_project_file", "move_lead_to_not_yet_invoiced", "list_expected_payments", "list_mood_items", "add_mood_link", "move_mood_item", "delete_mood_item", "sync_calendar", "sync_notebook", "sync_quickbooks"]) assert.ok(names.includes(n), `new tool ${n}`);
   for (const t of tools.filter((t) => t.name.startsWith("delete_"))) assert.ok(t.input.properties.confirm, `${t.name} asks for confirmation`);
   const gear = tools.find((t) => t.name === "add_gear").input;
   assert.deepEqual(gear.required, ["list", "name"]);
@@ -324,6 +324,14 @@ test("cash flow projection: not-yet-invoiced amounts and New Biz leads land in t
   const after = await call("get_finance_summary");
   assert.equal(row(after, month(2)).confirmed_in, row(before, month(2)).confirmed_in + 8000);
   assert.equal(row(after, month(3)).projected_in, row(before, month(3)).projected_in + 8000, "20,000 at 40% odds");
+  assert.equal(after.projection.length, 6, "six months ahead");
+  assert.ok(after.projection.slice(1).every((m) => m.salary_out === after.monthly_overhead.salary && m.opex_out === after.monthly_overhead.opex));
+  // above 70% odds a lead is counted in full; at exactly 70% it is still weighted
+  await call("update_lead", { id: lead.id, probability: 71 });
+  assert.equal((await call("get_finance_summary")).new_biz_projected.find((l) => l.lead_id === lead.id).weighted, 20000);
+  await call("update_lead", { id: lead.id, probability: 70 });
+  assert.equal((await call("get_finance_summary")).new_biz_projected.find((l) => l.lead_id === lead.id).weighted, 14000);
+  await call("update_lead", { id: lead.id, probability: 40 });
   assert.equal(after.not_yet_invoiced_total, before.not_yet_invoiced_total + 8000);
   assert.ok(after.new_biz_projected.some((l) => l.lead_id === lead.id && l.weighted === 8000 && l.pays_in === month(3)));
   assert.equal(row(after, month(3)).ending_cash, row(before, month(3)).ending_cash + 8000, "confirmed money carries forward");
@@ -331,6 +339,16 @@ test("cash flow projection: not-yet-invoiced amounts and New Biz leads land in t
   await call("update_lead", { id: lead.id, paid_on: null, probability: null });
   const fallback = (await call("get_finance_summary")).new_biz_projected.find((l) => l.lead_id === lead.id);
   assert.equal(fallback.pays_in, month(3)); assert.equal(fallback.probability, 50, "default odds for a proposal");
+  // landing it: the money moves to the confirmed list, a project is created, the lead is won
+  const moved = await call("move_lead_to_not_yet_invoiced", { id: lead.id, new_project_title: `${tag} Landed` });
+  assert.equal(moved.lead.status, "won"); assert.equal(Number(moved.payment.amount), 20000); assert.equal(moved.payment.expected_on, `${month(2)}-28`);
+  const landed = (await call("list_projects", { kind: "branded" })).find((x) => x.title === `${tag} Landed`);
+  assert.equal(moved.payment.project_id, landed.id);
+  const fin2 = await call("get_finance_summary");
+  assert.ok(!fin2.new_biz_projected.some((l) => l.lead_id === lead.id)); assert.ok(fin2.not_yet_invoiced.some((x) => x.id === moved.payment.id));
+  await refused("move_lead_to_not_yet_invoiced", { id: lead.id, project_id: landed.id, new_project_title: "x" }, /not both/);
+  await call("delete_expected_payment", { id: moved.payment.id, confirm: true });
+  await call("delete_project", { id: landed.id, confirm: true });
   await call("update_lead", { id: lead.id, status: "lost" });
   assert.ok(!(await call("get_finance_summary")).new_biz_projected.some((l) => l.lead_id === lead.id));
   await refused("update_lead", { id: lead.id, project_end: `${month(0)}-01` }, /end date is before/);

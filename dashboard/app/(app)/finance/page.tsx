@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { loadPrivacy } from "@/lib/privacy";
-import { Card, Empty, F, PageHead, RowForm } from "@/components/ui";
-import { Modal, Submit } from "@/components/client";
+import { Card, Empty, F, LeadToInvoice, PageHead, RowForm } from "@/components/ui";
+import { Modal, ProjectPicker, Submit } from "@/components/client";
 import { LineChart } from "@/components/charts";
-import { saveSettings, syncQboNow } from "@/app/(app)/actions";
+import { moveLeadToInvoice, refreshBankNow, saveSettings, syncQboNow } from "@/app/(app)/actions";
 import { financeSummary, months } from "@/lib/finance-data";
 import { getProjects, getTz } from "@/lib/data";
 import { qboConfigured } from "@/lib/qbo";
+import { simplefinConfigured } from "@/lib/simplefin";
 import { fmtDate, money, today } from "@/lib/format";
 import { KIND_LABEL, KIND_PATH, stageLabel, type ExpectedPayment, type Overhead, type Project } from "@/lib/types";
 
@@ -16,7 +17,7 @@ function PaymentFields({ payment, projects, today }: { payment?: ExpectedPayment
   return (
     <div className="fgrid">
       <F label="What it's for" name="label" defaultValue={payment?.label} required full placeholder="e.g. Second half on delivery" />
-      <F label="Project" name="project_id" options={projects.map((p) => ({ value: p.id, label: p.title, group: KIND_LABEL[p.kind] }))} blank="No project" defaultValue={payment?.project_id} />
+      <ProjectPicker options={projects.map((p) => ({ value: p.id, label: p.title, group: KIND_LABEL[p.kind] }))} defaultValue={payment?.project_id} newKind="client" />
       <F label="Amount" name="amount" type="number" min={0} defaultValue={payment?.amount} required />
       <F label="Expect to be paid by" name="expected_on" type="date" defaultValue={payment?.expected_on ?? today} required />
       <F label="Notes" name="notes" defaultValue={payment?.notes} full />
@@ -51,11 +52,14 @@ function OverheadTable({ title, items, total }: { title: string; items: Overhead
   );
 }
 
+// Refreshing bank balances can take most of a minute.
+export const maxDuration = 60;
+
 export default async function Finance() {
   const hidden = await loadPrivacy();
   const [f, tz, projects] = await Promise.all([financeSummary(), getTz(), getProjects()]);
   const t = today(tz), thisMonth = t.slice(0, 7);
-  const outLabel = (i: number | null) => (i == null ? "Positive through the next 12 months" : `Runs out in ${fmtDate(f.series[i].month, "month")}`);
+  const outLabel = (i: number | null) => (i == null ? "Positive through the next 6 months" : `Runs out in ${fmtDate(f.series[i].month, "month")}`);
   return (
     <>
       <PageHead section="finance" title="Finance" sub="Cash, overhead, projected revenue and how many months the studio can run.">
@@ -85,7 +89,9 @@ export default async function Finance() {
                 : f.qbo ? `Bank balances from QuickBooks · synced ${new Date(f.qbo.synced_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : f.cash == null ? "No cash figure yet" : "Cash on hand, entered by hand"}
             </div>
           </div>
-          {f.bankError ? <div className="notice warn" role="alert">Bank balances couldn’t be read: {f.bankError} Showing {f.qbo ? "QuickBooks" : "the figure entered by hand"} instead.</div> : null}
+          {f.bankError ? <div className="notice warn" role="alert">Bank balances couldn’t be read: {f.bankError}{f.bank ? " Showing the last balances that were read." : ` Showing ${f.qbo ? "QuickBooks" : "the figure entered by hand"} instead.`}</div> : null}
+          {f.bankPending ? <div className="notice">Reading your bank balances for the first time. This can take a minute: reload the page shortly.</div> : null}
+          {simplefinConfigured() ? <form action={refreshBankNow}><Submit className="btn ghost sm">Refresh bank balances</Submit></form> : null}
           {f.bank ? (
             <>
               <table>
@@ -99,7 +105,7 @@ export default async function Finance() {
                   {f.qbo ? <tr><td>Receivables (open invoices, QuickBooks)</td><td className="num">{money(f.receivables)}</td></tr> : null}
                 </tbody>
               </table>
-              <p className="tiny muted">Cash is the total of accounts with money in them. Cards and loans (negative balances) are listed but not counted. Balances refresh about once an hour.</p>
+              <p className="tiny muted">Cash is the total of accounts with money in them. Cards and loans (negative balances) are listed but not counted. Balances refresh about once an hour, in the background.</p>
               {f.bank.warnings.map((w, i) => <p key={i} className="tiny muted">Note from the bank link: {w}</p>)}
             </>
           ) : f.qbo ? (
@@ -139,10 +145,10 @@ export default async function Finance() {
           </div>
         </Card>
 
-        <Card className="s12" title="Cash flow projection, next 12 months">
+        <Card className="s12" title="Cash flow projection, next 6 months">
           {hidden ? <Empty>Hidden while private mode is on. Click the eye in the top bar to show financial data.</Empty> : f.known ? (
             <>
-              <LineChart label="Projected month-end cash for the next 12 months" months={f.series.map((m) => m.month + "-01")}
+              <LineChart label="Projected month-end cash for the next 6 months" months={f.series.map((m) => m.month + "-01")}
                 series={[
                   { name: "Confirmed only", color: "#00919b", values: f.series.map((m) => m.booked) },
                   { name: "With New Biz", color: "#c47e10", values: f.series.map((m) => m.withPitches), dashed: true },
@@ -153,18 +159,19 @@ export default async function Finance() {
               </div>
               <div className="tablewrap">
                 <table className="cashflow">
-                  <thead><tr><th>Month</th><th className="num">Starting cash</th><th className="num">Confirmed in</th><th className="num">Projected in</th><th className="num">Overhead</th><th className="num">Ending cash</th><th className="num">Ending, with projected</th></tr></thead>
+                  <thead><tr><th>Month</th><th className="num">Starting cash</th><th className="num">Confirmed in</th><th className="num">Projected in</th><th className="num">Salary</th><th className="num">Op ex</th><th className="num">Ending cash</th><th className="num">Ending, with projected</th></tr></thead>
                   <tbody>
                     {f.series.map((m) => {
                       const landing = f.inflows.filter((x) => x.month != null && (x.month < thisMonth ? thisMonth : x.month) === m.month);
                       return (
                         <tr key={m.month}>
                           <td><strong>{fmtDate(m.month, "month")}</strong>
-                            {landing.length ? <div className="tiny muted">{landing.map((x) => `${x.label} ${money(x.amount, { compact: true })}${x.booked ? "" : " (weighted)"}`).join(" · ")}</div> : null}</td>
+                            {landing.length ? <div className="tiny muted">{landing.map((x) => `${x.label} ${money(x.amount, { compact: true })}`).join(" · ")}</div> : null}</td>
                           <td className="num">{money(m.start)}</td>
                           <td className="num">{m.inBooked ? money(m.inBooked) : <span className="muted">—</span>}</td>
                           <td className="num">{m.inPitches ? money(m.inPitches) : <span className="muted">—</span>}</td>
-                          <td className="num">{money(-f.burn.total)}</td>
+                          <td className="num">{m.salary ? money(-m.salary) : <span className="muted" title="Already paid this month">paid</span>}</td>
+                          <td className="num">{money(-m.opex)}</td>
                           <td className={`num${m.booked < 0 ? " neg" : ""}`}><strong>{money(m.booked)}</strong></td>
                           <td className={`num${m.withPitches < 0 ? " neg" : ""}`}>{money(m.withPitches)}</td>
                         </tr>
@@ -173,7 +180,7 @@ export default async function Finance() {
                   </tbody>
                 </table>
               </div>
-              <p className="tiny muted">Each month starts with the cash left from the month before, adds the money expected that month, and takes off overhead. <strong>Confirmed</strong> is open invoices (assumed to arrive next month), the not-yet-invoiced amounts below, and booked project budgets. <strong>Projected</strong> is New Biz leads and pitched projects, each counted at its odds of landing. Money with a date already past is counted this month.</p>
+              <p className="tiny muted">Each month starts with the cash left from the month before, adds the money expected that month, and takes off salary and operating costs. Salary goes out in full on the 27th of each month and pays for the month after, so each row’s salary is the payment that leaves on its 27th (the current month shows “paid” once the 27th has passed). <strong>Confirmed</strong> is open invoices (assumed to arrive next month), the not-yet-invoiced amounts below, and booked project budgets. <strong>Projected</strong> is New Biz leads and pitched projects, each counted at its odds of landing, or in full when the odds are above 70%. Money with a date already past is counted this month.</p>
             </>
           ) : <Empty>Enter a cash figure and at least one overhead line to see the projection.</Empty>}
         </Card>
@@ -213,7 +220,7 @@ export default async function Finance() {
         </Card>
 
         <Card className="s6" title="Projected from New Biz" more="/bizdev">
-          <p className="small muted">Open leads with an estimated value, counted at their odds of landing in the month you expect to be paid. Set the dates and odds on each lead in New Biz.</p>
+          <p className="small muted">Open leads with an estimated value, in the month you expect to be paid. Each is counted at its odds of landing; above 70% it is counted in full. Set the dates and odds on each lead in New Biz.</p>
           {f.leads.length ? (
             <div className="tablewrap">
               <table>
@@ -221,7 +228,10 @@ export default async function Finance() {
                 <tbody>
                   {[...f.leads].sort((a, b) => (a.month ?? "9999").localeCompare(b.month ?? "9999")).map(({ lead: l, probability, weighted, month }) => (
                     <tr key={l.id}>
-                      <td><Link href="/bizdev"><strong>{l.name}</strong></Link>{l.company ? <div className="tiny muted">{l.company}</div> : null}</td>
+                      <td><Link href="/bizdev"><strong>{l.name}</strong></Link>{l.company ? <div className="tiny muted">{l.company}</div> : null}
+                        <Modal label="Move to Not yet invoiced" title={`${l.name}: move to Not yet invoiced`} className="linklike tiny" ariaLabel={`Move ${l.name} to Not yet invoiced`}>
+                          <LeadToInvoice lead={l} projects={projects} action={moveLeadToInvoice} />
+                        </Modal></td>
                       <td className="small">{l.project_start || l.project_end ? [l.project_start, l.project_end].filter(Boolean).map((d) => fmtDate(d!)).join(" – ") : <span className="muted">Not set</span>}</td>
                       <td>{l.paid_on ? fmtDate(l.paid_on) : month ? <span className="muted">{fmtDate(month, "month")} (est.)</span> : <span className="chip sun">Not set</span>}</td>
                       <td className="num">{money(l.est_value)}</td>

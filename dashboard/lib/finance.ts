@@ -1,6 +1,10 @@
 import { addMonths } from "./format";
 import type { Lead, Overhead, Project } from "./types";
 
+/** How much of an amount to count, given its odds: above 70% it is counted in full, otherwise in proportion. */
+export const FULL_ABOVE = 70;
+export const counted = (amount: number, probability: number) => (probability > FULL_ABOVE ? amount : amount * (probability / 100));
+
 export type Pipeline = { project: Project; booked: boolean; net: number; remaining: number; probability: number; weighted: number };
 
 /** Default odds for work that isn't booked yet. */
@@ -16,7 +20,7 @@ export function pipeline(projects: Project[]): Pipeline[] {
     // Invoiced money is already cash or a receivable, so only the un-invoiced share counts here.
     const remaining = net * (1 - invoiced / budget);
     const probability = booked ? 100 : p.probability ?? DEFAULT_ODDS[p.stage] ?? 0;
-    return { project: p, booked, net, remaining, probability, weighted: remaining * (probability / 100) };
+    return { project: p, booked, net, remaining, probability, weighted: counted(remaining, probability) };
   }).filter((x) => x.remaining > 0);
 }
 
@@ -26,7 +30,7 @@ export function burn(overhead: Overhead[]) {
   return { salary, opex, total: salary + opex };
 }
 
-export type ProjectionMonth = { month: string; start: number; booked: number; withPitches: number; inBooked: number; inPitches: number };
+export type ProjectionMonth = { month: string; start: number; salary: number; opex: number; booked: number; withPitches: number; inBooked: number; inPitches: number };
 /** Money expected to arrive: `booked` is confirmed work; otherwise `amount` is already weighted by the odds of landing it. */
 export type Inflow = { label: string; source: "receivables" | "uninvoiced" | "project" | "newbiz"; amount: number; month: string | null; booked: boolean; href?: string };
 
@@ -39,17 +43,23 @@ export function leadForecast(leads: Lead[]): LeadForecast[] {
     const probability = l.probability ?? LEAD_ODDS[l.status] ?? 0;
     // Paid date first; failing that, a month after the project would wrap.
     const month = l.paid_on?.slice(0, 7) ?? (l.project_end ? addMonths(l.project_end.slice(0, 7), 1) : null);
-    return { lead: l, probability, weighted: Number(l.est_value) * (probability / 100), month };
+    return { lead: l, probability, weighted: counted(Number(l.est_value), probability), month };
   });
 }
 
+/** The day of the month salaries go out. Each payment covers the following month. */
+export const SALARY_DAY = 27;
+export const PROJECTION_MONTHS = 6;
+
 /**
- * Month-by-month cash for the coming months: confirmed money only, and with projected work weighted by its odds.
- * Money with a date already past is assumed to land this month; money with no date at all is left out
- * unless `undatedNextMonth` says to count it next month (used for project budgets, as before).
+ * Month-by-month cash for the coming months: confirmed money only, and with projected work counted at its odds.
+ * Salary leaves in full on the 27th of each month (for the month after), so the current month's payment is only
+ * taken off if the 27th hasn't passed yet. Money with a date already past is assumed to land this month; money
+ * with no date is left out.
  */
-export function projection(opts: { cash: number; monthlyBurn: number; inflows: Inflow[]; thisMonth: string; months?: number }): ProjectionMonth[] {
-  const { cash, monthlyBurn, inflows, thisMonth, months = 12 } = opts;
+export function projection(opts: { cash: number; salary: number; opex: number; inflows: Inflow[]; today: string; months?: number }): ProjectionMonth[] {
+  const { cash, salary, opex, inflows, today, months = PROJECTION_MONTHS } = opts;
+  const thisMonth = today.slice(0, 7), salaryPaidThisMonth = Number(today.slice(8, 10)) > SALARY_DAY;
   const out: ProjectionMonth[] = [];
   let a = cash, b = cash;
   for (let i = 0; i < months; i++) {
@@ -57,10 +67,11 @@ export function projection(opts: { cash: number; monthlyBurn: number; inflows: I
     const lands = (f: Inflow) => f.month != null && (f.month < thisMonth ? thisMonth : f.month) === month;
     const inBooked = inflows.filter((f) => f.booked && lands(f)).reduce((s, f) => s + f.amount, 0);
     const inPitches = inflows.filter((f) => !f.booked && lands(f)).reduce((s, f) => s + f.amount, 0);
+    const salaryOut = i === 0 && salaryPaidThisMonth ? 0 : salary;
     const start = a;
-    a += inBooked - monthlyBurn;
-    b += inBooked + inPitches - monthlyBurn;
-    out.push({ month, start, booked: a, withPitches: b, inBooked, inPitches });
+    a += inBooked - salaryOut - opex;
+    b += inBooked + inPitches - salaryOut - opex;
+    out.push({ month, start, salary: salaryOut, opex, booked: a, withPitches: b, inBooked, inPitches });
   }
   return out;
 }

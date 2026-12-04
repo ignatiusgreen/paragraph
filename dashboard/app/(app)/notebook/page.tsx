@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { loadPrivacy } from "@/lib/privacy";
 import { Card, Check, Empty, F, PageHead, projectOptions, RowForm } from "@/components/ui";
-import { ImageField, LinksField, Modal, Submit, TodoCheck } from "@/components/client";
+import { ImageField, LinksField, Modal, Submit, TodoCheck, ProjectPicker } from "@/components/client";
 import { syncNotebookNow } from "@/app/(app)/actions";
 import { getNotes, getProjects, getTodos, getTz } from "@/lib/data";
 import { getGoogle, notebookDocUrl } from "@/lib/google";
@@ -22,7 +22,7 @@ function NoteFields({ note, projects, date, tags }: { note?: Note; projects: Pro
         <input name="tags_extra" aria-label="Other tags, comma separated" placeholder="Other tags, comma separated" />
       </div>
       <F label="Date" name="noted_on" type="date" defaultValue={note?.noted_on ?? date} required />
-      <F label="Linked project" name="project_id" options={projectOptions(projects)} blank="None" defaultValue={note?.project_id} />
+      <ProjectPicker label="Linked project" blank="None" options={projectOptions(projects)} defaultValue={note?.project_id} />
       <div className="full"><LinksField defaultValue={note?.links} placeholder="Label (optional)" /></div>
       <div className="full"><ImageField name="image_url" label="Image" defaultValue={note?.image_url} folder="notes" /></div>
       <div className="field full">

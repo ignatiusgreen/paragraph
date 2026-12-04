@@ -712,3 +712,6 @@ input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
 /* Cash flow projection table */
 .cashflow td.neg { color: var(--danger, #b3261e); }
 .cashflow td .tiny { max-width: 520px; white-space: normal; }
+
+.lead-move .fgrid { margin-top: 4px; }
+td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }

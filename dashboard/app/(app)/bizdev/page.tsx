@@ -1,9 +1,9 @@
-import { Card, Check, Empty, F, PageHead, RowForm } from "@/components/ui";
+import { Card, Check, Empty, F, PageHead, RowForm, LeadToInvoice } from "@/components/ui";
 import { loadPrivacy } from "@/lib/privacy";
 import { Modal, Submit } from "@/components/client";
 import { Spark } from "@/components/charts";
-import { importContacts, snapshotMetricsNow } from "@/app/(app)/actions";
-import { getTodos, getTz, rows } from "@/lib/data";
+import { importContacts, moveLeadToInvoice, snapshotMetricsNow } from "@/app/(app)/actions";
+import { getProjects, getTodos, getTz, rows } from "@/lib/data";
 import { instagramConfigured, vimeoConfigured } from "@/lib/metrics";
 import { LEAD_ODDS } from "@/lib/finance";
 import { fmtDate, label, money, num, relDay, today } from "@/lib/format";
@@ -47,8 +47,8 @@ function GiftFields({ gift, year }: { gift?: Gift; year: number }) {
 
 export default async function BizDev() {
   await loadPrivacy();
-  const [leads, metrics, contacts, gifts, tz, todos] = await Promise.all([
-    rows<Lead>("leads"), rows<Metric>("metrics", "recorded_on"), rows<Contact>("contacts", "email"), rows<Gift>("gifts", "recipient"), getTz(), getTodos(),
+  const [leads, metrics, contacts, gifts, tz, todos, projects] = await Promise.all([
+    rows<Lead>("leads"), rows<Metric>("metrics", "recorded_on"), rows<Contact>("contacts", "email"), rows<Gift>("gifts", "recipient"), getTz(), getTodos(), getProjects(),
   ]);
   const onList = new Set(todos.filter((x) => x.lead_id && !x.done).map((x) => x.lead_id));
   const t = today(tz), year = Number(t.slice(0, 4));
@@ -73,6 +73,11 @@ export default async function BizDev() {
                       <Modal label={<span className="rowtitle"><strong>{l.name}</strong></span>} title={l.name} className="rowbtn" ariaLabel={`Edit ${l.name}`}>
                         <RowForm table="leads" id={l.id} what="this lead"><LeadFields lead={l} /></RowForm>
                       </Modal>
+                      {l.status === "lost" ? null : (
+                        <Modal label="Move to Not yet invoiced" title={`${l.name}: move to Not yet invoiced`} className="linklike tiny" ariaLabel={`Move ${l.name} to Not yet invoiced`}>
+                          <LeadToInvoice lead={l} projects={projects} action={moveLeadToInvoice} />
+                        </Modal>
+                      )}
                       <div className="tiny muted">{[l.company, l.email].filter(Boolean).join(" · ")}</div>
                     </td>
                     <td><span className={`chip${l.status === "won" ? " leaf" : l.status === "lost" ? "" : l.status === "proposal" ? " sun" : " sky"}`}>{label(l.status)}</span></td>

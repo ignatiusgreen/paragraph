@@ -73,7 +73,7 @@ export default async function Todos({ searchParams }: { searchParams: Promise<{ 
           <input type="hidden" name="_table" value="todos" />
           <input type="hidden" name="_bools" value="urgent" />
           <div className="field wide"><label htmlFor="q-title">To-do</label><input id="q-title" name="title" required placeholder="What needs doing?" /></div>
-          <ProjectPicker options={todoProjectOptions(projects)} kinds={(["client", "documentary", "narrative"] as Kind[]).map((k) => ({ value: k, label: KIND_LABEL[k] }))} />
+          <ProjectPicker options={todoProjectOptions(projects)} />
           <F label="Deadline" name="due_date" type="date" />
           <F label="Time" name="due_time" type="time" />
           <F label="Reminder" name="remind_minutes" options={REMINDERS} blank="None" />

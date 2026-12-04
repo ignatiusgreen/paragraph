@@ -4,6 +4,7 @@ import { adminDb } from "@/lib/supabase/admin";
 import { pullCalendar, syncNotebook } from "@/lib/google";
 import { syncQbo } from "@/lib/qbo";
 import { snapshotMetrics } from "@/lib/metrics";
+import { refreshBank } from "@/lib/simplefin";
 import { DEFAULT_TZ } from "@/lib/format";
 
 // Daily: pull Google Calendar, refresh QuickBooks, record analytics, rewrite the notebook doc.
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
   await step("calendar", () => pullCalendar(tz));
   await step("quickbooks", () => syncQbo());
   await step("metrics", () => snapshotMetrics());
+  await step("bank", async () => { const r = await refreshBank(); return r.error ? { error: r.error } : { accounts: r.bank?.accounts.length ?? 0 }; });
   await step("notebook", () => syncNotebook());
   return NextResponse.json(out);
 }

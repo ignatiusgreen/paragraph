@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "./supabase/admin";
 import { hasServiceKey } from "./integrations";
-import { createProject, removeEvent, removeLead, removeProjectFile, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar } from "./core";
+import { createProject, leadToPayment, removeEvent, removeLead, removeProjectFile, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar } from "./core";
 import { pullCalendar, syncNotebook, driveFolderUrl } from "./google";
 import { syncQbo } from "./qbo";
 import { snapshotMetrics } from "./metrics";
@@ -678,7 +678,7 @@ const TOOL_DEFS: ToolDef[] = [
       next_step: text("Next step. It becomes a to-do under New Biz; clearing it removes that to-do", { maxLength: 500 }), next_on: date("When the next step is due"), notes: text("Notes"),
       project_start: date("When the project would start (feeds the cash flow projection)"), project_end: date("When the project would end"),
       paid_on: date("When payment is expected; the lead is counted in the cash flow projection in this month"),
-      probability: { type: "int", description: "Odds of landing, in percent (default by status: lead 10, contacted 20, meeting 35, proposal 50)", min: 0, max: 100 },
+      probability: { type: "int", description: "Odds of landing, in percent (default by status: lead 10, contacted 20, meeting 35, proposal 50). Above 70 the lead is counted in full in the projection", min: 0, max: 100 },
     },
     check: (row, before) => {
       if (row.status === null) delete row.status;
@@ -768,8 +768,8 @@ const TOOL_DEFS: ToolDef[] = [
         sb.from("overhead").select("*").order("monthly", { ascending: false }), tz(), getBank(),
         sb.from("leads").select("*"), sb.from("expected_payments").select("*"),
       ]);
-      const f = financeFrom(Object.fromEntries((settings.data ?? []).map((r) => [r.key, r.value])), (projects.data ?? []) as Project[], (overhead.data ?? []) as Overhead[], today(zone).slice(0, 7), live.bank, live.error,
-        { leads: (leads.data ?? []) as Lead[], payments: (payments.data ?? []) as ExpectedPayment[] });
+      const f = financeFrom(Object.fromEntries((settings.data ?? []).map((r) => [r.key, r.value])), (projects.data ?? []) as Project[], (overhead.data ?? []) as Overhead[], today(zone), live.bank, live.error,
+        { leads: (leads.data ?? []) as Lead[], payments: (payments.data ?? []) as ExpectedPayment[], bankPending: live.pending });
       return {
         cash: f.cash, cash_source: f.bank ? "live bank balances" : f.qbo ? "quickbooks" : f.manualCash != null ? "entered by hand" : null,
         bank_accounts: f.bank ? f.bank.accounts.map((a) => ({ name: a.name, bank: a.org, balance: a.balance, counted_as_cash: a.counted })) : null,
@@ -779,7 +779,7 @@ const TOOL_DEFS: ToolDef[] = [
         pipeline: f.pipe.map((p) => ({ project_id: p.project.id, title: p.project.title, booked: p.booked, net: p.net, remaining: p.remaining, probability: p.probability, weighted: p.weighted })),
         not_yet_invoiced: f.payments, not_yet_invoiced_total: f.uninvoiced,
         new_biz_projected: f.leads.map((l) => ({ lead_id: l.lead.id, name: l.lead.name, company: l.lead.company, value: l.lead.est_value, probability: l.probability, weighted: l.weighted, pays_in: l.month })),
-        projection: f.series.map((m) => ({ month: m.month, starting_cash: m.start, confirmed_in: m.inBooked, projected_in: m.inPitches, overhead: f.burn.total, ending_cash: m.booked, ending_cash_with_projected: m.withPitches })),
+        projection: f.series.map((m) => ({ month: m.month, starting_cash: m.start, confirmed_in: m.inBooked, projected_in: m.inPitches, salary_out: m.salary, opex_out: m.opex, ending_cash: m.booked, ending_cash_with_projected: m.withPitches })),
       };
     },
   },
@@ -788,6 +788,27 @@ const TOOL_DEFS: ToolDef[] = [
     fields: { name: text("What the cost is", { required: true, maxLength: 300 }), category: choice(["salary", "opex"], "salary or opex (operating cost)", { required: true }), monthly: num("Monthly amount", { notNull: true }), notes: text("Notes") },
     check: (row) => { if (row.monthly === null) delete row.monthly; },
   }),
+  {
+    name: "move_lead_to_not_yet_invoiced",
+    description: "A lead has been landed: list its money under Finance's not-yet-invoiced amounts (confirmed in the cash flow projection) and mark the lead won. Amount and date default to the lead's estimated value and expected pay date. Optionally attach or create a project.",
+    fields: {
+      id: idOf("lead"), label: text("What the money is for (default: the lead's company and name)", { maxLength: 300 }), amount: num("Amount (default: the lead's estimated value)"),
+      expected_on: date("Date payment is expected (default: the lead's pay date)"), project_id: { type: "uuid", description: "Existing project to attach it to" },
+      new_project_title: text("Create a project with this name and attach it", { maxLength: 300 }), new_project_kind: choice(KIND_NAMES, "Section for the new project (default: branded)"),
+    },
+    run: async (a) => {
+      await find("leads", a.id, "lead");
+      if (a.project_id && a.new_project_title) fail("Send either project_id or new_project_title, not both.");
+      let pid: string | null = a.project_id ?? null;
+      if (pid) await find("projects", pid, "project");
+      if (a.new_project_title) {
+        const made = await createProject(adminDb(), { title: a.new_project_title, kind: asKind(a.new_project_kind ?? "client") as Kind });
+        pid = made.row?.id ?? fail(made.error ?? "Couldn't create the project.");
+      }
+      const r = await leadToPayment(adminDb(), a.id, { label: a.label, amount: a.amount, expected_on: a.expected_on, project_id: pid, today: today(await tz()) });
+      return r.payment ? { payment: r.payment, lead: r.lead } : fail(r.error ?? "Couldn't move the lead.");
+    },
+  },
   ...crud({
     table: "expected_payments", noun: "expected_payment", plural: "expected_payments", what: "not-yet-invoiced amount", order: ["expected_on", true],
     about: "amounts still to come from current projects that haven't been invoiced yet, with the date payment is expected. They count as confirmed money in the cash flow projection",

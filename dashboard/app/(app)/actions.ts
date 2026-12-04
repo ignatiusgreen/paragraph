@@ -8,12 +8,13 @@ import { db } from "@/lib/supabase/server";
 import { adminDb } from "@/lib/supabase/admin";
 import { getMe, getTz } from "@/lib/data";
 import { readForm, TABLES } from "@/lib/schema";
-import { removeEvent, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar, createProject as createProjectRow, removeLead } from "@/lib/core";
+import { removeEvent, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar, createProject as createProjectRow, removeLead, leadToPayment } from "@/lib/core";
 import { today } from "@/lib/format";
 import { pullCalendar, syncNotebook } from "@/lib/google";
 import { disconnectMessage, disconnectQbo, syncQbo } from "@/lib/qbo";
 import { sameOrigin } from "@/lib/csrf";
 import { snapshotMetrics } from "@/lib/metrics";
+import { refreshBank } from "@/lib/simplefin";
 import { clearIntegration, hasServiceKey } from "@/lib/integrations";
 import { STAGES, TODO_LISTS, type Event, type Kind, type Todo } from "@/lib/types";
 
@@ -40,14 +41,15 @@ export async function saveRow(f: FormData) {
   const tz = await getTz();
   let error: string | undefined, warning: string | undefined, savedId: string | null = id;
 
+  // "+ Create Project" in any project picker: make the project first, then attach this row to it.
+  if (f.get("project_id") === "__new" && "project_id" in TABLES[table]) {
+    const made = await createProject(supabase, String(f.get("new_project_title") ?? "").trim(), String(f.get("new_project_kind")) as Kind);
+    if (!made.id) { await flash(made.error!); return refresh(); }
+    row.project_id = made.id;
+  }
+
   if (table === "todos") {
     // The project picker also offers "Operations" and "Personal": no project, but filed under that column.
-    // "+ Create Project" in the picker: make the project first, then file the to-do under it.
-    if (f.get("project_id") === "__new") {
-      const made = await createProject(supabase, String(f.get("new_project_title") ?? "").trim(), String(f.get("new_project_kind")) as Kind);
-      if (!made.id) { await flash(made.error!); return refresh(); }
-      row.project_id = made.id;
-    }
     if ("project_id" in row) {
       const list = TODO_LISTS[String(row.project_id)];
       row.category = list?.category ?? null;
@@ -88,6 +90,24 @@ export async function saveRow(f: FormData) {
   }
   if (error) await flash(`Couldn't save: ${error}`);
   else if (warning) await flash(warning);
+  refresh();
+}
+
+/** "Move to Not yet invoiced" on a lead: the lead is marked won and its money becomes a confirmed amount in Finance. */
+export async function moveLeadToInvoice(f: FormData) {
+  const supabase = await guard();
+  const tz = await getTz();
+  let projectId = String(f.get("project_id") ?? "");
+  if (projectId === "__new") {
+    const made = await createProject(supabase, String(f.get("new_project_title") ?? "").trim(), String(f.get("new_project_kind")) as Kind);
+    if (!made.id) { await flash(made.error!); return refresh(); }
+    projectId = made.id;
+  }
+  const amount = String(f.get("amount") ?? "").replace(/[$,\s]/g, "");
+  const r = await leadToPayment(supabase, String(f.get("lead_id")), {
+    label: String(f.get("label") ?? ""), amount: amount === "" ? null : Number(amount), expected_on: String(f.get("expected_on") ?? "") || null, project_id: projectId || null, today: today(tz),
+  });
+  await flash(r.error ? `Couldn't move the lead: ${r.error}` : `Moved to Not yet invoiced in Finance. The lead is marked won.`);
   refresh();
 }
 
@@ -184,6 +204,12 @@ export async function syncNotebookNow() {
 }
 export async function syncQboNow() {
   await run("QuickBooks", async () => { const r = await syncQbo(); return r ? `QuickBooks synced: ${r.clients} clients.` : null; });
+}
+export async function refreshBankNow() {
+  await run("Bank balances", async () => {
+    const r = await refreshBank();
+    return r.error ? `Bank balances couldn't be refreshed: ${r.error}` : `Bank balances updated: ${r.bank?.accounts.length ?? 0} accounts.`;
+  });
 }
 export async function snapshotMetricsNow() {
   await run("Analytics", async () => { const n = await snapshotMetrics(); return n ? `Recorded ${n} numbers.` : "No analytics keys are set yet. Add numbers by hand, or add the Vimeo and Instagram keys."; });

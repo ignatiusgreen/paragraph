@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ColorField, Delete, ImageField, Modal, Submit, TodoCheck } from "./client";
+import { ColorField, Delete, ImageField, Modal, ProjectPicker, Submit, TodoCheck } from "./client";
 import { deleteRow, saveRow, saveSection } from "@/app/(app)/actions";
 import { getSection, getTodoBars } from "@/lib/data";
 import { fmtDate, fmtTime, money, relDay } from "@/lib/format";
-import { categoryLabel, GLOBAL_SECTION, KIND_LABEL, listValue, REMINDERS, TODO_LISTS, STAGES, stageLabel, type Client, type Event, type Kind, type Project, type Section, type Todo, firstStage } from "@/lib/types";
+import { categoryLabel, GLOBAL_SECTION, KIND_LABEL, listValue, REMINDERS, TODO_LISTS, STAGES, stageLabel, type Client, type Event, type Kind, type Project, type Section, type Todo, firstStage, type Lead } from "@/lib/types";
 
 /** Perceived brightness of a #rrggbb colour: true when white text reads better on it. */
 function isDark(hex: string) {
@@ -155,7 +155,7 @@ export async function TodoFields({ todo, projects }: { todo?: Todo; projects: Pr
   return (
     <div className="fgrid">
       <F label="To-do" name="title" defaultValue={todo?.title} required full />
-      <F label="Project" name="project_id" options={todoProjectOptions(projects)} blank="No project" defaultValue={listValue(todo?.category) ?? todo?.project_id} />
+      <ProjectPicker options={todoProjectOptions(projects)} defaultValue={listValue(todo?.category) ?? todo?.project_id} />
       <F label="Deadline" name="due_date" type="date" defaultValue={todo?.due_date} />
       <F label="Time (optional)" name="due_time" type="time" defaultValue={todo?.due_time} />
       <F label="Reminder" name="remind_minutes" options={REMINDERS} blank="No reminder" defaultValue={todo?.remind_minutes} />
@@ -211,7 +211,7 @@ export function EventFields({ event, projects, date }: { event?: Event; projects
       <F label="Starts (blank = all day)" name="start_time" type="time" defaultValue={event?.start_time} />
       <F label="Ends" name="end_time" type="time" defaultValue={event?.end_time} />
       <F label="Location" name="location" defaultValue={event?.location} />
-      <F label="Project" name="project_id" options={projectOptions(projects)} blank="No project" defaultValue={event?.project_id} />
+      <ProjectPicker options={projectOptions(projects)} defaultValue={event?.project_id} />
       <F label="Notes" name="notes" type="textarea" defaultValue={event?.notes} full rows={3} />
     </div>
   );
@@ -248,6 +248,23 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
       <F label="Notes" name="notes" type="textarea" defaultValue={project?.notes} full rows={3} />
       {project ? <Check label="Archive (hide from boards)" name="archived" defaultChecked={project.archived} /> : null}
     </div>
+  );
+}
+
+/** "We got it": move a New Biz lead's money to Finance's not-yet-invoiced list, optionally starting a project for it. */
+export function LeadToInvoice({ lead, projects, action }: { lead: Lead; projects: Project[]; action: (f: FormData) => void }) {
+  return (
+    <form action={action} className="stack lead-move">
+      <input type="hidden" name="lead_id" value={lead.id} />
+      <p className="small muted">Landed it? This lists the money under <strong>Current projects, not yet invoiced</strong> in Finance, where it counts as confirmed, and marks the lead as won.</p>
+      <div className="fgrid">
+        <F label="What it's for" name="label" defaultValue={[lead.company, lead.name].filter(Boolean).join(" · ")} required full />
+        <F label="Amount" name="amount" type="number" min={0} defaultValue={lead.est_value} required />
+        <F label="Expect to be paid by" name="expected_on" type="date" defaultValue={lead.paid_on ?? lead.project_end} required />
+        <ProjectPicker options={projectOptions(projects)} defaultValue="__new" newName={lead.company || lead.name} newKind="client" />
+      </div>
+      <div className="form-foot"><span /><Submit>Move to Not yet invoiced</Submit></div>
+    </form>
   );
 }
 
