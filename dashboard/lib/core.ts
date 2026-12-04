@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deleteGcal, driveTrash, pushEvent, pushTodo } from "./google";
-import { STAGES, type Event, type Kind, type Project, type Todo } from "./types";
+import { firstStage, STAGES, type Event, type Kind, type Project, type Todo } from "./types";
 
 type Result<T> = { row: T | null; error?: string; warning?: string };
 
@@ -124,7 +124,7 @@ export async function removeEvent(sb: SupabaseClient, id: string) {
 export async function createProject(sb: SupabaseClient, row: Partial<Project> & { title: string; kind: Kind }): Promise<{ row: Project | null; error?: string }> {
   const title = (row.title ?? "").trim();
   if (!title || !STAGES[row.kind]) return { row: null, error: "Give the project a name and a type." };
-  const stage = row.stage ?? STAGES[row.kind][0].value;
+  const stage = row.stage ?? firstStage(row.kind);
   if (!STAGES[row.kind].some((s) => s.value === stage)) return { row: null, error: `"${stage}" isn't a ${row.kind} stage.` };
   const { data, error } = await sb.from("projects").insert({ ...row, title, stage }).select().maybeSingle();
   if (error || !data) return { row: null, error: `Couldn't create the project: ${error?.message ?? "unknown error"}` };

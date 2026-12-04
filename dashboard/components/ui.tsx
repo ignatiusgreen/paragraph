@@ -3,7 +3,7 @@ import { ColorField, Delete, ImageField, Modal, Submit, TodoCheck } from "./clie
 import { deleteRow, saveRow, saveSection } from "@/app/(app)/actions";
 import { getSection, getTodoBars } from "@/lib/data";
 import { fmtDate, fmtTime, money, relDay } from "@/lib/format";
-import { categoryLabel, GLOBAL_SECTION, KIND_LABEL, listValue, REMINDERS, TODO_LISTS, STAGES, stageLabel, type Client, type Event, type Kind, type Project, type Section, type Todo } from "@/lib/types";
+import { categoryLabel, GLOBAL_SECTION, KIND_LABEL, listValue, REMINDERS, TODO_LISTS, STAGES, stageLabel, type Client, type Event, type Kind, type Project, type Section, type Todo, firstStage } from "@/lib/types";
 
 /** Perceived brightness of a #rrggbb colour: true when white text reads better on it. */
 function isDark(hex: string) {
@@ -232,7 +232,7 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
     <div className="fgrid">
       <F label="Title" name="title" defaultValue={project?.title} required full={kind !== "client"} />
       {kind === "client" ? <F label="Client" name="client_id" options={clients.map((c) => ({ value: c.id, label: c.name }))} blank="Choose a client" defaultValue={project?.client_id} /> : null}
-      <F label="Stage" name="stage" options={STAGES[kind]} defaultValue={project?.stage ?? stage ?? STAGES[kind][0].value} required />
+      <F label="Stage" name="stage" options={STAGES[kind]} defaultValue={project?.stage ?? stage ?? firstStage(kind)} required />
       {/* Money fields: always for Branded; for documentary only under Edit project; never for narrative. */}
       {kind === "client" || (project && kind !== "narrative") ? (
         <>

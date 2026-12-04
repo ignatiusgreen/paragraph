@@ -48,6 +48,7 @@ export type Section = { key: string; header_url: string | null; background_url: 
 
 export const STAGES: Record<Kind, { group?: string; value: string; label: string }[]> = {
   client: [
+    { value: "research", label: "Research" },
     { value: "bidding", label: "Bidding" },
     { value: "in_production", label: "In production" },
     { value: "post_production", label: "Post production" },
@@ -69,6 +70,8 @@ export const STAGES: Record<Kind, { group?: string; value: string; label: string
     { value: "writing", label: "Currently writing" },
   ],
 };
+/** The stage a new project starts in. Branded work starts at Bidding unless Research is chosen. */
+export const firstStage = (kind: Kind) => (kind === "client" ? "bidding" : STAGES[kind][0].value);
 export const stageLabel = (kind: Kind, stage: string) => STAGES[kind].find((s) => s.value === stage)?.label ?? stage;
 export const KIND_PATH: Record<Kind, string> = { client: "/clients", documentary: "/documentary", narrative: "/narrative" };
 export const KIND_LABEL: Record<Kind, string> = { client: "Branded", documentary: "Documentary", narrative: "Narrative" };
