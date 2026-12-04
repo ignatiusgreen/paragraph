@@ -61,6 +61,9 @@ const PROJECT_REF = {
   project_id: { type: "uuid", description: "Id of the project (alternative to `project`)" } as Field,
 };
 const KINDS = ["client", "documentary", "narrative"] as const;
+/** What callers may send: the dashboard calls client projects "Branded", so that name is accepted too. */
+const KIND_NAMES = ["client", "branded", "documentary", "narrative"] as const;
+const asKind = (v: unknown) => (v === "branded" ? "client" : v);
 const STAGE_HELP = `Stages. client (shown as Branded): ${STAGES.client.map((s) => s.value).join(", ")}; documentary: ${STAGES.documentary.map((s) => s.value).join(", ")}; narrative: ${STAGES.narrative.map((s) => s.value).join(", ")}.`;
 
 /** Settings an assistant may read and change. Everything else in the settings table (sync state, QuickBooks figures) stays private to the app. */
@@ -194,7 +197,7 @@ const eventFields: Fields = {
 const EVENT_COLS = ["title", "date", "end_date", "start_time", "end_time", "location", "notes"];
 const projectFields: Fields = {
   title: text("Project title", { required: true, maxLength: 300 }),
-  kind: choice(KINDS, "Type of project: client (shown as Branded), documentary or narrative", { required: true }),
+  kind: choice(KIND_NAMES, "Section the project belongs to: branded (the Branded section; stored as client), documentary or narrative", { required: true }),
   stage: text(`Stage; when adding, defaults to the first stage of the type. ${STAGE_HELP}`, { maxLength: 40, notNull: true }),
   client_id: { type: "uuid", description: "Id of the client (from list_clients), for client projects" },
   logline: text("Logline, or the brief for a client project"),
@@ -364,11 +367,11 @@ const TOOL_DEFS: ToolDef[] = [
   {
     name: "list_projects",
     description: "List client (Branded), documentary and narrative projects with their stage and details.",
-    fields: { kind: choice(KINDS, "Only this type"), include_archived: bool("Include archived projects") },
+    fields: { kind: choice(KIND_NAMES, "Only this section: branded (same as client), documentary or narrative"), include_archived: bool("Include archived projects") },
     run: async (a) => {
       let q = adminDb().from("projects").select("*").order("created_at");
       if (!a.include_archived) q = q.eq("archived", false);
-      if (a.kind) q = q.eq("kind", a.kind);
+      if (a.kind) q = q.eq("kind", asKind(a.kind));
       const { data, error } = await q;
       db(error, "list the projects");
       return data;
@@ -402,10 +405,11 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     name: "add_project",
-    description: `Create a project. It starts in the first stage of its type unless you give one, and gets its own column on the To-dos page. Optionally add a first to-do. ${STAGE_HELP}`,
+    description: `Create a project (name, section, stage, notes and more), exactly as the dashboard does. It starts in the first stage of its type unless you give one, and gets its own column on the To-dos page. Optionally add a first to-do. ${STAGE_HELP}`,
     fields: { ...projectFields, first_todo: text("Title of a first to-do to add to the project", { maxLength: 500 }) },
     run: async (a) => {
       const row = pick(a, Object.keys(projectFields)) as Partial<Project> & { title: string; kind: Kind };
+      row.kind = asKind(row.kind) as Kind;
       if (row.stage === null) delete row.stage;
       await checkProject(row, null);
       const made = await createProject(adminDb(), row);
@@ -422,6 +426,7 @@ const TOOL_DEFS: ToolDef[] = [
     run: async (a) => {
       const before = await find<Project>("projects", a.id, "project");
       const row = pick(a, [...Object.keys(projectFields), "archived"]);
+      if (row.kind) row.kind = asKind(row.kind);
       if (!Object.keys(row).length) fail("Send at least one field to change.");
       await checkProject(row, before);
       const { data, error } = await adminDb().from("projects").update(row).eq("id", a.id).select();

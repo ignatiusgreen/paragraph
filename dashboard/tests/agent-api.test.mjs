@@ -125,7 +125,7 @@ test("bad input gets a clear error and saves nothing", async () => {
   await refused("add_todo", { title: "x", due_date: "2026-13-40" }, /real date/);
   await refused("add_todo", { title: "x", project: `${tag}-no-such-project` }, /No project matches/);
   await refused("add_event", { title: "x", date: "2027-01-10", end_date: "2027-01-01" }, /end date is before/);
-  await refused("add_project", { title: "x", kind: "feature" }, /one of: client, documentary, narrative/);
+  await refused("add_project", { title: "x", kind: "feature" }, /one of: client, branded, documentary, narrative/);
   await refused("add_project", { title: "x", kind: "narrative", stage: "delivered" }, /isn't a narrative stage/);
   await refused("update_settings", { timezone: "Mars/Olympus" }, /isn't a time zone/);
   await refused("update_settings", { qbo_snapshot: {} }, /Unknown field/);
@@ -173,6 +173,11 @@ test("projects: create, read, edit, stage, timeline, linked to-do bar, notes, ar
   assert.equal(p.stage, "bidding", "starts in the first stage of its type"); assert.equal(Number(p.budget), 25000); assert.equal(p.first_todo.project_id, p.id);
   assert.ok((await call("list_projects", { kind: "client" })).some((x) => x.id === p.id));
   await refused("add_project", { title: "x", kind: "client", client_id: NOBODY }, /No client has the id/);
+  const branded = await call("add_project", { title: `${tag} Branded one`, kind: "branded", notes: "https://example.com/ad (from an ad)" });
+  assert.equal(branded.kind, "client", "Branded is stored as a client project"); assert.equal(branded.stage, "bidding"); assert.equal(branded.notes, "https://example.com/ad (from an ad)");
+  assert.ok((await call("list_projects", { kind: "branded" })).some((x) => x.id === branded.id));
+  assert.ok((await call("get_settings")) && true);
+  await call("delete_project", { id: branded.id, confirm: true });
 
   const edited = await call("update_project", { id: p.id, logline: "A test brief", stage: "in_production", hard_costs: 4000, expected_on: "2027-06-01" });
   assert.equal(edited.stage, "in_production"); assert.equal(edited.logline, "A test brief"); assert.equal(Number(edited.budget), 25000);
