@@ -56,6 +56,7 @@ export const STAGES: Record<Kind, { group?: string; value: string; label: string
     { value: "delivered", label: "Delivered" },
   ],
   documentary: [
+    { group: "In development", value: "research", label: "Research" },
     { group: "In development", value: "concept_dev", label: "Concept dev" },
     { group: "In development", value: "access", label: "Access" },
     { group: "In development", value: "pitch_dev", label: "Pitch dev" },
@@ -65,13 +66,15 @@ export const STAGES: Record<Kind, { group?: string; value: string; label: string
     { group: "In production", value: "post", label: "Post" },
   ],
   narrative: [
+    { value: "research", label: "Research" },
     { value: "ideation", label: "Ideation" },
     { value: "in_development", label: "In development" },
     { value: "writing", label: "Currently writing" },
   ],
 };
-/** The stage a new project starts in. Branded work starts at Bidding unless Research is chosen. */
-export const firstStage = (kind: Kind) => (kind === "client" ? "bidding" : STAGES[kind][0].value);
+/** The stage a new project starts in. Research is there to choose, but new projects begin where they always have. */
+const FIRST_STAGE: Record<Kind, string> = { client: "bidding", documentary: "concept_dev", narrative: "ideation" };
+export const firstStage = (kind: Kind) => FIRST_STAGE[kind];
 export const stageLabel = (kind: Kind, stage: string) => STAGES[kind].find((s) => s.value === stage)?.label ?? stage;
 export const KIND_PATH: Record<Kind, string> = { client: "/clients", documentary: "/documentary", narrative: "/narrative" };
 export const KIND_LABEL: Record<Kind, string> = { client: "Branded", documentary: "Documentary", narrative: "Narrative" };

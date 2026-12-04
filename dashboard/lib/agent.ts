@@ -198,7 +198,7 @@ const EVENT_COLS = ["title", "date", "end_date", "start_time", "end_time", "loca
 const projectFields: Fields = {
   title: text("Project title", { required: true, maxLength: 300 }),
   kind: choice(KIND_NAMES, "Section the project belongs to: branded (the Branded section; stored as client), documentary or narrative", { required: true }),
-  stage: text(`Stage; when adding, defaults to bidding for branded/client projects and otherwise to the first stage of the type. ${STAGE_HELP}`, { maxLength: 40, notNull: true }),
+  stage: text(`Stage; when adding, defaults to bidding for branded/client projects, concept_dev for documentary and ideation for narrative. ${STAGE_HELP}`, { maxLength: 40, notNull: true }),
   client_id: { type: "uuid", description: "Id of the client (from list_clients), for client projects" },
   logline: text("Logline, or the brief for a client project"),
   notes: text("Notes"),
