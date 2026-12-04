@@ -327,7 +327,9 @@ test("settings: only the safe ones can be read or changed, and are put back", as
   await call("update_settings", { timezone: "America/New_York", cash_on_hand: 54321, feeds: ["https://example.com/feed.xml"] });
   const changed = await call("get_settings");
   assert.equal(changed.timezone, "America/New_York"); assert.equal(changed.cash_on_hand, 54321); assert.deepEqual(changed.feeds, ["https://example.com/feed.xml"]);
-  assert.equal((await call("get_finance_summary")).cash_source === "quickbooks" || (await call("get_finance_summary")).cash === 54321, true);
+  const fin = await call("get_finance_summary");
+  assert.ok(["quickbooks", "live bank balances"].includes(fin.cash_source) || fin.cash === 54321, "the hand-entered figure is used when no live source is set up");
+  assert.ok(!/simplefin\.org|:\/\/[^/\s]*:[^/\s]*@/i.test(JSON.stringify(fin)), "the bank access URL never appears");
   await refused("update_settings", { feeds: ["not a url"] }, /Entry 1 of "feeds"/);
   await refused("update_settings", {}, /at least one setting/);
   await call("update_settings", { timezone: s.timezone, cash_on_hand: s.cash_on_hand, ...(s.feeds ? { feeds: s.feeds } : {}) });

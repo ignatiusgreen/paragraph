@@ -9,6 +9,7 @@ import { syncQbo } from "./qbo";
 import { snapshotMetrics } from "./metrics";
 import { createMoodLink, placeMood, removeMoodItem } from "./mood";
 import { financeFrom } from "./finance-data";
+import { getBank } from "./simplefin";
 import { addDays, DEFAULT_TZ, today } from "./format";
 import { GLOBAL_SECTION, STAGES, type Kind, type Overhead, type Project, type Todo } from "./types";
 import { InputError, toSchema, validate, type Field, type Fields } from "./agent-validate";
@@ -752,17 +753,19 @@ const TOOL_DEFS: ToolDef[] = [
   // ----- Finance -----
   {
     name: "get_finance_summary",
-    description: "The Finance page's picture: cash (from QuickBooks when connected, otherwise the figure entered by hand), receivables, monthly overhead, booked and pitched work, and months of runway.",
+    description: "The Finance page's picture: cash (live bank balances when set up, else QuickBooks, else the figure entered by hand), receivables, monthly overhead, booked and pitched work, and months of runway.",
     fields: {},
     run: async () => {
       const sb = adminDb();
-      const [settings, projects, overhead, zone] = await Promise.all([
+      const [settings, projects, overhead, zone, live] = await Promise.all([
         sb.from("settings").select("key,value").in("key", ["cash_on_hand", "qbo_snapshot"]), sb.from("projects").select("*").eq("archived", false),
-        sb.from("overhead").select("*").order("monthly", { ascending: false }), tz(),
+        sb.from("overhead").select("*").order("monthly", { ascending: false }), tz(), getBank(),
       ]);
-      const f = financeFrom(Object.fromEntries((settings.data ?? []).map((r) => [r.key, r.value])), (projects.data ?? []) as Project[], (overhead.data ?? []) as Overhead[], today(zone).slice(0, 7));
+      const f = financeFrom(Object.fromEntries((settings.data ?? []).map((r) => [r.key, r.value])), (projects.data ?? []) as Project[], (overhead.data ?? []) as Overhead[], today(zone).slice(0, 7), live.bank, live.error);
       return {
-        cash: f.cash, cash_source: f.qbo ? "quickbooks" : f.manualCash != null ? "entered by hand" : null, receivables: f.receivables,
+        cash: f.cash, cash_source: f.bank ? "live bank balances" : f.qbo ? "quickbooks" : f.manualCash != null ? "entered by hand" : null,
+        bank_accounts: f.bank ? f.bank.accounts.map((a) => ({ name: a.name, bank: a.org, balance: a.balance, counted_as_cash: a.counted })) : null,
+        ...(f.bankError ? { bank_error: f.bankError } : {}), receivables: f.receivables,
         monthly_overhead: f.burn, booked_remaining: f.booked, pitched_weighted: f.pitched,
         months_of_runway: { cash_only: f.monthsCashOnly, with_booked_work: f.monthsBooked, with_pitches: f.monthsWithPitches },
         pipeline: f.pipe.map((p) => ({ project_id: p.project.id, title: p.project.title, booked: p.booked, net: p.net, remaining: p.remaining, probability: p.probability, weighted: p.weighted })),

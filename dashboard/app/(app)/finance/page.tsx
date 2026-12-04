@@ -5,6 +5,7 @@ import { Modal, Submit } from "@/components/client";
 import { LineChart } from "@/components/charts";
 import { saveSettings, syncQboNow } from "@/app/(app)/actions";
 import { financeSummary, months } from "@/lib/finance-data";
+import { getTz } from "@/lib/data";
 import { qboConfigured } from "@/lib/qbo";
 import { fmtDate, money } from "@/lib/format";
 import { KIND_LABEL, KIND_PATH, stageLabel, type Overhead } from "@/lib/types";
@@ -40,7 +41,7 @@ function OverheadTable({ title, items, total }: { title: string; items: Overhead
 
 export default async function Finance() {
   const hidden = await loadPrivacy();
-  const f = await financeSummary();
+  const [f, tz] = await Promise.all([financeSummary(), getTz()]);
   const outLabel = (i: number | null) => (i == null ? "Positive through the next 12 months" : `Runs out in ${fmtDate(f.series[i].month, "month")}`);
   return (
     <>
@@ -67,10 +68,28 @@ export default async function Finance() {
           <div>
             <div className="big">{money(f.cash, { compact: true })}</div>
             <div className="small muted" style={{ marginTop: 8 }}>
-              {f.qbo ? `Bank balances from QuickBooks · synced ${new Date(f.qbo.synced_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : f.cash == null ? "No cash figure yet" : "Cash on hand, entered by hand"}
+              {f.bank ? `Live bank balances · updated ${new Date(f.bank.fetched_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz })}`
+                : f.qbo ? `Bank balances from QuickBooks · synced ${new Date(f.qbo.synced_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : f.cash == null ? "No cash figure yet" : "Cash on hand, entered by hand"}
             </div>
           </div>
-          {f.qbo ? (
+          {f.bankError ? <div className="notice warn" role="alert">Bank balances couldn’t be read: {f.bankError} Showing {f.qbo ? "QuickBooks" : "the figure entered by hand"} instead.</div> : null}
+          {f.bank ? (
+            <>
+              <table>
+                <tbody>
+                  {f.bank.accounts.map((a) => (
+                    <tr key={a.id || a.name} className={a.counted ? undefined : "muted"}>
+                      <td>{a.name}{a.org ? <span className="tiny muted"> · {a.org}</span> : null}{a.counted ? null : <span className="tiny muted"> · not counted</span>}</td>
+                      <td className="num">{money(a.balance)}</td>
+                    </tr>
+                  ))}
+                  {f.qbo ? <tr><td>Receivables (open invoices, QuickBooks)</td><td className="num">{money(f.receivables)}</td></tr> : null}
+                </tbody>
+              </table>
+              <p className="tiny muted">Cash is the total of accounts with money in them. Cards and loans (negative balances) are listed but not counted. Balances refresh about once an hour.</p>
+              {f.bank.warnings.map((w, i) => <p key={i} className="tiny muted">Note from the bank link: {w}</p>)}
+            </>
+          ) : f.qbo ? (
             <table>
               <tbody>
                 {f.qbo.accounts.map((a) => <tr key={a.name}><td>{a.name}</td><td className="num">{money(a.balance)}</td></tr>)}

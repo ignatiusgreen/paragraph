@@ -73,6 +73,10 @@ Not available to a token, on purpose: creating or revoking tokens, connecting or
 
 Tests: `npm test` (input checking) and, against a local test copy only, `AGENT_BASE=http://localhost:3000 AGENT_TOKEN=<token> npm run test:api`.
 
+## Bank balances (SimpleFIN)
+
+Set `SIMPLEFIN_ACCESS_URL` in Vercel (the access URL from SimpleFIN Bridge, which includes its own username and password) and redeploy. The Finance page's cash figure then comes from your live bank balances, refreshed about once an hour: accounts with money in them are added up; cards and loans are listed but not counted. If SimpleFIN can't be reached, the page says so and falls back to QuickBooks or the figure entered by hand. Treat the URL like a password: never paste it in chat or commit it.
+
 ## 6. Optional keys
 
 | Name | What it turns on |
