@@ -9,6 +9,13 @@ export type BankSnapshot = { cash: number; accounts: BankAccount[]; fetched_at: 
 
 export const simplefinConfigured = () => !!process.env.SIMPLEFIN_ACCESS_URL?.trim();
 
+/**
+ * Accounts that belong to another business are left out altogether: not listed, not counted. By default that is
+ * anything whose bank or account name mentions Haldo; SIMPLEFIN_EXCLUDE (comma-separated words) replaces the list.
+ */
+const EXCLUDE = (process.env.SIMPLEFIN_EXCLUDE ?? "haldo").split(",").map((w) => w.trim().toLowerCase()).filter(Boolean);
+const excluded = (a: { name: string; org: string }) => EXCLUDE.some((w) => `${a.org} ${a.name}`.toLowerCase().includes(w));
+
 async function fetchBank(): Promise<BankSnapshot> {
   let access: URL;
   try { access = new URL(process.env.SIMPLEFIN_ACCESS_URL!.trim()); } catch { throw new Error("SIMPLEFIN_ACCESS_URL isn't a valid address."); }
@@ -38,7 +45,7 @@ async function fetchBank(): Promise<BankSnapshot> {
       // Cash is money in the bank: accounts in US dollars with a positive balance. Credit cards and loans (negative) are listed but not counted.
       counted: Number.isFinite(balance) && balance > 0 && currency.toUpperCase() === "USD",
     };
-  }).sort((a, b) => b.balance - a.balance);
+  }).filter((a) => !excluded(a)).sort((a, b) => b.balance - a.balance);
   return {
     cash: Math.round(accounts.filter((a) => a.counted).reduce((s, a) => s + a.balance, 0) * 100) / 100,
     accounts, fetched_at: new Date().toISOString(),
@@ -47,7 +54,7 @@ async function fetchBank(): Promise<BankSnapshot> {
 }
 
 // SimpleFIN asks for about one request an hour at most, so a good answer is kept for an hour. A failure isn't kept.
-const cached = unstable_cache(fetchBank, ["simplefin-balances-v1"], { revalidate: 3600 });
+const cached = unstable_cache(fetchBank, ["simplefin-balances-v2"], { revalidate: 3600 });
 
 /** Current bank balances, or why they couldn't be read. Null for both when SimpleFIN isn't set up. */
 export async function getBank(): Promise<{ bank: BankSnapshot | null; error: string | null }> {
