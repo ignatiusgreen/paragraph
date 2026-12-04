@@ -5,6 +5,7 @@ import { Spark } from "@/components/charts";
 import { importContacts, snapshotMetricsNow } from "@/app/(app)/actions";
 import { getTodos, getTz, rows } from "@/lib/data";
 import { instagramConfigured, vimeoConfigured } from "@/lib/metrics";
+import { LEAD_ODDS } from "@/lib/finance";
 import { fmtDate, label, money, num, relDay, today } from "@/lib/format";
 import type { Contact, Gift, Lead, Metric } from "@/lib/types";
 
@@ -25,6 +26,10 @@ function LeadFields({ lead }: { lead?: Lead }) {
       <F label="Email" name="email" type="email" defaultValue={lead?.email} /><F label="Where it came from" name="source" defaultValue={lead?.source} placeholder="Referral, festival, cold outreach…" />
       <F label="Status" name="status" options={STATUSES} defaultValue={lead?.status ?? "lead"} /><F label="Estimated value" name="est_value" type="number" defaultValue={lead?.est_value} />
       <F label="Next step (becomes a to-do)" name="next_step" defaultValue={lead?.next_step} /><F label="By" name="next_on" type="date" defaultValue={lead?.next_on} />
+      <div className="full eyebrow" style={{ marginTop: 6 }}>Projection (feeds the cash flow projection in Finance)</div>
+      <F label="Project would start" name="project_start" type="date" defaultValue={lead?.project_start} /><F label="Project would end" name="project_end" type="date" defaultValue={lead?.project_end} />
+      <F label="Expect to be paid by" name="paid_on" type="date" defaultValue={lead?.paid_on} />
+      <F label="Odds of landing, %" name="probability" type="number" min={0} max={100} defaultValue={lead?.probability} placeholder={`default ${LEAD_ODDS[lead?.status ?? "lead"] ?? 0} for this status`} />
       <F label="Notes" name="notes" type="textarea" defaultValue={lead?.notes} full rows={3} />
     </div>
   );
@@ -60,7 +65,7 @@ export default async function BizDev() {
         {leads.length ? (
           <div className="tablewrap">
             <table>
-              <thead><tr><th>Lead</th><th>Status</th><th>Next step</th><th>Source</th><th className="num">Est. value</th></tr></thead>
+              <thead><tr><th>Lead</th><th>Status</th><th>Next step</th><th>Projected</th><th>Source</th><th className="num">Est. value</th></tr></thead>
               <tbody>
                 {[...leads].sort((a, b) => STATUSES.findIndex((s) => s.value === a.status) - STATUSES.findIndex((s) => s.value === b.status)).map((l) => (
                   <tr key={l.id}>
@@ -72,8 +77,13 @@ export default async function BizDev() {
                     </td>
                     <td><span className={`chip${l.status === "won" ? " leaf" : l.status === "lost" ? "" : l.status === "proposal" ? " sun" : " sky"}`}>{label(l.status)}</span></td>
                     <td>{l.next_step ?? <span className="muted">—</span>}{onList.has(l.id) ? <a className="chip sun" href="/todos" style={{ marginLeft: 8 }} title="This next step is on your to-do list">To-do</a> : null}{l.next_on ? <div className={`tiny${l.next_on < t && open.includes(l) ? "" : " muted"}`}>{l.next_on < t && open.includes(l) ? "Overdue · " : ""}{relDay(l.next_on, t)}</div> : null}</td>
+                    <td>
+                      {l.project_start || l.project_end ? <div className="small">{[l.project_start, l.project_end].filter(Boolean).map((d) => fmtDate(d!)).join(" – ")}</div> : null}
+                      {l.paid_on ? <div className="tiny muted">Paid by {fmtDate(l.paid_on)}</div> : null}
+                      {!l.project_start && !l.project_end && !l.paid_on ? <span className="muted">—</span> : null}
+                    </td>
                     <td className="muted">{l.source ?? "—"}</td>
-                    <td className="num">{money(l.est_value)}</td>
+                    <td className="num">{money(l.est_value)}{["won", "lost"].includes(l.status) || !Number(l.est_value) ? null : <div className="tiny muted">{l.probability ?? LEAD_ODDS[l.status] ?? 0}% odds</div>}</td>
                   </tr>
                 ))}
               </tbody>

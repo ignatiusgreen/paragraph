@@ -1,5 +1,5 @@
 import { addMonths } from "./format";
-import type { Overhead, Project } from "./types";
+import type { Lead, Overhead, Project } from "./types";
 
 export type Pipeline = { project: Project; booked: boolean; net: number; remaining: number; probability: number; weighted: number };
 
@@ -26,25 +26,41 @@ export function burn(overhead: Overhead[]) {
   return { salary, opex, total: salary + opex };
 }
 
-export type ProjectionMonth = { month: string; booked: number; withPitches: number; inBooked: number; inPitches: number };
+export type ProjectionMonth = { month: string; start: number; booked: number; withPitches: number; inBooked: number; inPitches: number };
+/** Money expected to arrive: `booked` is confirmed work; otherwise `amount` is already weighted by the odds of landing it. */
+export type Inflow = { label: string; source: "receivables" | "uninvoiced" | "project" | "newbiz"; amount: number; month: string | null; booked: boolean; href?: string };
 
-/** Month-end cash for the coming months: booked work only, and with pitches weighted by their odds. */
-export function projection(opts: { cash: number; receivables: number; monthlyBurn: number; pipe: Pipeline[]; thisMonth: string; months?: number }): ProjectionMonth[] {
-  const { cash, receivables, monthlyBurn, pipe, thisMonth, months = 12 } = opts;
+/** Default odds of landing a New Biz lead, by how far along it is. */
+export const LEAD_ODDS: Record<string, number> = { lead: 10, contacted: 20, meeting: 35, proposal: 50 };
+export type LeadForecast = { lead: Lead; probability: number; weighted: number; month: string | null };
+/** Open leads with a value: what each is expected to bring in, weighted by its odds, and the month it would pay. */
+export function leadForecast(leads: Lead[]): LeadForecast[] {
+  return leads.filter((l) => !["won", "lost"].includes(l.status) && Number(l.est_value) > 0).map((l) => {
+    const probability = l.probability ?? LEAD_ODDS[l.status] ?? 0;
+    // Paid date first; failing that, a month after the project would wrap.
+    const month = l.paid_on?.slice(0, 7) ?? (l.project_end ? addMonths(l.project_end.slice(0, 7), 1) : null);
+    return { lead: l, probability, weighted: Number(l.est_value) * (probability / 100), month };
+  });
+}
+
+/**
+ * Month-by-month cash for the coming months: confirmed money only, and with projected work weighted by its odds.
+ * Money with a date already past is assumed to land this month; money with no date at all is left out
+ * unless `undatedNextMonth` says to count it next month (used for project budgets, as before).
+ */
+export function projection(opts: { cash: number; monthlyBurn: number; inflows: Inflow[]; thisMonth: string; months?: number }): ProjectionMonth[] {
+  const { cash, monthlyBurn, inflows, thisMonth, months = 12 } = opts;
   const out: ProjectionMonth[] = [];
   let a = cash, b = cash;
   for (let i = 0; i < months; i++) {
     const month = addMonths(thisMonth, i);
-    // Money with no expected date, or one already past, is assumed to land next month.
-    const lands = (p: Pipeline) => {
-      const m = p.project.expected_on?.slice(0, 7);
-      return (!m || m < thisMonth ? addMonths(thisMonth, 1) : m) === month;
-    };
-    const inBooked = pipe.filter((p) => p.booked && lands(p)).reduce((s, p) => s + p.remaining, 0) + (i === 1 ? receivables : 0);
-    const inPitches = pipe.filter((p) => !p.booked && lands(p)).reduce((s, p) => s + p.weighted, 0);
+    const lands = (f: Inflow) => f.month != null && (f.month < thisMonth ? thisMonth : f.month) === month;
+    const inBooked = inflows.filter((f) => f.booked && lands(f)).reduce((s, f) => s + f.amount, 0);
+    const inPitches = inflows.filter((f) => !f.booked && lands(f)).reduce((s, f) => s + f.amount, 0);
+    const start = a;
     a += inBooked - monthlyBurn;
     b += inBooked + inPitches - monthlyBurn;
-    out.push({ month, booked: a, withPitches: b, inBooked, inPitches });
+    out.push({ month, start, booked: a, withPitches: b, inBooked, inPitches });
   }
   return out;
 }

@@ -314,6 +314,33 @@ test("finance: overhead lines feed the summary; cash comes from settings", async
   await remove("delete_overhead_item", o.id, "list_overhead");
   assert.equal((await call("get_finance_summary")).monthly_overhead.opex, before.monthly_overhead.opex);
 });
+test("cash flow projection: not-yet-invoiced amounts and New Biz leads land in the month they pay", async () => {
+  const month = (n) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
+  const before = await call("get_finance_summary");
+  const row = (f, m) => f.projection.find((x) => x.month === m);
+  const pay = await call("add_expected_payment", { label: `${tag} second half`, amount: 8000, expected_on: `${month(2)}-15` });
+  const lead = await call("add_lead", { name: `${tag} Projected`, est_value: 20000, status: "proposal", project_start: `${month(1)}-01`, project_end: `${month(2)}-28`, paid_on: `${month(3)}-10`, probability: 40 });
+  assert.equal(lead.probability, 40); assert.equal(lead.paid_on, `${month(3)}-10`);
+  const after = await call("get_finance_summary");
+  assert.equal(row(after, month(2)).confirmed_in, row(before, month(2)).confirmed_in + 8000);
+  assert.equal(row(after, month(3)).projected_in, row(before, month(3)).projected_in + 8000, "20,000 at 40% odds");
+  assert.equal(after.not_yet_invoiced_total, before.not_yet_invoiced_total + 8000);
+  assert.ok(after.new_biz_projected.some((l) => l.lead_id === lead.id && l.weighted === 8000 && l.pays_in === month(3)));
+  assert.equal(row(after, month(3)).ending_cash, row(before, month(3)).ending_cash + 8000, "confirmed money carries forward");
+  // no pay date: falls back to a month after the project ends; a lead that is won or lost drops out
+  await call("update_lead", { id: lead.id, paid_on: null, probability: null });
+  const fallback = (await call("get_finance_summary")).new_biz_projected.find((l) => l.lead_id === lead.id);
+  assert.equal(fallback.pays_in, month(3)); assert.equal(fallback.probability, 50, "default odds for a proposal");
+  await call("update_lead", { id: lead.id, status: "lost" });
+  assert.ok(!(await call("get_finance_summary")).new_biz_projected.some((l) => l.lead_id === lead.id));
+  await refused("update_lead", { id: lead.id, project_end: `${month(0)}-01` }, /end date is before/);
+  await refused("add_expected_payment", { label: "x", amount: -1, expected_on: `${month(1)}-01` }, /at least 0/);
+  await refused("add_expected_payment", { label: "x", amount: 5 }, /Missing "expected_on"/);
+  assert.equal((await call("update_expected_payment", { id: pay.id, amount: 9000 })).amount, 9000);
+  await remove("delete_expected_payment", pay.id, "list_expected_payments");
+  await call("delete_lead", { id: lead.id, confirm: true });
+  assert.equal((await call("get_finance_summary")).not_yet_invoiced_total, before.not_yet_invoiced_total);
+});
 test("pins", async () => {
   const p = await call("add_pin", { image_url: "https://example.com/still.jpg", caption: `${tag} still` });
   assert.equal((await call("update_pin", { id: p.id, source_url: "https://example.com/film" })).source_url, "https://example.com/film");

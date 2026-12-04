@@ -11,7 +11,7 @@ import { createMoodLink, placeMood, removeMoodItem } from "./mood";
 import { financeFrom } from "./finance-data";
 import { getBank } from "./simplefin";
 import { addDays, DEFAULT_TZ, today } from "./format";
-import { GLOBAL_SECTION, STAGES, type Kind, type Overhead, type Project, type Todo } from "./types";
+import { GLOBAL_SECTION, STAGES, type ExpectedPayment, type Kind, type Lead, type Overhead, type Project, type Todo } from "./types";
 import { InputError, toSchema, validate, type Field, type Fields } from "./agent-validate";
 
 /** Check a bearer token (header or ?token=) against the stored hashes. */
@@ -30,7 +30,7 @@ export async function agentAuthorized(req: Request) {
 
 /** Shown to assistants when they connect (MCP) or list the tools (REST). */
 export const INSTRUCTIONS = [
-  "Tools for the Paragraph Films dashboard. They act as the dashboard's owner and cover what the owner can do in the app: to-dos, schedule, projects (with timeline and mood board), clients, notebook, New Biz (leads, newsletter contacts, gifts, marketing numbers), finance (overhead, cash, runway), gear (inventory, sell list, purchase list), pinned images, industry events and settings.",
+  "Tools for the Paragraph Films dashboard. They act as the dashboard's owner and cover what the owner can do in the app: to-dos, schedule, projects (with timeline and mood board), clients, notebook, New Biz (leads, newsletter contacts, gifts, marketing numbers), finance (overhead, cash, runway, cash flow projection, not-yet-invoiced amounts), gear (inventory, sell list, purchase list), pinned images, industry events and settings.",
   "Call get_summary first for context. Dates are YYYY-MM-DD and times 24-hour HH:MM in the owner's time zone. Ids come from the list tools; never guess one.",
   "Updates change only the fields you send. Send null to clear an optional field. Unknown fields are refused.",
   "Deleting is permanent. Every delete_ tool first returns what it would remove (needs_confirmation); ask the owner, and only then call it again with confirm: true.",
@@ -676,8 +676,14 @@ const TOOL_DEFS: ToolDef[] = [
       name: text("Person's name", { required: true, maxLength: 300 }), company: text("Company", { maxLength: 300 }), email: text("Email", { maxLength: 300 }), source: text("Where the lead came from", { maxLength: 300 }),
       status: choice(["lead", "contacted", "meeting", "proposal", "won", "lost"], "Status (default: lead)", { notNull: true }), est_value: num("Estimated value"),
       next_step: text("Next step. It becomes a to-do under New Biz; clearing it removes that to-do", { maxLength: 500 }), next_on: date("When the next step is due"), notes: text("Notes"),
+      project_start: date("When the project would start (feeds the cash flow projection)"), project_end: date("When the project would end"),
+      paid_on: date("When payment is expected; the lead is counted in the cash flow projection in this month"),
+      probability: { type: "int", description: "Odds of landing, in percent (default by status: lead 10, contacted 20, meeting 35, proposal 50)", min: 0, max: 100 },
     },
-    check: (row) => { if (row.status === null) delete row.status; },
+    check: (row, before) => {
+      if (row.status === null) delete row.status;
+      checkSpan(row.project_start ?? before?.project_start, row.project_end === undefined ? before?.project_end : row.project_end);
+    },
     afterSave: async (row) => (await syncLeadTodo(adminDb(), row.id, await tz())).warning,
     remove: (id) => removeLead(adminDb(), id),
   }),
@@ -757,11 +763,13 @@ const TOOL_DEFS: ToolDef[] = [
     fields: {},
     run: async () => {
       const sb = adminDb();
-      const [settings, projects, overhead, zone, live] = await Promise.all([
+      const [settings, projects, overhead, zone, live, leads, payments] = await Promise.all([
         sb.from("settings").select("key,value").in("key", ["cash_on_hand", "qbo_snapshot"]), sb.from("projects").select("*").eq("archived", false),
         sb.from("overhead").select("*").order("monthly", { ascending: false }), tz(), getBank(),
+        sb.from("leads").select("*"), sb.from("expected_payments").select("*"),
       ]);
-      const f = financeFrom(Object.fromEntries((settings.data ?? []).map((r) => [r.key, r.value])), (projects.data ?? []) as Project[], (overhead.data ?? []) as Overhead[], today(zone).slice(0, 7), live.bank, live.error);
+      const f = financeFrom(Object.fromEntries((settings.data ?? []).map((r) => [r.key, r.value])), (projects.data ?? []) as Project[], (overhead.data ?? []) as Overhead[], today(zone).slice(0, 7), live.bank, live.error,
+        { leads: (leads.data ?? []) as Lead[], payments: (payments.data ?? []) as ExpectedPayment[] });
       return {
         cash: f.cash, cash_source: f.bank ? "live bank balances" : f.qbo ? "quickbooks" : f.manualCash != null ? "entered by hand" : null,
         bank_accounts: f.bank ? f.bank.accounts.map((a) => ({ name: a.name, bank: a.org, balance: a.balance, counted_as_cash: a.counted })) : null,
@@ -769,7 +777,9 @@ const TOOL_DEFS: ToolDef[] = [
         monthly_overhead: f.burn, booked_remaining: f.booked, pitched_weighted: f.pitched,
         months_of_runway: { cash_only: f.monthsCashOnly, with_booked_work: f.monthsBooked, with_pitches: f.monthsWithPitches },
         pipeline: f.pipe.map((p) => ({ project_id: p.project.id, title: p.project.title, booked: p.booked, net: p.net, remaining: p.remaining, probability: p.probability, weighted: p.weighted })),
-        projection: f.series,
+        not_yet_invoiced: f.payments, not_yet_invoiced_total: f.uninvoiced,
+        new_biz_projected: f.leads.map((l) => ({ lead_id: l.lead.id, name: l.lead.name, company: l.lead.company, value: l.lead.est_value, probability: l.probability, weighted: l.weighted, pays_in: l.month })),
+        projection: f.series.map((m) => ({ month: m.month, starting_cash: m.start, confirmed_in: m.inBooked, projected_in: m.inPitches, overhead: f.burn.total, ending_cash: m.booked, ending_cash_with_projected: m.withPitches })),
       };
     },
   },
@@ -777,6 +787,15 @@ const TOOL_DEFS: ToolDef[] = [
     table: "overhead", noun: "overhead_item", plural: "overhead", what: "overhead line", order: ["monthly", false], about: "monthly overhead lines (salaries and operating costs)",
     fields: { name: text("What the cost is", { required: true, maxLength: 300 }), category: choice(["salary", "opex"], "salary or opex (operating cost)", { required: true }), monthly: num("Monthly amount", { notNull: true }), notes: text("Notes") },
     check: (row) => { if (row.monthly === null) delete row.monthly; },
+  }),
+  ...crud({
+    table: "expected_payments", noun: "expected_payment", plural: "expected_payments", what: "not-yet-invoiced amount", order: ["expected_on", true],
+    about: "amounts still to come from current projects that haven't been invoiced yet, with the date payment is expected. They count as confirmed money in the cash flow projection",
+    fields: {
+      label: text("What the money is for, e.g. Second half on delivery", { required: true, maxLength: 300 }), amount: num("Amount", { required: true }),
+      expected_on: date("Date payment is expected", { required: true }), project_id: { type: "uuid", description: "Id of the project it belongs to (optional)" }, notes: text("Notes"),
+    },
+    check: async (row) => { if (row.project_id) await find("projects", row.project_id, "project"); },
   }),
   {
     name: "sync_quickbooks",

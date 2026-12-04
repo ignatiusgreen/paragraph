@@ -708,3 +708,7 @@ input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
 .plinks-pending i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--teal); transition: width .2s; }
 .plinks-list li.failed .plinks-kind { background: var(--danger, #b3261e); }
 .plinks-list li.failed .plinks-pending span { color: var(--danger, #b3261e); white-space: normal; }
+
+/* Cash flow projection table */
+.cashflow td.neg { color: var(--danger, #b3261e); }
+.cashflow td .tiny { max-width: 520px; white-space: normal; }

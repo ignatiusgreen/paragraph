@@ -23,7 +23,10 @@ export type Note = {
 export type Lead = {
   id: string; name: string; company: string | null; email: string | null; source: string | null; status: string;
   est_value: number | null; next_step: string | null; next_on: string | null; notes: string | null;
+  project_start?: string | null; project_end?: string | null; paid_on?: string | null; probability?: number | null;
 };
+/** Money still to come from a current project that hasn't been invoiced yet. */
+export type ExpectedPayment = { id: string; project_id: string | null; label: string; amount: number; expected_on: string; notes: string | null };
 export type Contact = { id: string; email: string; name: string | null; company: string | null; tags: string[]; subscribed: boolean };
 export type Gift = { id: string; year: number; recipient: string; company: string | null; gift: string | null; cost: number | null; status: string; address: string | null; notes: string | null };
 export type Metric = { id: string; channel: string; metric: string; value: number; recorded_on: string; source: string };

@@ -5,12 +5,24 @@ import { Modal, Submit } from "@/components/client";
 import { LineChart } from "@/components/charts";
 import { saveSettings, syncQboNow } from "@/app/(app)/actions";
 import { financeSummary, months } from "@/lib/finance-data";
-import { getTz } from "@/lib/data";
+import { getProjects, getTz } from "@/lib/data";
 import { qboConfigured } from "@/lib/qbo";
-import { fmtDate, money } from "@/lib/format";
-import { KIND_LABEL, KIND_PATH, stageLabel, type Overhead } from "@/lib/types";
+import { fmtDate, money, today } from "@/lib/format";
+import { KIND_LABEL, KIND_PATH, stageLabel, type ExpectedPayment, type Overhead, type Project } from "@/lib/types";
 
 const CATS = [{ value: "salary", label: "Salary" }, { value: "opex", label: "Operating expense" }];
+
+function PaymentFields({ payment, projects, today }: { payment?: ExpectedPayment; projects: Project[]; today: string }) {
+  return (
+    <div className="fgrid">
+      <F label="What it's for" name="label" defaultValue={payment?.label} required full placeholder="e.g. Second half on delivery" />
+      <F label="Project" name="project_id" options={projects.map((p) => ({ value: p.id, label: p.title, group: KIND_LABEL[p.kind] }))} blank="No project" defaultValue={payment?.project_id} />
+      <F label="Amount" name="amount" type="number" min={0} defaultValue={payment?.amount} required />
+      <F label="Expect to be paid by" name="expected_on" type="date" defaultValue={payment?.expected_on ?? today} required />
+      <F label="Notes" name="notes" defaultValue={payment?.notes} full />
+    </div>
+  );
+}
 
 function OverheadTable({ title, items, total }: { title: string; items: Overhead[]; total: number }) {
   return (
@@ -41,7 +53,8 @@ function OverheadTable({ title, items, total }: { title: string; items: Overhead
 
 export default async function Finance() {
   const hidden = await loadPrivacy();
-  const [f, tz] = await Promise.all([financeSummary(), getTz()]);
+  const [f, tz, projects] = await Promise.all([financeSummary(), getTz(), getProjects()]);
+  const t = today(tz), thisMonth = t.slice(0, 7);
   const outLabel = (i: number | null) => (i == null ? "Positive through the next 12 months" : `Runs out in ${fmtDate(f.series[i].month, "month")}`);
   return (
     <>
@@ -126,34 +139,101 @@ export default async function Finance() {
           </div>
         </Card>
 
-        <Card className="s12" title="Cash projection, next 12 months">
+        <Card className="s12" title="Cash flow projection, next 12 months">
           {hidden ? <Empty>Hidden while private mode is on. Click the eye in the top bar to show financial data.</Empty> : f.known ? (
             <>
               <LineChart label="Projected month-end cash for the next 12 months" months={f.series.map((m) => m.month + "-01")}
                 series={[
-                  { name: "Booked only", color: "#00919b", values: f.series.map((m) => m.booked) },
-                  { name: "With pitches", color: "#c47e10", values: f.series.map((m) => m.withPitches), dashed: true },
+                  { name: "Confirmed only", color: "#00919b", values: f.series.map((m) => m.booked) },
+                  { name: "With New Biz", color: "#c47e10", values: f.series.map((m) => m.withPitches), dashed: true },
                 ]} />
               <div className="legend">
-                <span><i style={{ background: "#00919b" }} />Booked only: {outLabel(f.outBooked)}</span>
-                <span><i style={{ background: "#c47e10" }} />With pitches (weighted by odds): {outLabel(f.outWithPitches)}</span>
+                <span><i style={{ background: "#00919b" }} />Confirmed only: {outLabel(f.outBooked)}</span>
+                <span><i style={{ background: "#c47e10" }} />With New Biz and pitches (weighted by odds): {outLabel(f.outWithPitches)}</span>
               </div>
-              <details>
-                <summary className="small">Show as a table</summary>
-                <div className="tablewrap" style={{ marginTop: 10 }}>
-                  <table>
-                    <thead><tr><th>Month</th><th className="num">Booked money in</th><th className="num">Pitched money in</th><th className="num">Overhead</th><th className="num">Cash, booked only</th><th className="num">Cash, with pitches</th></tr></thead>
-                    <tbody>
-                      {f.series.map((m) => (
-                        <tr key={m.month}><td>{fmtDate(m.month, "month")}</td><td className="num">{money(m.inBooked)}</td><td className="num">{money(m.inPitches)}</td><td className="num">{money(-f.burn.total)}</td><td className="num">{money(m.booked)}</td><td className="num">{money(m.withPitches)}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </details>
-              <p className="tiny muted">Each month: cash, plus money expected that month, minus overhead. Receivables are assumed to arrive next month; a project with no “money expected by” date is too.</p>
+              <div className="tablewrap">
+                <table className="cashflow">
+                  <thead><tr><th>Month</th><th className="num">Starting cash</th><th className="num">Confirmed in</th><th className="num">Projected in</th><th className="num">Overhead</th><th className="num">Ending cash</th><th className="num">Ending, with projected</th></tr></thead>
+                  <tbody>
+                    {f.series.map((m) => {
+                      const landing = f.inflows.filter((x) => x.month != null && (x.month < thisMonth ? thisMonth : x.month) === m.month);
+                      return (
+                        <tr key={m.month}>
+                          <td><strong>{fmtDate(m.month, "month")}</strong>
+                            {landing.length ? <div className="tiny muted">{landing.map((x) => `${x.label} ${money(x.amount, { compact: true })}${x.booked ? "" : " (weighted)"}`).join(" · ")}</div> : null}</td>
+                          <td className="num">{money(m.start)}</td>
+                          <td className="num">{m.inBooked ? money(m.inBooked) : <span className="muted">—</span>}</td>
+                          <td className="num">{m.inPitches ? money(m.inPitches) : <span className="muted">—</span>}</td>
+                          <td className="num">{money(-f.burn.total)}</td>
+                          <td className={`num${m.booked < 0 ? " neg" : ""}`}><strong>{money(m.booked)}</strong></td>
+                          <td className={`num${m.withPitches < 0 ? " neg" : ""}`}>{money(m.withPitches)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="tiny muted">Each month starts with the cash left from the month before, adds the money expected that month, and takes off overhead. <strong>Confirmed</strong> is open invoices (assumed to arrive next month), the not-yet-invoiced amounts below, and booked project budgets. <strong>Projected</strong> is New Biz leads and pitched projects, each counted at its odds of landing. Money with a date already past is counted this month.</p>
             </>
           ) : <Empty>Enter a cash figure and at least one overhead line to see the projection.</Empty>}
+        </Card>
+
+        <Card className="s6" title="Current projects, not yet invoiced" actions={
+          <Modal label="+ Amount" title="Money still to invoice" className="btn sm">
+            <RowForm table="expected_payments" submit="Add"><PaymentFields projects={projects} today={t} /></RowForm>
+          </Modal>
+        }>
+          <p className="small muted">Work that is under way or agreed but not invoiced yet, with the date you expect to be paid. These count as confirmed money in the projection.</p>
+          {f.payments.length ? (
+            <div className="tablewrap">
+              <table>
+                <thead><tr><th>For</th><th>Paid by</th><th className="num">Amount</th></tr></thead>
+                <tbody>
+                  {f.payments.map((p) => {
+                    const project = projects.find((x) => x.id === p.project_id);
+                    return (
+                      <tr key={p.id}>
+                        <td>
+                          <Modal label={<span className="rowtitle"><strong>{p.label}</strong></span>} title="Money still to invoice" className="rowbtn" ariaLabel={`Edit ${p.label}`}>
+                            <RowForm table="expected_payments" id={p.id} what="this amount"><PaymentFields payment={p} projects={projects} today={t} /></RowForm>
+                          </Modal>
+                          {project ? <div className="tiny muted"><Link href={`/projects/${project.id}`}>{project.title}</Link></div> : null}
+                        </td>
+                        <td className={p.expected_on < t ? "" : "muted"}>{fmtDate(p.expected_on)}{p.expected_on < t ? <div className="tiny">Date has passed</div> : null}</td>
+                        <td className="num">{money(p.amount)}</td>
+                      </tr>
+                    );
+                  })}
+                  <tr><td><strong>Total</strong></td><td /><td className="num"><strong>{money(f.uninvoiced)}</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          ) : <Empty>Nothing listed. Add an amount with “+ Amount”.</Empty>}
+          <p className="tiny muted">Once you send the invoice, delete the line here: QuickBooks then counts it as an open invoice. A project listed here is counted through these lines, not through its budget.</p>
+        </Card>
+
+        <Card className="s6" title="Projected from New Biz" more="/bizdev">
+          <p className="small muted">Open leads with an estimated value, counted at their odds of landing in the month you expect to be paid. Set the dates and odds on each lead in New Biz.</p>
+          {f.leads.length ? (
+            <div className="tablewrap">
+              <table>
+                <thead><tr><th>Lead</th><th>Project dates</th><th>Paid by</th><th className="num">Value</th><th className="num">Odds</th><th className="num">Counted</th></tr></thead>
+                <tbody>
+                  {[...f.leads].sort((a, b) => (a.month ?? "9999").localeCompare(b.month ?? "9999")).map(({ lead: l, probability, weighted, month }) => (
+                    <tr key={l.id}>
+                      <td><Link href="/bizdev"><strong>{l.name}</strong></Link>{l.company ? <div className="tiny muted">{l.company}</div> : null}</td>
+                      <td className="small">{l.project_start || l.project_end ? [l.project_start, l.project_end].filter(Boolean).map((d) => fmtDate(d!)).join(" – ") : <span className="muted">Not set</span>}</td>
+                      <td>{l.paid_on ? fmtDate(l.paid_on) : month ? <span className="muted">{fmtDate(month, "month")} (est.)</span> : <span className="chip sun">Not set</span>}</td>
+                      <td className="num">{money(l.est_value)}</td>
+                      <td className="num">{hidden ? "••" : `${probability}%`}</td>
+                      <td className="num">{month ? money(weighted) : <span className="muted">—</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : <Empty>No open leads with an estimated value yet.</Empty>}
+          {f.leads.some((l) => !l.month) ? <p className="tiny muted">Leads with no paid-by or project end date aren’t in the projection yet.</p> : null}
         </Card>
 
         <OverheadTable title="Overhead — salary" items={f.overhead.filter((o) => o.category === "salary")} total={f.burn.salary} />
