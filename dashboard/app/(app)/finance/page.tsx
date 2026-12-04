@@ -25,9 +25,28 @@ function PaymentFields({ payment, projects, today }: { payment?: ExpectedPayment
   );
 }
 
-function OverheadTable({ title, items, total }: { title: string; items: Overhead[]; total: number }) {
+function OverheadFields({ item, category }: { item?: Overhead; category?: string }) {
   return (
-    <Card title={title} className="s6" actions={<span className="mid">{money(total)}<span className="small muted"> / mo</span></span>}>
+    <>
+      <F label="Name" name="name" defaultValue={item?.name} required placeholder="e.g. Studio rent" /><F label="Type" name="category" options={CATS} defaultValue={item?.category ?? category} />
+      <F label="Monthly amount" name="monthly" type="number" defaultValue={item?.monthly} required /><F label="Notes" name="notes" defaultValue={item?.notes} />
+    </>
+  );
+}
+const AddOverhead = ({ category, label = "+ Add item", className = "btn sm" }: { category?: string; label?: string; className?: string }) => (
+  <Modal label={label} title="New overhead item" className={className}>
+    <RowForm table="overhead" submit="Add"><OverheadFields category={category} /></RowForm>
+  </Modal>
+);
+
+/** One half of the Overhead panel: salary or operating costs, with its own subtotal and add button. */
+function OverheadList({ title, category, items, total }: { title: string; category: string; items: Overhead[]; total: number }) {
+  return (
+    <div className="s6 stack overhead-list">
+      <div className="row between" style={{ alignItems: "baseline" }}>
+        <h3 className="eyebrow" style={{ margin: 0 }}>{title}</h3>
+        <span><strong>{money(total)}</strong><span className="small muted"> / mo</span></span>
+      </div>
       {items.length ? (
         <table>
           <tbody>
@@ -35,10 +54,7 @@ function OverheadTable({ title, items, total }: { title: string; items: Overhead
               <tr key={o.id}>
                 <td>
                   <Modal label={<span className="rowtitle">{o.name}</span>} title="Edit overhead" className="rowbtn" ariaLabel={`Edit ${o.name}`}>
-                    <RowForm table="overhead" id={o.id} what="this line">
-                      <F label="Name" name="name" defaultValue={o.name} required /><F label="Type" name="category" options={CATS} defaultValue={o.category} />
-                      <F label="Monthly amount" name="monthly" type="number" defaultValue={o.monthly} required /><F label="Notes" name="notes" defaultValue={o.notes} />
-                    </RowForm>
+                    <RowForm table="overhead" id={o.id} what="this item"><OverheadFields item={o} /></RowForm>
                   </Modal>
                   {o.notes ? <div className="tiny muted">{o.notes}</div> : null}
                 </td>
@@ -47,8 +63,9 @@ function OverheadTable({ title, items, total }: { title: string; items: Overhead
             ))}
           </tbody>
         </table>
-      ) : <Empty>Nothing listed yet.</Empty>}
-    </Card>
+      ) : <p className="small muted" style={{ margin: 0 }}>Nothing listed yet.</p>}
+      <div><AddOverhead category={category} label={`+ Add ${title.toLowerCase()}`} className="btn ghost sm" /></div>
+    </div>
   );
 }
 
@@ -64,12 +81,6 @@ export default async function Finance() {
     <>
       <PageHead section="finance" title="Finance" sub="Cash, overhead, projected revenue and how many months the studio can run.">
         {f.qbo ? <form action={syncQboNow}><Submit className="btn ghost">Sync QuickBooks</Submit></form> : null}
-        <Modal label="+ Overhead" title="New overhead line">
-          <RowForm table="overhead" submit="Add">
-            <F label="Name" name="name" required placeholder="e.g. Studio rent" /><F label="Type" name="category" options={CATS} />
-            <F label="Monthly amount" name="monthly" type="number" required /><F label="Notes" name="notes" />
-          </RowForm>
-        </Modal>
       </PageHead>
 
       {!f.qbo ? (
@@ -247,8 +258,17 @@ export default async function Finance() {
           {f.leads.some((l) => !l.month) ? <p className="tiny muted">Leads with no paid-by or project end date aren’t in the projection yet.</p> : null}
         </Card>
 
-        <OverheadTable title="Overhead — salary" items={f.overhead.filter((o) => o.category === "salary")} total={f.burn.salary} />
-        <OverheadTable title="Overhead — op ex" items={f.overhead.filter((o) => o.category === "opex")} total={f.burn.opex} />
+        <Card className="s12" title="Overhead" actions={
+          <div className="row" style={{ gap: 14, flexWrap: "nowrap", alignItems: "center" }}>
+            <span className="mid">{money(f.burn.total)}<span className="small muted"> / mo</span></span>
+            <AddOverhead />
+          </div>
+        }>
+          <div className="grid">
+            <OverheadList title="Salary" category="salary" items={f.overhead.filter((o) => o.category === "salary")} total={f.burn.salary} />
+            <OverheadList title="Op ex" category="opex" items={f.overhead.filter((o) => o.category === "opex")} total={f.burn.opex} />
+          </div>
+        </Card>
 
         <Card className="s12" title="Projected revenue">
           {f.pipe.length ? (
