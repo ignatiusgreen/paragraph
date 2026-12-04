@@ -677,8 +677,9 @@ const TOOL_DEFS: ToolDef[] = [
       status: choice(["lead", "contacted", "meeting", "proposal", "won", "lost"], "Status (default: lead)", { notNull: true }), est_value: num("Estimated value"),
       next_step: text("Next step. It becomes a to-do under New Biz; clearing it removes that to-do", { maxLength: 500 }), next_on: date("When the next step is due"), notes: text("Notes"),
       project_start: date("When the project would start (feeds the cash flow projection)"), project_end: date("When the project would end"),
-      paid_on: date("When payment is expected; the lead is counted in the cash flow projection in this month"),
-      probability: { type: "int", description: "Odds of landing, in percent (default by status: lead 10, contacted 20, meeting 35, proposal 50). Above 70 the lead is counted in full in the projection", min: 0, max: 100 },
+      paid_on: date("Payment one: when the first payment is expected (usually half up front)"),
+      paid_on_2: date("Payment two: when the second payment is expected (usually half on delivery). With both dates the lead is counted half in each month; with one, all in that month"),
+      probability: { type: "int", description: "Odds of landing, in percent (default by status: lead 10, contacted 20, meeting 35, proposal 50). At 70 or more the lead is counted in full in the cash flow projection; below 70 it is not counted at all", min: 0, max: 100 },
     },
     check: (row, before) => {
       if (row.status === null) delete row.status;
@@ -779,7 +780,7 @@ const TOOL_DEFS: ToolDef[] = [
         pipeline: f.pipe.map((p) => ({ project_id: p.project.id, title: p.project.title, booked: p.booked, net: p.net, remaining: p.remaining, probability: p.probability, weighted: p.weighted })),
         credit_card_balance_owed: f.cardBalance, credit_card_bill_paid_in: f.cardDue,
         not_yet_invoiced: f.payments, not_yet_invoiced_total: f.uninvoiced,
-        new_biz_projected: f.leads.map((l) => ({ lead_id: l.lead.id, name: l.lead.name, company: l.lead.company, value: l.lead.est_value, probability: l.probability, weighted: l.weighted, pays_in: l.month })),
+        new_biz_projected: f.leads.map((l) => ({ lead_id: l.lead.id, name: l.lead.name, company: l.lead.company, value: l.lead.est_value, probability: l.probability, weighted: l.weighted, pays_in: l.month, payments: l.parts })),
         projection: f.series.map((m) => ({ month: m.month, starting_cash: m.start, confirmed_in: m.inBooked, projected_in: m.inPitches, salary_out: m.salary, opex_out: m.opex, card_bill_out: m.cards, ending_cash: m.booked, ending_cash_with_projected: m.withPitches })),
       };
     },
@@ -794,7 +795,7 @@ const TOOL_DEFS: ToolDef[] = [
     description: "A lead has been landed: list its money under Finance's not-yet-invoiced amounts (confirmed in the cash flow projection) and mark the lead won. Amount and date default to the lead's estimated value and expected pay date. Optionally attach or create a project.",
     fields: {
       id: idOf("lead"), label: text("What the money is for (default: the lead's company and name)", { maxLength: 300 }), amount: num("Amount (default: the lead's estimated value)"),
-      expected_on: date("Date payment is expected (default: the lead's pay date)"), project_id: { type: "uuid", description: "Existing project to attach it to" },
+      expected_on: date("Date payment one is expected (default: the lead's payment dates)"), expected_on_2: date("Date payment two is expected; with two dates the amount is split in half, one line each"), project_id: { type: "uuid", description: "Existing project to attach it to" },
       new_project_title: text("Create a project with this name and attach it", { maxLength: 300 }), new_project_kind: choice(KIND_NAMES, "Section for the new project (default: branded)"),
     },
     run: async (a) => {
@@ -806,8 +807,8 @@ const TOOL_DEFS: ToolDef[] = [
         const made = await createProject(adminDb(), { title: a.new_project_title, kind: asKind(a.new_project_kind ?? "client") as Kind });
         pid = made.row?.id ?? fail(made.error ?? "Couldn't create the project.");
       }
-      const r = await leadToPayment(adminDb(), a.id, { label: a.label, amount: a.amount, expected_on: a.expected_on, project_id: pid, today: today(await tz()) });
-      return r.payment ? { payment: r.payment, lead: r.lead } : fail(r.error ?? "Couldn't move the lead.");
+      const r = await leadToPayment(adminDb(), a.id, { label: a.label, amount: a.amount, expected_on: a.expected_on, expected_on_2: a.expected_on_2, project_id: pid, today: today(await tz()) });
+      return r.payment ? { payment: r.payment, payments: r.payments, lead: r.lead } : fail(r.error ?? "Couldn't move the lead.");
     },
   },
   ...crud({

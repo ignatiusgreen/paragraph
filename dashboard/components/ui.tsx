@@ -256,11 +256,12 @@ export function LeadToInvoice({ lead, projects, action }: { lead: Lead; projects
   return (
     <form action={action} className="stack lead-move">
       <input type="hidden" name="lead_id" value={lead.id} />
-      <p className="small muted">Landed it? This lists the money under <strong>Current projects, not yet invoiced</strong> in Finance, where it counts as confirmed, and marks the lead as won.</p>
+      <p className="small muted">Landed it? This lists the money under <strong>Current projects, not yet invoiced</strong> in Finance, where it counts as confirmed, and marks the lead as won. With two payment dates the amount is split in half, one line for each.</p>
       <div className="fgrid">
         <F label="What it's for" name="label" defaultValue={[lead.company, lead.name].filter(Boolean).join(" · ")} required full />
         <F label="Amount" name="amount" type="number" min={0} defaultValue={lead.est_value} required />
-        <F label="Expect to be paid by" name="expected_on" type="date" defaultValue={lead.paid_on ?? lead.project_end} required />
+        <F label="Payment one, expected by" name="expected_on" type="date" defaultValue={lead.paid_on ?? lead.paid_on_2 ?? lead.project_end} required />
+        <F label="Payment two, expected by (optional)" name="expected_on_2" type="date" defaultValue={lead.paid_on ? lead.paid_on_2 : null} />
         <ProjectPicker options={projectOptions(projects)} defaultValue="__new" newName={lead.company || lead.name} newKind="client" />
       </div>
       <div className="form-foot"><span /><Submit>Move to Not yet invoiced</Submit></div>

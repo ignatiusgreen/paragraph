@@ -15,7 +15,7 @@ export const TABLES: Record<string, Record<string, FieldType>> = {
   events: { title: "text", date: "date", end_date: "date", start_time: "time", end_time: "time", location: "text", notes: "text", project_id: "text" },
   leads: {
     name: "text", company: "text", email: "text", source: "text", status: "text", est_value: "num", next_step: "text", next_on: "date", notes: "text",
-    project_start: "date", project_end: "date", paid_on: "date", probability: "int",
+    project_start: "date", project_end: "date", paid_on: "date", paid_on_2: "date", probability: "int",
   },
   expected_payments: { project_id: "text", label: "text", amount: "num", expected_on: "date", notes: "text" },
   contacts: { email: "text", name: "text", company: "text", tags: "tags", subscribed: "bool" },

@@ -1,9 +1,9 @@
 import { addMonths } from "./format";
 import type { Lead, Overhead, Project } from "./types";
 
-/** How much of an amount to count, given its odds: above 70% it is counted in full, otherwise in proportion. */
-export const FULL_ABOVE = 70;
-export const counted = (amount: number, probability: number) => (probability > FULL_ABOVE ? amount : amount * (probability / 100));
+/** How much of an amount to count, given its odds: at 70% or more it is counted in full; below that, not at all. No pro rata. */
+export const COUNT_FROM = 70;
+export const counted = (amount: number, probability: number) => (probability >= COUNT_FROM ? amount : 0);
 
 export type Pipeline = { project: Project; booked: boolean; net: number; remaining: number; probability: number; weighted: number };
 
@@ -36,14 +36,20 @@ export type Inflow = { label: string; source: "receivables" | "uninvoiced" | "pr
 
 /** Default odds of landing a New Biz lead, by how far along it is. */
 export const LEAD_ODDS: Record<string, number> = { lead: 10, contacted: 20, meeting: 35, proposal: 50 };
-export type LeadForecast = { lead: Lead; probability: number; weighted: number; month: string | null };
+/** `parts` are the payments the lead would bring: half on each date when two are given, otherwise all at once. */
+export type LeadForecast = { lead: Lead; probability: number; weighted: number; month: string | null; parts: { month: string; amount: number }[] };
+/** When a lead's money is expected: payment one and payment two (half each), a single date, or failing both a month after the project wraps. */
+export function leadPayDates(l: Lead): string[] {
+  const dates = [l.paid_on, l.paid_on_2].filter((d): d is string => !!d).sort();
+  return dates.length ? dates : l.project_end ? [addMonths(l.project_end.slice(0, 7), 1) + "-01"] : [];
+}
 /** Open leads with a value: what each is expected to bring in, weighted by its odds, and the month it would pay. */
 export function leadForecast(leads: Lead[]): LeadForecast[] {
   return leads.filter((l) => !["won", "lost"].includes(l.status) && Number(l.est_value) > 0).map((l) => {
     const probability = l.probability ?? LEAD_ODDS[l.status] ?? 0;
     // Paid date first; failing that, a month after the project would wrap.
-    const month = l.paid_on?.slice(0, 7) ?? (l.project_end ? addMonths(l.project_end.slice(0, 7), 1) : null);
-    return { lead: l, probability, weighted: counted(Number(l.est_value), probability), month };
+    const dates = leadPayDates(l), weighted = counted(Number(l.est_value), probability);
+    return { lead: l, probability, weighted, month: dates[0]?.slice(0, 7) ?? null, parts: dates.map((d) => ({ month: d.slice(0, 7), amount: weighted / dates.length })) };
   });
 }
 

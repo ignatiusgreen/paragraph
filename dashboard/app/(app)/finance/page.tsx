@@ -152,7 +152,7 @@ export default async function Finance() {
           </div>
           <div className="tiles">
             <div className="tile"><span className="tile-label">Cash only</span><span className="tile-value">{months(f.monthsCashOnly)}</span><span className="tile-note">months</span></div>
-            <div className="tile"><span className="tile-label">With pitches</span><span className="tile-value">{months(f.monthsWithPitches)}</span><span className="tile-note">months, weighted</span></div>
+            <div className="tile"><span className="tile-label">With pitches</span><span className="tile-value">{months(f.monthsWithPitches)}</span><span className="tile-note">months, odds 70%+</span></div>
           </div>
         </Card>
 
@@ -166,7 +166,7 @@ export default async function Finance() {
                 ]} />
               <div className="legend">
                 <span><i style={{ background: "#00919b" }} />Confirmed only: {outLabel(f.outBooked)}</span>
-                <span><i style={{ background: "#c47e10" }} />With New Biz and pitches (weighted by odds): {outLabel(f.outWithPitches)}</span>
+                <span><i style={{ background: "#c47e10" }} />With New Biz and pitches (odds of 70% or more): {outLabel(f.outWithPitches)}</span>
               </div>
               <div className="tablewrap">
                 <table className="cashflow">
@@ -192,7 +192,7 @@ export default async function Finance() {
                   </tbody>
                 </table>
               </div>
-              <p className="tiny muted">Each month starts with the cash left from the month before, adds the money expected that month, and takes off salary and operating costs. The credit card balance owed today is paid on the next 20th. Salary goes out in full on the 27th of each month and pays for the month after, so each row’s salary is the payment that leaves on its 27th (the current month shows “paid” once the 27th has passed). <strong>Confirmed</strong> is open invoices (assumed to arrive next month), the not-yet-invoiced amounts below, and booked project budgets. <strong>Projected</strong> is New Biz leads and pitched projects, each counted at its odds of landing, or in full when the odds are above 70%. Money with a date already past is counted this month.</p>
+              <p className="tiny muted">Each month starts with the cash left from the month before, adds the money expected that month, and takes off salary and operating costs. The credit card balance owed today is paid on the next 20th. Salary goes out in full on the 27th of each month and pays for the month after, so each row’s salary is the payment that leaves on its 27th (the current month shows “paid” once the 27th has passed). <strong>Confirmed</strong> is open invoices (assumed to arrive next month), the not-yet-invoiced amounts below, and booked project budgets. <strong>Projected</strong> is New Biz leads and pitched projects, counted in full when the odds of landing are 70% or more, and not at all below that. Money with a date already past is counted this month.</p>
             </>
           ) : <Empty>Enter a cash figure and at least one overhead line to see the projection.</Empty>}
         </Card>
@@ -232,11 +232,11 @@ export default async function Finance() {
         </Card>
 
         <Card className="s6" title="Projected from New Biz" more="/bizdev">
-          <p className="small muted">Open leads with an estimated value, in the month you expect to be paid. Each is counted at its odds of landing; above 70% it is counted in full. Set the dates and odds on each lead in New Biz.</p>
+          <p className="small muted">Open leads with an estimated value, in the month you expect to be paid. A lead counts in full when its odds of landing are 70% or more, and not at all below that. With two payment dates, half lands on each. Set the dates and odds on each lead in New Biz.</p>
           {f.leads.length ? (
             <div className="tablewrap">
               <table>
-                <thead><tr><th>Lead</th><th>Project dates</th><th>Paid by</th><th className="num">Value</th><th className="num">Odds</th><th className="num">Counted</th></tr></thead>
+                <thead><tr><th>Lead</th><th>Project dates</th><th>Payments</th><th className="num">Value</th><th className="num">Odds</th><th className="num">Counted</th></tr></thead>
                 <tbody>
                   {[...f.leads].sort((a, b) => (a.month ?? "9999").localeCompare(b.month ?? "9999")).map(({ lead: l, probability, weighted, month }) => (
                     <tr key={l.id}>
@@ -245,7 +245,7 @@ export default async function Finance() {
                           <LeadToInvoice lead={l} projects={projects} action={moveLeadToInvoice} />
                         </Modal></td>
                       <td className="small">{l.project_start || l.project_end ? [l.project_start, l.project_end].filter(Boolean).map((d) => fmtDate(d!)).join(" – ") : <span className="muted">Not set</span>}</td>
-                      <td>{l.paid_on ? fmtDate(l.paid_on) : month ? <span className="muted">{fmtDate(month, "month")} (est.)</span> : <span className="chip sun">Not set</span>}</td>
+                      <td>{l.paid_on || l.paid_on_2 ? [l.paid_on, l.paid_on_2].filter(Boolean).map((d) => fmtDate(d!)).join(" + ") : month ? <span className="muted">{fmtDate(month, "month")} (est.)</span> : <span className="chip sun">Not set</span>}{l.paid_on && l.paid_on_2 ? <div className="tiny muted">half each</div> : null}</td>
                       <td className="num">{money(l.est_value)}</td>
                       <td className="num">{hidden ? "••" : `${probability}%`}</td>
                       <td className="num">{month ? money(weighted) : <span className="muted">—</span>}</td>
@@ -255,7 +255,7 @@ export default async function Finance() {
               </table>
             </div>
           ) : <Empty>No open leads with an estimated value yet.</Empty>}
-          {f.leads.some((l) => !l.month) ? <p className="tiny muted">Leads with no paid-by or project end date aren’t in the projection yet.</p> : null}
+          {f.leads.some((l) => !l.month) ? <p className="tiny muted">Leads with no payment or project end date aren’t in the projection yet.</p> : null}
         </Card>
 
         <Card className="s12" title="Overhead" actions={
@@ -291,7 +291,7 @@ export default async function Finance() {
                 </tbody>
                 <tfoot>
                   <tr><td colSpan={7}>Booked, not yet invoiced</td><td className="num">{money(f.booked)}</td></tr>
-                  <tr><td colSpan={7}>Pitched, weighted by odds</td><td className="num">{money(f.pitched)}</td></tr>
+                  <tr><td colSpan={7}>Pitched, at odds of 70% or more</td><td className="num">{money(f.pitched)}</td></tr>
                 </tfoot>
               </table>
             </div>

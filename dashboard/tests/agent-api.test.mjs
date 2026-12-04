@@ -323,22 +323,35 @@ test("cash flow projection: not-yet-invoiced amounts and New Biz leads land in t
   assert.equal(lead.probability, 40); assert.equal(lead.paid_on, `${month(3)}-10`);
   const after = await call("get_finance_summary");
   assert.equal(row(after, month(2)).confirmed_in, row(before, month(2)).confirmed_in + 8000);
-  assert.equal(row(after, month(3)).projected_in, row(before, month(3)).projected_in + 8000, "20,000 at 40% odds");
+  assert.equal(row(after, month(3)).projected_in, row(before, month(3)).projected_in, "below 70% odds counts as nothing");
   assert.equal(after.projection.length, 6, "six months ahead");
   assert.ok(after.projection.slice(1).every((m) => m.salary_out === after.monthly_overhead.salary && m.opex_out === after.monthly_overhead.opex));
-  // above 70% odds a lead is counted in full; at exactly 70% it is still weighted
-  await call("update_lead", { id: lead.id, probability: 71 });
-  assert.equal((await call("get_finance_summary")).new_biz_projected.find((l) => l.lead_id === lead.id).weighted, 20000);
+  // at 70% odds or more a lead is counted in full; below that, not at all
   await call("update_lead", { id: lead.id, probability: 70 });
-  assert.equal((await call("get_finance_summary")).new_biz_projected.find((l) => l.lead_id === lead.id).weighted, 14000);
+  const full = await call("get_finance_summary");
+  assert.equal(full.new_biz_projected.find((l) => l.lead_id === lead.id).weighted, 20000);
+  assert.equal(row(full, month(3)).projected_in, row(before, month(3)).projected_in + 20000);
+  await call("update_lead", { id: lead.id, probability: 69 });
+  assert.equal((await call("get_finance_summary")).new_biz_projected.find((l) => l.lead_id === lead.id).weighted, 0);
   await call("update_lead", { id: lead.id, probability: 40 });
   assert.equal(after.not_yet_invoiced_total, before.not_yet_invoiced_total + 8000);
-  assert.ok(after.new_biz_projected.some((l) => l.lead_id === lead.id && l.weighted === 8000 && l.pays_in === month(3)));
+  assert.ok(after.new_biz_projected.some((l) => l.lead_id === lead.id && l.weighted === 0 && l.pays_in === month(3)));
   assert.equal(row(after, month(3)).ending_cash, row(before, month(3)).ending_cash + 8000, "confirmed money carries forward");
   // no pay date: falls back to a month after the project ends; a lead that is won or lost drops out
   await call("update_lead", { id: lead.id, paid_on: null, probability: null });
   const fallback = (await call("get_finance_summary")).new_biz_projected.find((l) => l.lead_id === lead.id);
   assert.equal(fallback.pays_in, month(3)); assert.equal(fallback.probability, 50, "default odds for a proposal");
+  // two payment dates: half lands in each month
+  await call("update_lead", { id: lead.id, paid_on: `${month(1)}-05`, paid_on_2: `${month(4)}-20`, probability: 80 });
+  const split = await call("get_finance_summary");
+  assert.deepEqual(split.new_biz_projected.find((l) => l.lead_id === lead.id).payments, [{ month: month(1), amount: 10000 }, { month: month(4), amount: 10000 }]);
+  assert.equal(row(split, month(1)).projected_in, row(before, month(1)).projected_in + 10000);
+  assert.equal(row(split, month(4)).projected_in, row(before, month(4)).projected_in + 10000);
+  const twoLines = await call("move_lead_to_not_yet_invoiced", { id: lead.id, amount: 20001 });
+  assert.deepEqual(twoLines.payments.map((x) => [Number(x.amount), x.expected_on]), [[10000.5, `${month(1)}-05`], [10000.5, `${month(4)}-20`]]);
+  assert.match(twoLines.payments[0].label, /payment 1 of 2/);
+  for (const x of twoLines.payments) await call("delete_expected_payment", { id: x.id, confirm: true });
+  await call("update_lead", { id: lead.id, status: "proposal", paid_on: null, paid_on_2: null, probability: null });
   // landing it: the money moves to the confirmed list, a project is created, the lead is won
   const moved = await call("move_lead_to_not_yet_invoiced", { id: lead.id, new_project_title: `${tag} Landed` });
   assert.equal(moved.lead.status, "won"); assert.equal(Number(moved.payment.amount), 20000); assert.equal(moved.payment.expected_on, `${month(2)}-28`);

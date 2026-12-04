@@ -154,19 +154,29 @@ export async function removeProjectFile(sb: SupabaseClient, id: string) {
  * and mark the lead won, so it is no longer counted as projected. Amount and date default to the lead's own.
  */
 export async function leadToPayment(
-  sb: SupabaseClient, leadId: string, opts: { label?: string | null; amount?: number | null; expected_on?: string | null; project_id?: string | null; today: string },
-): Promise<{ payment: ExpectedPayment | null; lead?: Lead; error?: string }> {
+  sb: SupabaseClient, leadId: string,
+  opts: { label?: string | null; amount?: number | null; expected_on?: string | null; expected_on_2?: string | null; project_id?: string | null; today: string },
+): Promise<{ payment: ExpectedPayment | null; payments?: ExpectedPayment[]; lead?: Lead; error?: string }> {
   const { data } = await sb.from("leads").select("*").eq("id", leadId).maybeSingle();
   const lead = data as Lead | null;
   if (!lead) return { payment: null, error: "That lead wasn't found." };
   const amount = opts.amount ?? (lead.est_value != null ? Number(lead.est_value) : null);
   if (amount == null || !Number.isFinite(amount) || amount < 0) return { payment: null, error: "Give an amount: the lead has no estimated value." };
-  const expected_on = opts.expected_on || lead.paid_on || lead.project_end || null;
-  if (!expected_on) return { payment: null, error: "Give the date you expect to be paid: the lead has none." };
-  const label = (opts.label ?? "").trim() || [lead.company, lead.name].filter(Boolean).join(" · ");
-  const { data: rows, error } = await sb.from("expected_payments").insert({ label: label.slice(0, 300), amount, expected_on, project_id: opts.project_id || null, notes: `From New Biz lead: ${lead.name}` }).select();
-  const payment = rows?.[0] as ExpectedPayment | undefined;
-  if (error || !payment) return { payment: null, error: error?.message ?? "The amount couldn't be added." };
+  // Dates given with the request win; otherwise the lead's own payment dates, then the project's end.
+  const given = [opts.expected_on, opts.expected_on_2].filter((d): d is string => !!d);
+  const dates = (given.length ? given : [lead.paid_on, lead.paid_on_2].filter((d): d is string => !!d)).sort();
+  if (!dates.length && lead.project_end) dates.push(lead.project_end);
+  if (!dates.length) return { payment: null, error: "Give the date you expect to be paid: the lead has none." };
+  const label = ((opts.label ?? "").trim() || [lead.company, lead.name].filter(Boolean).join(" · ")).slice(0, 270);
+  // Two dates: half on each (any odd cent goes on the second).
+  const first = dates.length > 1 ? Math.round((amount / 2) * 100) / 100 : amount;
+  const lines = dates.slice(0, 2).map((expected_on, i) => ({
+    label: dates.length > 1 ? `${label} (payment ${i + 1} of 2)` : label, amount: i === 0 ? first : Math.round((amount - first) * 100) / 100,
+    expected_on, project_id: opts.project_id || null, notes: `From New Biz lead: ${lead.name}`,
+  }));
+  const { data: rows, error } = await sb.from("expected_payments").insert(lines).select();
+  const payments = ((rows ?? []) as ExpectedPayment[]).sort((x, y) => x.expected_on.localeCompare(y.expected_on));
+  if (error || !payments.length) return { payment: null, error: error?.message ?? "The amount couldn't be added." };
   const { data: updated } = await sb.from("leads").update({ status: "won" }).eq("id", leadId).select();
-  return { payment, lead: (updated?.[0] as Lead | undefined) ?? lead };
+  return { payment: payments[0], payments, lead: (updated?.[0] as Lead | undefined) ?? lead };
 }

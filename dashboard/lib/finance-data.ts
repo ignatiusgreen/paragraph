@@ -31,7 +31,10 @@ export function financeFrom(
     ...payments.map((p) => ({ label: [title(p.project_id), p.label].filter(Boolean).join(": "), source: "uninvoiced" as const, amount: Number(p.amount), month: p.expected_on.slice(0, 7), booked: true, href: p.project_id ? `/projects/${p.project_id}` : undefined })),
     // A project budget with no "money expected by" date is assumed to land next month, as before.
     ...pipe.map((p) => ({ label: p.project.title, source: "project" as const, amount: p.booked ? p.remaining : p.weighted, month: p.project.expected_on?.slice(0, 7) ?? nextMonth, booked: p.booked, href: `/projects/${p.project.id}` })),
-    ...leads.map((l) => ({ label: [l.lead.name, l.lead.company].filter(Boolean).join(", "), source: "newbiz" as const, amount: l.weighted, month: l.month, booked: false, href: "/bizdev" })),
+    ...leads.flatMap((l) => l.parts.map((part, i) => ({
+      label: [l.lead.name, l.lead.company].filter(Boolean).join(", ") + (l.parts.length > 1 ? ` (payment ${i + 1})` : ""),
+      source: "newbiz" as const, amount: part.amount, month: part.month, booked: false, href: "/bizdev",
+    }))),
   ];
   // What is owed on credit cards right now (the bank link's negative balances) is paid off on the next 20th.
   const cardBalance = bank ? Math.round(-bank.accounts.filter((a) => a.balance < 0).reduce((s, a) => s + a.balance, 0) * 100) / 100 : 0;

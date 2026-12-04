@@ -105,7 +105,7 @@ export async function moveLeadToInvoice(f: FormData) {
   }
   const amount = String(f.get("amount") ?? "").replace(/[$,\s]/g, "");
   const r = await leadToPayment(supabase, String(f.get("lead_id")), {
-    label: String(f.get("label") ?? ""), amount: amount === "" ? null : Number(amount), expected_on: String(f.get("expected_on") ?? "") || null, project_id: projectId || null, today: today(tz),
+    label: String(f.get("label") ?? ""), amount: amount === "" ? null : Number(amount), expected_on: String(f.get("expected_on") ?? "") || null, expected_on_2: String(f.get("expected_on_2") ?? "") || null, project_id: projectId || null, today: today(tz),
   });
   await flash(r.error ? `Couldn't move the lead: ${r.error}` : `Moved to Not yet invoiced in Finance. The lead is marked won.`);
   refresh();
