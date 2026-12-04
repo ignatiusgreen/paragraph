@@ -777,9 +777,10 @@ const TOOL_DEFS: ToolDef[] = [
         monthly_overhead: f.burn, booked_remaining: f.booked, pitched_weighted: f.pitched,
         months_of_runway: { cash_only: f.monthsCashOnly, with_booked_work: f.monthsBooked, with_pitches: f.monthsWithPitches },
         pipeline: f.pipe.map((p) => ({ project_id: p.project.id, title: p.project.title, booked: p.booked, net: p.net, remaining: p.remaining, probability: p.probability, weighted: p.weighted })),
+        credit_card_balance_owed: f.cardBalance, credit_card_bill_paid_in: f.cardDue,
         not_yet_invoiced: f.payments, not_yet_invoiced_total: f.uninvoiced,
         new_biz_projected: f.leads.map((l) => ({ lead_id: l.lead.id, name: l.lead.name, company: l.lead.company, value: l.lead.est_value, probability: l.probability, weighted: l.weighted, pays_in: l.month })),
-        projection: f.series.map((m) => ({ month: m.month, starting_cash: m.start, confirmed_in: m.inBooked, projected_in: m.inPitches, salary_out: m.salary, opex_out: m.opex, ending_cash: m.booked, ending_cash_with_projected: m.withPitches })),
+        projection: f.series.map((m) => ({ month: m.month, starting_cash: m.start, confirmed_in: m.inBooked, projected_in: m.inPitches, salary_out: m.salary, opex_out: m.opex, card_bill_out: m.cards, ending_cash: m.booked, ending_cash_with_projected: m.withPitches })),
       };
     },
   },

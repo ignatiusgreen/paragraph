@@ -1,7 +1,7 @@
 import "server-only";
 import { isPrivate } from "./privacy";
 import { getProjects, getSettings, getTz, rows } from "./data";
-import { burn, leadForecast, pipeline, projection, runway, type Inflow } from "./finance";
+import { burn, cardDueMonth, leadForecast, pipeline, projection, runway, type Inflow, type Outflow } from "./finance";
 import { addMonths, today } from "./format";
 import type { QboSnapshot } from "./qbo";
 import { getBank, type BankSnapshot } from "./simplefin";
@@ -33,14 +33,17 @@ export function financeFrom(
     ...pipe.map((p) => ({ label: p.project.title, source: "project" as const, amount: p.booked ? p.remaining : p.weighted, month: p.project.expected_on?.slice(0, 7) ?? nextMonth, booked: p.booked, href: `/projects/${p.project.id}` })),
     ...leads.map((l) => ({ label: [l.lead.name, l.lead.company].filter(Boolean).join(", "), source: "newbiz" as const, amount: l.weighted, month: l.month, booked: false, href: "/bizdev" })),
   ];
-  const series = projection({ cash: cash ?? 0, salary: b.salary, opex: b.opex, inflows, today: todayDate });
+  // What is owed on credit cards right now (the bank link's negative balances) is paid off on the next 20th.
+  const cardBalance = bank ? Math.round(-bank.accounts.filter((a) => a.balance < 0).reduce((s, a) => s + a.balance, 0) * 100) / 100 : 0;
+  const outflows: Outflow[] = cardBalance > 0 ? [{ label: "Credit card bill", amount: cardBalance, month: cardDueMonth(todayDate) }] : [];
+  const series = projection({ cash: cash ?? 0, salary: b.salary, opex: b.opex, inflows, outflows, today: todayDate });
   const uninvoiced = payments.reduce((s, p) => s + Number(p.amount), 0);
   const booked = pipe.filter((p) => p.booked).reduce((s, p) => s + p.remaining, 0) + uninvoiced;
   const pitched = pipe.filter((p) => !p.booked).reduce((s, p) => s + p.weighted, 0) + leads.reduce((s, l) => s + l.weighted, 0);
   const known = cash != null && b.total > 0;
   return {
     qbo, bank, bankError, bankPending: !!extra.bankPending, manualCash, cash, receivables, burn: b, overhead, pipe, series, booked, pitched, known,
-    payments, uninvoiced, leads, inflows,
+    payments, uninvoiced, leads, inflows, cardBalance, cardDue: outflows[0]?.month ?? null,
     // Simple runway: what's in hand or owed, divided by monthly overhead.
     monthsCashOnly: known ? cash! / b.total : null,
     monthsBooked: known ? (cash! + receivables + booked) / b.total : null,

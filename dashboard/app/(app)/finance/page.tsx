@@ -105,7 +105,7 @@ export default async function Finance() {
                   {f.qbo ? <tr><td>Receivables (open invoices, QuickBooks)</td><td className="num">{money(f.receivables)}</td></tr> : null}
                 </tbody>
               </table>
-              <p className="tiny muted">Cash is the total of accounts with money in them. Cards and loans (negative balances) are listed but not counted. Balances refresh about once an hour, in the background.</p>
+              <p className="tiny muted">Cash is the total of accounts with money in them. Cards and loans (negative balances) are listed but not counted in cash; what is owed on them is taken off in the cash flow projection on the 20th, when the card bill is paid. Balances refresh about once an hour, in the background.</p>
               {f.bank.warnings.map((w, i) => <p key={i} className="tiny muted">Note from the bank link: {w}</p>)}
             </>
           ) : f.qbo ? (
@@ -159,7 +159,7 @@ export default async function Finance() {
               </div>
               <div className="tablewrap">
                 <table className="cashflow">
-                  <thead><tr><th>Month</th><th className="num">Starting cash</th><th className="num">Confirmed in</th><th className="num">Projected in</th><th className="num">Salary</th><th className="num">Op ex</th><th className="num">Ending cash</th><th className="num">Ending, with projected</th></tr></thead>
+                  <thead><tr><th>Month</th><th className="num">Starting cash</th><th className="num">Confirmed in</th><th className="num">Projected in</th><th className="num">Salary</th><th className="num">Op ex</th>{f.cardBalance ? <th className="num">Card bill</th> : null}<th className="num">Ending cash</th><th className="num">Ending, with projected</th></tr></thead>
                   <tbody>
                     {f.series.map((m) => {
                       const landing = f.inflows.filter((x) => x.month != null && (x.month < thisMonth ? thisMonth : x.month) === m.month);
@@ -172,6 +172,7 @@ export default async function Finance() {
                           <td className="num">{m.inPitches ? money(m.inPitches) : <span className="muted">—</span>}</td>
                           <td className="num">{m.salary ? money(-m.salary) : <span className="muted" title="Already paid this month">paid</span>}</td>
                           <td className="num">{money(-m.opex)}</td>
+                          {f.cardBalance ? <td className="num">{m.cards ? money(-m.cards) : <span className="muted">—</span>}</td> : null}
                           <td className={`num${m.booked < 0 ? " neg" : ""}`}><strong>{money(m.booked)}</strong></td>
                           <td className={`num${m.withPitches < 0 ? " neg" : ""}`}>{money(m.withPitches)}</td>
                         </tr>
@@ -180,7 +181,7 @@ export default async function Finance() {
                   </tbody>
                 </table>
               </div>
-              <p className="tiny muted">Each month starts with the cash left from the month before, adds the money expected that month, and takes off salary and operating costs. Salary goes out in full on the 27th of each month and pays for the month after, so each row’s salary is the payment that leaves on its 27th (the current month shows “paid” once the 27th has passed). <strong>Confirmed</strong> is open invoices (assumed to arrive next month), the not-yet-invoiced amounts below, and booked project budgets. <strong>Projected</strong> is New Biz leads and pitched projects, each counted at its odds of landing, or in full when the odds are above 70%. Money with a date already past is counted this month.</p>
+              <p className="tiny muted">Each month starts with the cash left from the month before, adds the money expected that month, and takes off salary and operating costs. The credit card balance owed today is paid on the next 20th. Salary goes out in full on the 27th of each month and pays for the month after, so each row’s salary is the payment that leaves on its 27th (the current month shows “paid” once the 27th has passed). <strong>Confirmed</strong> is open invoices (assumed to arrive next month), the not-yet-invoiced amounts below, and booked project budgets. <strong>Projected</strong> is New Biz leads and pitched projects, each counted at its odds of landing, or in full when the odds are above 70%. Money with a date already past is counted this month.</p>
             </>
           ) : <Empty>Enter a cash figure and at least one overhead line to see the projection.</Empty>}
         </Card>

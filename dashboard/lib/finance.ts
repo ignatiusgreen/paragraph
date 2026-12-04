@@ -30,7 +30,7 @@ export function burn(overhead: Overhead[]) {
   return { salary, opex, total: salary + opex };
 }
 
-export type ProjectionMonth = { month: string; start: number; salary: number; opex: number; booked: number; withPitches: number; inBooked: number; inPitches: number };
+export type ProjectionMonth = { month: string; start: number; salary: number; opex: number; cards: number; booked: number; withPitches: number; inBooked: number; inPitches: number };
 /** Money expected to arrive: `booked` is confirmed work; otherwise `amount` is already weighted by the odds of landing it. */
 export type Inflow = { label: string; source: "receivables" | "uninvoiced" | "project" | "newbiz"; amount: number; month: string | null; booked: boolean; href?: string };
 
@@ -50,6 +50,12 @@ export function leadForecast(leads: Lead[]): LeadForecast[] {
 /** The day of the month salaries go out. Each payment covers the following month. */
 export const SALARY_DAY = 27;
 export const PROJECTION_MONTHS = 6;
+/** The day of the month the credit card bill is paid. */
+export const CARD_DAY = 20;
+/** A one-off payment going out, such as the credit card balance at its next due date. */
+export type Outflow = { label: string; amount: number; month: string };
+/** The month the current card balance gets paid: this month if the 20th hasn't passed, otherwise next month. */
+export const cardDueMonth = (today: string) => (Number(today.slice(8, 10)) <= CARD_DAY ? today.slice(0, 7) : addMonths(today.slice(0, 7), 1));
 
 /**
  * Month-by-month cash for the coming months: confirmed money only, and with projected work counted at its odds.
@@ -57,8 +63,8 @@ export const PROJECTION_MONTHS = 6;
  * taken off if the 27th hasn't passed yet. Money with a date already past is assumed to land this month; money
  * with no date is left out.
  */
-export function projection(opts: { cash: number; salary: number; opex: number; inflows: Inflow[]; today: string; months?: number }): ProjectionMonth[] {
-  const { cash, salary, opex, inflows, today, months = PROJECTION_MONTHS } = opts;
+export function projection(opts: { cash: number; salary: number; opex: number; inflows: Inflow[]; outflows?: Outflow[]; today: string; months?: number }): ProjectionMonth[] {
+  const { cash, salary, opex, inflows, outflows = [], today, months = PROJECTION_MONTHS } = opts;
   const thisMonth = today.slice(0, 7), salaryPaidThisMonth = Number(today.slice(8, 10)) > SALARY_DAY;
   const out: ProjectionMonth[] = [];
   let a = cash, b = cash;
@@ -68,10 +74,11 @@ export function projection(opts: { cash: number; salary: number; opex: number; i
     const inBooked = inflows.filter((f) => f.booked && lands(f)).reduce((s, f) => s + f.amount, 0);
     const inPitches = inflows.filter((f) => !f.booked && lands(f)).reduce((s, f) => s + f.amount, 0);
     const salaryOut = i === 0 && salaryPaidThisMonth ? 0 : salary;
+    const cards = outflows.filter((o) => o.month === month).reduce((s, o) => s + o.amount, 0);
     const start = a;
-    a += inBooked - salaryOut - opex;
-    b += inBooked + inPitches - salaryOut - opex;
-    out.push({ month, start, salary: salaryOut, opex, booked: a, withPitches: b, inBooked, inPitches });
+    a += inBooked - salaryOut - opex - cards;
+    b += inBooked + inPitches - salaryOut - opex - cards;
+    out.push({ month, start, salary: salaryOut, opex, cards, booked: a, withPitches: b, inBooked, inPitches });
   }
   return out;
 }
