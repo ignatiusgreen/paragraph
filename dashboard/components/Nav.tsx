@@ -9,7 +9,7 @@ export const SECTIONS = [
   { sep: true },
   { key: "clients", href: "/clients", label: "Branded" },
   { key: "documentary", href: "/documentary", label: "Doc" },
-  { key: "narrative", href: "/narrative", label: "Scripted" },
+  { key: "narrative", href: "/narrative", label: "Narrative" },
   { key: "architecture", href: "/architecture", label: "Architecture" },
   { sep: true },
   { key: "bizdev", href: "/bizdev", label: "New Biz" },

@@ -179,9 +179,11 @@ test("projects: create, read, edit, stage, timeline, linked to-do bar, notes, ar
   assert.ok((await call("get_settings")) && true);
   await call("delete_project", { id: branded.id, confirm: true });
   const arch = await call("add_project", { title: `${tag} Arch`, kind: "architecture" });
-  assert.equal(arch.kind, "architecture"); assert.equal(arch.stage, "bidding");
-  assert.equal((await call("update_project", { id: arch.id, stage: "in_production" })).stage, "in_production");
-  assert.equal((await call("update_project", { id: branded.id ? arch.id : arch.id, kind: "branded" })).kind, "client", "the same stages apply, so a project can move between Branded and Architecture");
+  assert.equal(arch.kind, "architecture"); assert.equal(arch.stage, "research");
+  assert.equal((await call("update_project", { id: arch.id, stage: "construction" })).stage, "construction");
+  await refused("update_project", { id: arch.id, stage: "in_production" }, /architecture stages: research, design, bidding, construction, finishes/);
+  await refused("update_project", { id: arch.id, kind: "branded" }, /Send a new `stage`/);
+  assert.equal((await call("update_project", { id: arch.id, kind: "branded", stage: "bidding" })).kind, "client");
   await call("delete_project", { id: arch.id, confirm: true });
 
   const edited = await call("update_project", { id: p.id, logline: "A test brief", stage: "in_production", hard_costs: 4000, expected_on: "2027-06-01" });

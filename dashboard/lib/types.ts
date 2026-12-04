@@ -76,18 +76,16 @@ export const STAGES: Record<Kind, { group?: string; value: string; label: string
     { value: "in_development", label: "In development" },
     { value: "writing", label: "Currently writing" },
   ],
-  // Architecture films are client work too, so they move through the same stages as Branded.
   architecture: [
     { value: "research", label: "Research" },
+    { value: "design", label: "Design" },
     { value: "bidding", label: "Bidding" },
-    { value: "in_production", label: "In production" },
-    { value: "post_production", label: "Post production" },
-    { value: "finishing", label: "Finishing" },
-    { value: "delivered", label: "Delivered" },
+    { value: "construction", label: "Construction" },
+    { value: "finishes", label: "Finishes" },
   ],
 };
 /** The stage a new project starts in. Research is there to choose, but new projects begin where they always have. */
-const FIRST_STAGE: Record<Kind, string> = { client: "bidding", documentary: "concept_dev", narrative: "ideation", architecture: "bidding" };
+const FIRST_STAGE: Record<Kind, string> = { client: "bidding", documentary: "concept_dev", narrative: "ideation", architecture: "research" };
 export const firstStage = (kind: Kind) => FIRST_STAGE[kind];
 export const stageLabel = (kind: Kind, stage: string) => STAGES[kind].find((s) => s.value === stage)?.label ?? stage;
 export const KIND_PATH: Record<Kind, string> = { client: "/clients", documentary: "/documentary", narrative: "/narrative", architecture: "/architecture" };

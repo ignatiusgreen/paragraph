@@ -65,7 +65,7 @@ const KINDS = ["client", "documentary", "narrative", "architecture"] as const;
 /** What callers may send: the dashboard calls client projects "Branded", so that name is accepted too. */
 const KIND_NAMES = ["client", "branded", "documentary", "narrative", "architecture"] as const;
 const asKind = (v: unknown) => (v === "branded" ? "client" : v);
-const STAGE_HELP = `Stages. client (shown as Branded): ${STAGES.client.map((s) => s.value).join(", ")}; documentary: ${STAGES.documentary.map((s) => s.value).join(", ")}; narrative: ${STAGES.narrative.map((s) => s.value).join(", ")}; architecture: same as client.`;
+const STAGE_HELP = `Stages. client (shown as Branded): ${STAGES.client.map((s) => s.value).join(", ")}; documentary: ${STAGES.documentary.map((s) => s.value).join(", ")}; narrative: ${STAGES.narrative.map((s) => s.value).join(", ")}; architecture: ${STAGES.architecture.map((s) => s.value).join(", ")}.`;
 
 /** Settings an assistant may read and change. Everything else in the settings table (sync state, QuickBooks figures) stays private to the app. */
 const SETTING_KEYS = ["timezone", "feeds", "cash_on_hand", "inspiration_sources"];
@@ -199,7 +199,7 @@ const EVENT_COLS = ["title", "date", "end_date", "start_time", "end_time", "loca
 const projectFields: Fields = {
   title: text("Project title", { required: true, maxLength: 300 }),
   kind: choice(KIND_NAMES, "Section the project belongs to: branded (the Branded section; stored as client), documentary, narrative or architecture", { required: true }),
-  stage: text(`Stage; when adding, defaults to bidding for branded/client and architecture projects, concept_dev for documentary and ideation for narrative. ${STAGE_HELP}`, { maxLength: 40, notNull: true }),
+  stage: text(`Stage; when adding, defaults to bidding for branded/client projects, concept_dev for documentary, ideation for narrative and research for architecture. ${STAGE_HELP}`, { maxLength: 40, notNull: true }),
   client_id: { type: "uuid", description: "Id of the client (from list_clients), for client projects" },
   logline: text("Logline, or the brief for a client project"),
   notes: text("Notes"),

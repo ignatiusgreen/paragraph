@@ -9,7 +9,7 @@ export type Pipeline = { project: Project; booked: boolean; net: number; remaini
 
 /** Default odds for work that isn't booked yet. */
 const DEFAULT_ODDS: Record<string, number> = { bidding: 50, pitching_finance: 25, pitch_dev: 10 };
-const BOOKED = new Set(["in_production", "post_production", "finishing", "delivered", "prep", "shooting", "post"]);
+const BOOKED = new Set(["in_production", "post_production", "finishing", "delivered", "prep", "shooting", "post", "construction", "finishes"]);
 
 /** What each project with a budget is still expected to bring in, net of hard costs. */
 export function pipeline(projects: Project[]): Pipeline[] {
