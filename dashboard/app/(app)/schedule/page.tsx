@@ -55,6 +55,7 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
             <span><i style={{ background: "var(--leaf)" }} />Documentary</span>
             <span><i style={{ background: "var(--dusk)" }} />Narrative</span>
             <span><i style={{ background: "var(--saffron)" }} />Architecture</span>
+            <span><i style={{ background: "#8b5fc7" }} />Ventures</span>
             <span><i style={{ background: "var(--dusk)", transform: "rotate(45deg) scale(.8)" }} />Milestone</span>
             <span className="muted">Each bar spans the project’s own timeline. Click one to open the project.</span>
           </div>

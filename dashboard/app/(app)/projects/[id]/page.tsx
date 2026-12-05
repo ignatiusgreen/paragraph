@@ -13,7 +13,7 @@ import { driveFolderUrl, getGoogle } from "@/lib/google";
 import { addDays, fmtDate, money, relDay, today } from "@/lib/format";
 import { KIND_LABEL, KIND_PATH, STAGES, stageLabel, type MoodItem, type Project, type ProjectFile, type TimelineItem, type Todo, isClientWork } from "@/lib/types";
 
-const SECTION = { client: "clients", documentary: "documentary", narrative: "narrative", architecture: "architecture" } as const;
+const SECTION = { client: "clients", documentary: "documentary", narrative: "narrative", architecture: "architecture", venture: "ventures" } as const;
 /** Urgent first, then soonest deadline, then oldest. */
 const byPriority = (a: Todo, b: Todo) =>
   Number(b.urgent) - Number(a.urgent) || (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || a.created_at.localeCompare(b.created_at);

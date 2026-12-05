@@ -10,6 +10,7 @@ const KIND_COLOR: Record<Kind, { bar: string; text: string }> = {
   documentary: { bar: "var(--leaf)", text: "var(--dusk)" },
   narrative: { bar: "var(--dusk)", text: "#fff" },
   architecture: { bar: "var(--saffron)", text: "var(--dusk)" },
+  venture: { bar: "#8b5fc7", text: "#fff" },
 };
 
 /**

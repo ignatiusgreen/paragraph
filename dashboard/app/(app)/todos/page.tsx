@@ -88,7 +88,7 @@ export default async function Todos({ searchParams }: { searchParams: Promise<{ 
           <Link href="/todos?show=done" aria-current={show === "done"}>Done · {done.length}</Link>
         </nav>
         <div className="kind-key" aria-label="Project tag colours">
-          <span className="chip sky">Branded</span><span className="chip leaf">Documentary</span><span className="chip dusk">Narrative</span><span className="chip sun">Architecture</span>
+          <span className="chip sky">Branded</span><span className="chip leaf">Documentary</span><span className="chip dusk">Narrative</span><span className="chip sun">Architecture</span><span className="chip violet">Ventures</span>
         </div>
         <Modal label="+ New project" title="New project" className="btn ghost">
           <form action={createProjectFromTodos} className="stack">

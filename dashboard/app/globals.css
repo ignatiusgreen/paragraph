@@ -719,3 +719,14 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .rowbtn.inline { display: inline-block; width: auto; flex: none; }
 
 .todo-col.kind-architecture .col-head { border-bottom: 4px solid var(--saffron); }
+
+.todo-col.kind-venture .col-head { border-bottom: 4px solid #8b5fc7; }
+.chip.violet { background: #8b5fc7; color: #fff; }
+
+/* Fourteen sections on one row: tighten the spacing a little on wide screens so the last one isn't cut off. */
+@media (min-width: 1380px) {
+  .navlink { padding: 0 7px; font-size: 13px; }
+  .nav-sep { margin: 22px 5px; }
+  .topbar-in { gap: 12px; }
+  .topbar-row img { width: 122px; }
+}

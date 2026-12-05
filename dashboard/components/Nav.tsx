@@ -11,6 +11,7 @@ export const SECTIONS = [
   { key: "documentary", href: "/documentary", label: "Doc" },
   { key: "narrative", href: "/narrative", label: "Narrative" },
   { key: "architecture", href: "/architecture", label: "Architecture" },
+  { key: "ventures", href: "/ventures", label: "Ventures" },
   { sep: true },
   { key: "bizdev", href: "/bizdev", label: "New Biz" },
   { key: "ops", href: "/ops", label: "Ops" },

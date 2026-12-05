@@ -125,7 +125,7 @@ test("bad input gets a clear error and saves nothing", async () => {
   await refused("add_todo", { title: "x", due_date: "2026-13-40" }, /real date/);
   await refused("add_todo", { title: "x", project: `${tag}-no-such-project` }, /No project matches/);
   await refused("add_event", { title: "x", date: "2027-01-10", end_date: "2027-01-01" }, /end date is before/);
-  await refused("add_project", { title: "x", kind: "feature" }, /one of: client, branded, documentary, narrative, architecture/);
+  await refused("add_project", { title: "x", kind: "feature" }, /one of: client, branded, documentary, narrative, architecture, venture/);
   await refused("add_project", { title: "x", kind: "narrative", stage: "delivered" }, /isn't a narrative stage/);
   await refused("update_settings", { timezone: "Mars/Olympus" }, /isn't a time zone/);
   await refused("update_settings", { qbo_snapshot: {} }, /Unknown field/);
@@ -178,6 +178,12 @@ test("projects: create, read, edit, stage, timeline, linked to-do bar, notes, ar
   assert.ok((await call("list_projects", { kind: "branded" })).some((x) => x.id === branded.id));
   assert.ok((await call("get_settings")) && true);
   await call("delete_project", { id: branded.id, confirm: true });
+  const venture = await call("add_project", { title: `${tag} Venture`, kind: "venture" });
+  assert.equal(venture.kind, "venture"); assert.equal(venture.stage, "ideation");
+  assert.equal((await call("update_project", { id: venture.id, stage: "launch" })).stage, "launch");
+  await refused("update_project", { id: venture.id, stage: "bidding" }, /venture stages: ideation, research, build, test, refine, launch/);
+  assert.ok((await call("list_projects", { kind: "venture" })).some((x) => x.id === venture.id));
+  await call("delete_project", { id: venture.id, confirm: true });
   const arch = await call("add_project", { title: `${tag} Arch`, kind: "architecture" });
   assert.equal(arch.kind, "architecture"); assert.equal(arch.stage, "research");
   assert.equal((await call("update_project", { id: arch.id, stage: "construction" })).stage, "construction");
