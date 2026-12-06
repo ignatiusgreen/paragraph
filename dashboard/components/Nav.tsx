@@ -26,7 +26,7 @@ export function NavLinks({ counts = {} }: { counts?: Record<string, number> }) {
     <>
       {SECTIONS.map((s, i) =>
         "sep" in s ? <div key={i} className="nav-sep" /> : (
-          <Link key={s.href} href={s.href} className="navlink" aria-current={(s.href === "/" ? path === "/" : path.startsWith(s.href)) ? "page" : undefined}>
+          <Link key={s.href} href={s.href} className="navlink" aria-current={path.startsWith(s.href) ? "page" : undefined}>
             {s.label}
             {counts[s.key] ? <span className="count">{counts[s.key]}</span> : null}
           </Link>
