@@ -66,6 +66,17 @@ export function UserMenu({ name }: { name: string }) {
   );
 }
 
+/** The phone menu's tiles, two to a row: the project sections in colour, then the rest. */
+const MOBILE_GROUPS: { href: string; label: string; tone?: string; key?: string }[][] = [
+  [
+    { href: "/schedule", label: "Schedule", tone: "t-schedule" }, { href: "/clients", label: "Branded", tone: "t-branded" },
+    { href: "/documentary", label: "Documentary", tone: "t-doc" }, { href: "/narrative", label: "Narrative", tone: "t-narrative" },
+    { href: "/architecture", label: "Architecture", tone: "t-arch" }, { href: "/ventures", label: "Ventures", tone: "t-ventures" },
+  ],
+  [{ href: "/bizdev", label: "New Biz" }, { href: "/ops", label: "Operations" }, { href: "/finance", label: "Finance" }, { href: "/gear", label: "Gear" }],
+  [{ href: "/todos", label: "To Dos", key: "todos" }, { href: "/notebook", label: "Notebook" }],
+];
+
 /** Phones: a three-line button at the top right that opens every section, plus Settings and Sign out. */
 export function MobileMenu({ counts = {}, name }: { counts?: Record<string, number>; name: string }) {
   const [open, setOpen] = useState(false);
@@ -87,15 +98,19 @@ export function MobileMenu({ counts = {}, name }: { counts?: Record<string, numb
       </button>
       {open ? (
         <nav className="mobilemenu-list" id="mobilemenu-list" aria-label="Sections">
-          <Link href="/" aria-current={path === "/" ? "page" : undefined} onClick={() => setOpen(false)}>Dashboard</Link>
-          {SECTIONS.map((s, i) => "sep" in s ? <hr key={i} /> : (
-            <Link key={s.href} href={s.href} aria-current={current(s.href)} onClick={() => setOpen(false)}>
-              {s.label}{counts[s.key] ? <span className="count">{counts[s.key]}</span> : null}
-            </Link>
+          {MOBILE_GROUPS.map((group, g) => (
+            <div className="mm-group" key={g}>
+              {group.map((item) => (
+                <Link key={item.href} href={item.href} className={`mm-tile${item.tone ? ` ${item.tone}` : ""}`} aria-current={current(item.href)} onClick={() => setOpen(false)}>
+                  {item.label}{item.key && counts[item.key] ? <span className="count">{counts[item.key]}</span> : null}
+                </Link>
+              ))}
+            </div>
           ))}
-          <hr />
-          <Link href="/settings" aria-current={current("/settings")} onClick={() => setOpen(false)}>Settings</Link>
-          <form action="/auth/signout" method="post"><button type="submit">Sign out<span className="who">{name}</span></button></form>
+          <div className="mm-group">
+            <form action="/auth/signout" method="post"><button type="submit" className="mm-tile quiet">Sign out<span className="who">{name}</span></button></form>
+            <Link href="/settings" className="mm-tile" aria-current={current("/settings")} onClick={() => setOpen(false)}>Settings</Link>
+          </div>
         </nav>
       ) : null}
     </div>

@@ -793,3 +793,26 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
   .topbar-row { padding-bottom: 14px; }
   .eye { margin-top: 0; }
 }
+
+/* Phone menu, second design: a full-width panel of tiles, two to a row */
+@media (max-width: 720px) {
+  .topbar-in { position: relative; }
+  .mobilemenu { position: static; }
+  .mobilemenu-list { left: 0; right: 0; top: 100%; width: auto; max-height: calc(100dvh - 96px); padding: 14px; gap: 22px; box-shadow: 0 18px 40px rgba(4, 27, 33, 0.45); }
+}
+.mm-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mm-group form { margin: 0; display: grid; }
+.mobilemenu-list a.mm-tile, .mobilemenu-list button.mm-tile {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 62px; padding: 10px 8px; text-align: center;
+  background: #efeeec; color: var(--dusk); font-size: 19px; font-weight: 500; letter-spacing: 0.02em; box-shadow: none;
+}
+.mobilemenu-list a.mm-tile[aria-current="page"] { font-weight: 700; box-shadow: inset 0 0 0 3px var(--dusk); background: #efeeec; }
+.mobilemenu-list a.mm-tile:active, .mobilemenu-list button.mm-tile:active { filter: brightness(0.93); }
+.mobilemenu-list a.mm-tile.t-schedule { background: #fde7b0; }
+.mobilemenu-list a.mm-tile.t-branded { background: #e8d5b5; }
+.mobilemenu-list a.mm-tile.t-doc { background: #adc4bd; }
+.mobilemenu-list a.mm-tile.t-narrative { background: #c2c2c2; }
+.mobilemenu-list a.mm-tile.t-arch { background: #c9998a; }
+.mobilemenu-list a.mm-tile.t-ventures { background: #fcc3b3; }
+.mobilemenu-list button.mm-tile.quiet { color: #5d6c6f; justify-content: space-around; }
+.mobilemenu-list button.mm-tile.quiet .who { margin: 0; font-size: 17px; color: #5d6c6f; }
