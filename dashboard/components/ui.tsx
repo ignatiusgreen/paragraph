@@ -283,7 +283,7 @@ export function ProjectCard({ project, clients, todos, list }: { project: Projec
   const client = clients.find((c) => c.id === project.client_id);
   const open = todos.filter((t) => t.project_id === project.id && !t.done).length;
   return (
-    <div className="pcard-wrap" draggable data-project={project.id} data-kind={project.kind} data-stage-now={project.stage} data-title={project.title}>
+    <div className="pcard-wrap" data-project={project.id} data-kind={project.kind} data-stage-now={project.stage} data-title={project.title}>
       <Link className={`pcard${list ? " listed" : ""}`} href={`/projects/${project.id}`} aria-label={`Open ${project.title}`} draggable={false}>
         {/* List view: no artwork block; a small thumbnail only when the project has key art. */}
         {list

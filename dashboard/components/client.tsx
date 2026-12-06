@@ -414,55 +414,133 @@ export function ProjectPicker({ options, defaultValue, label = "Project", blank 
 
 /**
  * The columns of a project board. Drag a project card onto another column to move the project to that stage.
- * Cards and columns are drawn by the server; this only listens for the drag and saves the move.
+ * Cards and columns are drawn by the server; this follows the pointer itself (mouse, trackpad or finger) rather
+ * than using the browser's built-in drag-and-drop, which behaves differently from one browser to the next.
+ * With a mouse the drag starts once the card has moved a little; by touch, after a short press-and-hold.
  */
 export function StageBoard({ kind, className, style, children }: { kind: string; className: string; style?: React.CSSProperties; children: React.ReactNode }) {
   const router = useRouter();
   const [note, setNote] = useState("");
   const [, start] = useTransition();
-  const card = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>("[data-project]") : null);
-  const column = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>("[data-stage]") : null);
-  const clear = (root: Element) => root.querySelectorAll(".col.drop").forEach((c) => c.classList.remove("drop"));
-  // Only projects of this board's kind can be dropped here (the type travels with the drag as a data type).
-  const accepts = (e: React.DragEvent) => e.dataTransfer.types.includes(`application/x-project-${kind}`);
+  const board = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = board.current;
+    if (!root) return;
+    type Drag = { card: HTMLElement; id: string; x: number; y: number; dx: number; dy: number; active: boolean; touch: boolean; ghost?: HTMLElement; over?: HTMLElement | null; hold?: number; pointer: number };
+    let d: Drag | null = null;
+    const columns = () => document.querySelectorAll<HTMLElement>(`[data-board-kind="${kind}"] [data-stage]`);
+    const unmark = () => columns().forEach((c) => c.classList.remove("drop"));
+
+    const save = (card: HTMLElement, id: string, col: HTMLElement) => {
+      if (card.dataset.stageNow === col.dataset.stage) return;
+      const title = card.dataset.title ?? "The project", label = col.dataset.stageLabel;
+      card.classList.add("moving");
+      setNote(`Moving ${title} to ${label}…`);
+      start(async () => {
+        const res = await moveProjectStage(id, col.dataset.stage!).catch((err) => ({ error: (err as Error).message }));
+        card.classList.remove("moving");
+        setNote(res.error ? `Couldn't move it: ${res.error}` : `${title} moved to ${label}.`);
+        if (!res.error) router.refresh();
+      });
+    };
+
+    const begin = () => {
+      if (!d || d.active) return;
+      d.active = true;
+      const r = d.card.getBoundingClientRect();
+      d.dx = d.x - r.left; d.dy = d.y - r.top;
+      const ghost = d.card.cloneNode(true) as HTMLElement;
+      ghost.removeAttribute("data-project");
+      ghost.className = "pcard-wrap pcard-ghost";
+      Object.assign(ghost.style, { width: `${r.width}px`, left: `${r.left}px`, top: `${r.top}px` });
+      document.body.appendChild(ghost);
+      d.ghost = ghost;
+      d.card.classList.add("dragging");
+      document.documentElement.classList.add("card-dragging");
+    };
+    const follow = (x: number, y: number) => {
+      if (!d?.ghost) return;
+      d.ghost.style.left = `${x - d.dx}px`; d.ghost.style.top = `${y - d.dy}px`;
+      const under = document.elementFromPoint(x, y);
+      const col = under?.closest<HTMLElement>("[data-stage]") ?? null;
+      const ok = col && col.closest(`[data-board-kind="${kind}"]`) ? col : null;
+      if (ok !== d.over) { unmark(); ok?.classList.add("drop"); d.over = ok; }
+      // Near the side edges of a board that scrolls sideways (phones), keep it moving.
+      const b = (ok ?? d.card).closest<HTMLElement>("[data-board-kind]");
+      if (b && b.scrollWidth > b.clientWidth) {
+        const br = b.getBoundingClientRect();
+        if (x > br.right - 44) b.scrollLeft += 14; else if (x < br.left + 44) b.scrollLeft -= 14;
+      }
+    };
+    const finish = (drop: boolean) => {
+      if (!d) return;
+      window.clearTimeout(d.hold);
+      const { card, id, over, active } = d;
+      d.ghost?.remove();
+      card.classList.remove("dragging");
+      document.documentElement.classList.remove("card-dragging");
+      unmark();
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel);
+      d = null;
+      if (active) {
+        // The click that follows a drag must not open the project.
+        const swallow = (e: MouseEvent) => { e.preventDefault(); e.stopPropagation(); };
+        window.addEventListener("click", swallow, { capture: true, once: true });
+        window.setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 80);
+        if (drop && over) save(card, id, over);
+      }
+    };
+    const move = (e: PointerEvent) => {
+      if (!d || e.pointerId !== d.pointer) return;
+      const far = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+      if (!d.active) {
+        if (d.touch) { if (far > 10) finish(false); return; } // a swipe: let the page scroll
+        if (far < 6) return;
+        begin();
+      }
+      e.preventDefault();
+      follow(e.clientX, e.clientY);
+    };
+    const up = (e: PointerEvent) => { if (d && e.pointerId === d.pointer) finish(true); };
+    const cancel = (e: PointerEvent) => { if (d && e.pointerId === d.pointer && !d.active) finish(false); };
+
+    const down = (e: PointerEvent) => {
+      if (e.button !== 0 || d) return;
+      const card = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-project]") : null;
+      if (!card || card.classList.contains("moving")) return;
+      const touch = e.pointerType !== "mouse";
+      d = { card, id: card.dataset.project!, x: e.clientX, y: e.clientY, dx: 0, dy: 0, active: false, touch, pointer: e.pointerId };
+      if (touch) d.hold = window.setTimeout(() => { begin(); if (d) follow(d.x, d.y); navigator.vibrate?.(8); }, 380);
+      window.addEventListener("pointermove", move, { passive: false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", cancel);
+    };
+    // While a card is being dragged by touch, the finger moves the card, not the page.
+    const touchMove = (e: TouchEvent) => {
+      if (!d?.active) return;
+      e.preventDefault();
+      const t = e.touches[0];
+      if (t) follow(t.clientX, t.clientY);
+    };
+    const touchEnd = () => { if (d?.active && d.touch) finish(true); };
+    const noNativeDrag = (e: DragEvent) => e.preventDefault();
+    const noMenu = (e: Event) => { if (d?.touch) e.preventDefault(); };
+
+    root.addEventListener("pointerdown", down);
+    root.addEventListener("dragstart", noNativeDrag);
+    root.addEventListener("contextmenu", noMenu);
+    document.addEventListener("touchmove", touchMove, { passive: false });
+    document.addEventListener("touchend", touchEnd);
+    document.addEventListener("touchcancel", touchEnd);
+    return () => {
+      finish(false);
+      root.removeEventListener("pointerdown", down); root.removeEventListener("dragstart", noNativeDrag); root.removeEventListener("contextmenu", noMenu);
+      document.removeEventListener("touchmove", touchMove); document.removeEventListener("touchend", touchEnd); document.removeEventListener("touchcancel", touchEnd);
+    };
+  }, [kind, router]);
+
   return (
     <>
-      <div className={className} style={style}
-        onDragStart={(e) => {
-          const c = card(e.target);
-          if (!c) return;
-          e.dataTransfer.setData(`application/x-project-${c.dataset.kind}`, c.dataset.project!);
-          e.dataTransfer.setData("text/plain", c.dataset.title ?? "");
-          e.dataTransfer.effectAllowed = "move";
-          c.classList.add("dragging");
-        }}
-        onDragEnd={(e) => { card(e.target)?.classList.remove("dragging"); clear(e.currentTarget); }}
-        onDragOver={(e) => {
-          const col = column(e.target);
-          if (!col || !accepts(e)) return;
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "move";
-          if (!col.classList.contains("drop")) { clear(e.currentTarget); col.classList.add("drop"); }
-        }}
-        onDragLeave={(e) => { if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) clear(e.currentTarget); }}
-        onDrop={(e) => {
-          const col = column(e.target), id = e.dataTransfer.getData(`application/x-project-${kind}`);
-          clear(e.currentTarget);
-          if (!col || !id) return;
-          e.preventDefault();
-          const moved = document.querySelector<HTMLElement>(`[data-project="${id}"]`);
-          if (moved?.dataset.stageNow === col.dataset.stage) return;
-          moved?.classList.add("moving");
-          setNote(`Moving ${moved?.dataset.title ?? "the project"} to ${col.dataset.stageLabel}…`);
-          start(async () => {
-            const res = await moveProjectStage(id, col.dataset.stage!).catch((err) => ({ error: (err as Error).message }));
-            moved?.classList.remove("moving");
-            setNote(res.error ? `Couldn't move it: ${res.error}` : `${moved?.dataset.title ?? "The project"} moved to ${col.dataset.stageLabel}.`);
-            if (!res.error) router.refresh();
-          });
-        }}>
-        {children}
-      </div>
+      <div ref={board} className={className} style={style} data-board-kind={kind}>{children}</div>
       <p className={`tiny board-note${note.startsWith("Couldn't") ? " bad" : ""}`} role="status">{note}</p>
     </>
   );
