@@ -235,8 +235,8 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
       <F label="Title" name="title" defaultValue={project?.title} required full={!isClientWork(kind)} />
       {isClientWork(kind) ? <F label="Client" name="client_id" options={clients.map((c) => ({ value: c.id, label: c.name }))} blank="Choose a client" defaultValue={project?.client_id} /> : null}
       <F label="Stage" name="stage" options={STAGES[kind]} defaultValue={project?.stage ?? stage ?? firstStage(kind)} required />
-      {/* Money fields: always for Branded; for documentary only under Edit project; never for narrative. */}
-      {isClientWork(kind) || (project && kind !== "narrative") ? (
+      {/* Money fields: always for Branded; for documentary, architecture and ventures only under Edit project; never for narrative. */}
+      {kind === "client" || (project && kind !== "narrative") ? (
         <>
           <F label="Money expected by" name="expected_on" type="date" defaultValue={project?.expected_on} />
           <F label={budget} name="budget" type="number" defaultValue={project?.budget} placeholder="0" />
