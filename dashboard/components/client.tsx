@@ -419,10 +419,16 @@ export function ProjectPicker({ options, defaultValue, label = "Project", blank 
  * With a mouse the drag starts once the card has moved a little; by touch, after a short press-and-hold.
  */
 export function StageBoard({ kind, className, style, children }: { kind: string; className: string; style?: React.CSSProperties; children: React.ReactNode }) {
-  const router = useRouter();
   const [note, setNote] = useState("");
-  const [, start] = useTransition();
+  const [pending, start] = useTransition();
   const board = useRef<HTMLDivElement>(null);
+  // Cards shown in their new column straight away, while the move is being saved: a stand-in copy sits in the new
+  // column and the real card is hidden. Both are put right once the saved page comes back.
+  const standIns = useRef<{ copy: HTMLElement; card: HTMLElement; col: HTMLElement }[]>([]);
+  useEffect(() => {
+    if (pending) return;
+    for (const s of standIns.current.splice(0)) { s.copy.remove(); s.card.classList.remove("moved-away"); s.col.classList.remove("has-stand-in"); }
+  }, [pending]);
 
   useEffect(() => {
     const root = board.current;
@@ -435,13 +441,26 @@ export function StageBoard({ kind, className, style, children }: { kind: string;
     const save = (card: HTMLElement, id: string, col: HTMLElement) => {
       if (card.dataset.stageNow === col.dataset.stage) return;
       const title = card.dataset.title ?? "The project", label = col.dataset.stageLabel;
-      card.classList.add("moving");
-      setNote(`Moving ${title} to ${label}…`);
+      // Show it in the new column at once.
+      const copy = card.cloneNode(true) as HTMLElement;
+      copy.removeAttribute("data-project");
+      copy.classList.remove("dragging");
+      copy.classList.add("stand-in");
+      col.appendChild(copy);
+      col.classList.add("has-stand-in");
+      card.classList.add("moved-away");
+      const entry = { copy, card, col };
+      standIns.current.push(entry);
+      setNote("");
       start(async () => {
+        // Saving also brings back the refreshed page, so no second fetch is needed.
         const res = await moveProjectStage(id, col.dataset.stage!).catch((err) => ({ error: (err as Error).message }));
-        card.classList.remove("moving");
-        setNote(res.error ? `Couldn't move it: ${res.error}` : `${title} moved to ${label}.`);
-        if (!res.error) router.refresh();
+        if (res.error) {
+          // Put it back where it was.
+          copy.remove(); card.classList.remove("moved-away"); col.classList.remove("has-stand-in");
+          standIns.current = standIns.current.filter((x) => x !== entry);
+          setNote(`Couldn't move ${title} to ${label}: ${res.error}`);
+        }
       });
     };
 
@@ -536,7 +555,7 @@ export function StageBoard({ kind, className, style, children }: { kind: string;
       root.removeEventListener("pointerdown", down); root.removeEventListener("dragstart", noNativeDrag); root.removeEventListener("contextmenu", noMenu);
       document.removeEventListener("touchmove", touchMove); document.removeEventListener("touchend", touchEnd); document.removeEventListener("touchcancel", touchEnd);
     };
-  }, [kind, router]);
+  }, [kind]);
 
   return (
     <>
