@@ -768,3 +768,28 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .topbar-row img { width: 158px; height: auto; display: block; }
 @media (min-width: 1380px) { .topbar-row { margin-right: 18px; } .topbar-row img { width: 158px; } }
 @media (max-width: 900px) { .topbar-row img { width: 150px; } }
+
+/* ---------- Phones: sections live behind a menu button at the top right ---------- */
+.mobilemenu { display: none; position: relative; flex: none; }
+.mobilemenu-btn { display: grid; place-items: center; width: 48px; height: 48px; background: none; border: 1px solid rgba(255, 255, 255, 0.28); cursor: pointer; padding: 0; }
+.mobilemenu-btn[aria-expanded="true"] { background: #fff; border-color: #fff; }
+.burger { display: grid; gap: 5px; width: 22px; }
+.burger i { display: block; height: 2px; background: #fff; transition: transform 0.15s, opacity 0.15s; }
+.mobilemenu-btn[aria-expanded="true"] .burger i { background: var(--dusk); }
+.burger.open i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.burger.open i:nth-child(2) { opacity: 0; }
+.burger.open i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.mobilemenu-list { position: absolute; right: 0; top: calc(100% + 10px); z-index: 50; width: min(300px, calc(100vw - 32px)); max-height: calc(100dvh - 110px); overflow-y: auto; background: #fff; color: var(--dusk); box-shadow: 0 14px 40px rgba(4, 27, 33, 0.4); padding: 8px 0; display: flex; flex-direction: column; }
+.mobilemenu-list a, .mobilemenu-list button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 13px 20px; background: none; border: 0; font-size: 18px; font-weight: 500; color: var(--dusk); text-decoration: none; cursor: pointer; }
+.mobilemenu-list a[aria-current="page"] { font-weight: 700; box-shadow: inset 4px 0 0 var(--forsythia); background: var(--pearl); }
+.mobilemenu-list a:active, .mobilemenu-list button:active { background: var(--mint); }
+.mobilemenu-list .count { font-size: 13px; font-weight: 700; background: var(--forsythia); color: var(--dusk); padding: 1px 7px; }
+.mobilemenu-list .who { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 500; }
+.mobilemenu-list hr { border: 0; border-top: 1px solid rgba(4, 27, 33, 0.12); margin: 6px 0; width: 100%; }
+.mobilemenu-list form { margin: 0; }
+@media (max-width: 720px) {
+  .mobilemenu { display: block; order: 3; padding: 14px 10px 14px 0; }
+  .tabs, .usermenu { display: none; }
+  .topbar-row { padding-bottom: 14px; }
+  .eye { margin-top: 0; }
+}

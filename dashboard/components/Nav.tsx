@@ -65,3 +65,39 @@ export function UserMenu({ name }: { name: string }) {
     </div>
   );
 }
+
+/** Phones: a three-line button at the top right that opens every section, plus Settings and Sign out. */
+export function MobileMenu({ counts = {}, name }: { counts?: Record<string, number>; name: string }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); box.current?.querySelector("button")?.focus(); } };
+    document.addEventListener("pointerdown", away); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const current = (href: string) => (path.startsWith(href) ? "page" as const : undefined);
+  return (
+    <div className="mobilemenu" ref={box}>
+      <button type="button" className="mobilemenu-btn" aria-label={open ? "Close menu" : "Open menu"} aria-haspopup="true" aria-expanded={open} aria-controls="mobilemenu-list" onClick={() => setOpen((v) => !v)}>
+        <span aria-hidden="true" className={`burger${open ? " open" : ""}`}><i /><i /><i /></span>
+      </button>
+      {open ? (
+        <nav className="mobilemenu-list" id="mobilemenu-list" aria-label="Sections">
+          <Link href="/" aria-current={path === "/" ? "page" : undefined} onClick={() => setOpen(false)}>Dashboard</Link>
+          {SECTIONS.map((s, i) => "sep" in s ? <hr key={i} /> : (
+            <Link key={s.href} href={s.href} aria-current={current(s.href)} onClick={() => setOpen(false)}>
+              {s.label}{counts[s.key] ? <span className="count">{counts[s.key]}</span> : null}
+            </Link>
+          ))}
+          <hr />
+          <Link href="/settings" aria-current={current("/settings")} onClick={() => setOpen(false)}>Settings</Link>
+          <form action="/auth/signout" method="post"><button type="submit">Sign out<span className="who">{name}</span></button></form>
+        </nav>
+      ) : null}
+    </div>
+  );
+}

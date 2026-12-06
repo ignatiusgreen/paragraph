@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { NavLinks, UserMenu } from "@/components/Nav";
+import { MobileMenu, NavLinks, UserMenu } from "@/components/Nav";
 import { Flash } from "@/components/Flash";
 import { PrivacyToggle, TzCookie } from "@/components/client";
 import { getMe, getTodos, getTz } from "@/lib/data";
@@ -27,6 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <nav className="tabs" aria-label="Sections"><NavLinks counts={counts} /></nav>
           <PrivacyToggle hidden={store.get("hide_money")?.value === "1"} />
           <UserMenu name={me.name ?? me.email} />
+          <MobileMenu counts={counts} name={me.name ?? me.email} />
         </div>
       </header>
       <main className="main" id="main">
