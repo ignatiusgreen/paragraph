@@ -71,8 +71,8 @@ export const STAGES: Record<Kind, { group?: string; value: string; label: string
     { group: "In production", value: "post", label: "Post" },
   ],
   narrative: [
-    { value: "research", label: "Research" },
     { value: "ideation", label: "Ideation" },
+    { value: "research", label: "Research" },
     { value: "in_development", label: "In development" },
     { value: "writing", label: "Currently writing" },
   ],
