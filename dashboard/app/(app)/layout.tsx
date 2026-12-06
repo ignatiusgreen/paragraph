@@ -15,7 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const logo = (
     <Link href="/" aria-label="Paragraph — Dashboard">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-white.png" alt="Paragraph" width={132} height={40} />
+      <img src="/logo-plus.png" alt="Paragraph +" width={162} height={40} />
     </Link>
   );
   return (

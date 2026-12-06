@@ -14,7 +14,7 @@ export function LegalPage({ title, text }: { title: string; text: string }) {
       <header className="topbar">
         <div className="topbar-in">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <div className="topbar-row"><img src="/logo-white.png" alt="Paragraph" width={132} height={40} /></div>
+          <div className="topbar-row"><img src="/logo-plus.png" alt="Paragraph +" width={162} height={40} /></div>
         </div>
       </header>
       <main className="main">
