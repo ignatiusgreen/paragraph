@@ -21,7 +21,15 @@ export async function middleware(request: NextRequest) {
       },
     },
   );
-  const { data: { user } } = await supabase.auth.getUser();
+  // Verify the sign-in (and refresh it when it is about to expire). getClaims checks the token's signature locally
+  // when the project's keys allow it, and otherwise asks Supabase, exactly as getUser does.
+  let user: unknown = null;
+  try {
+    const { data: claims } = await supabase.auth.getClaims();
+    user = claims?.claims?.sub ? claims.claims : null;
+  } catch { /* fall through to the direct check */ }
+  // If the quick check found nothing, ask Supabase directly before turning anyone away.
+  if (!user) user = (await supabase.auth.getUser()).data.user;
   const path = request.nextUrl.pathname;
   if (!user && !PUBLIC.some((p) => path.startsWith(p)) && !PUBLIC_EXACT.includes(path)) {
     const url = request.nextUrl.clone();

@@ -5,13 +5,20 @@ import { db } from "./supabase/server";
 import { DEFAULT_TZ } from "./format";
 import type { Client, Project, Section, Todo, Event, Note, TimelineItem } from "./types";
 
+/**
+ * The signed-in member, or null. The middleware has already verified the sign-in with Supabase on this same request,
+ * so this doesn't ask again: it reads the email from the session token only to know which row to look for. The lookup
+ * itself is what grants access: the database checks the token's signature and only shows the members table to members.
+ */
 export const getMe = cache(async () => {
   const supabase = await db();
-  const { data: auth } = await supabase.auth.getUser();
-  const email = auth.user?.email;
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  let email: string | undefined;
+  try { email = token ? JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8")).email : undefined; } catch { /* not a token */ }
   if (!email) return null;
-  const { data } = await supabase.from("members").select("*").ilike("email", email).maybeSingle();
-  return (data as { email: string; name: string | null } | null) ?? null;
+  const { data: member } = await supabase.from("members").select("*").ilike("email", email).maybeSingle();
+  return (member as { email: string; name: string | null } | null) ?? null;
 });
 
 /** The viewer's time zone (set by the browser in a cookie). */

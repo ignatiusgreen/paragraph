@@ -43,13 +43,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const done = mine.filter((x) => x.done).sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? ""));
   const schedule = events.filter((e) => e.project_id === project.id && (e.end_date ?? e.date) >= t);
   const linkedNotes = notes.filter((n) => n.project_id === project.id);
-  const hasMoney = project.kind !== "narrative" && (project.budget != null || project.hard_costs != null || project.invoiced != null);
+  const invest = project.kind === "architecture"; // an investment, not client work: one figure, the estimated budget
+  const hasMoney = project.kind !== "narrative" && (invest ? project.budget != null : project.budget != null || project.hard_costs != null || project.invoiced != null);
 
   // Everything with a date, in one line of sight: scheduled events, to-do deadlines, and when money is expected.
   const dates = [
     ...schedule.map((e) => ({ key: `e${e.id}`, date: e.date, kind: "Event", tone: "sky", title: e.title, detail: [eventWhen(e), e.location].filter(Boolean).join(" · ") })),
     ...open.filter((x) => x.due_date).map((x) => ({ key: `t${x.id}`, date: x.due_date!, kind: "Deadline", tone: "urgent", title: x.title, detail: x.urgent ? "Urgent to-do" : "To-do" })),
-    ...(project.expected_on && project.kind !== "narrative" ? [{ key: "money", date: project.expected_on, kind: "Money", tone: "leaf", title: "Money expected", detail: project.budget != null ? money(project.budget) : "" }] : []),
+    ...(project.expected_on && project.kind !== "narrative" && !invest ? [{ key: "money", date: project.expected_on, kind: "Money", tone: "leaf", title: "Money expected", detail: project.budget != null ? money(project.budget) : "" }] : []),
   ].sort((a, b) => a.date.localeCompare(b.date));
 
   return (
@@ -158,14 +159,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </Card>
 
         {hasMoney ? (
-          <Card tone="teal" className="s4" title="Money">
+          <Card tone="teal" className="s4" title={invest ? "Budget" : "Money"}>
             <div className="tiles two">
-              <div className="tile"><span className="tile-label">{isClientWork(project.kind) ? "Budget" : "Expected revenue"}</span><span className="tile-value">{money(project.budget, { compact: true })}</span></div>
-              <div className="tile"><span className="tile-label">Hard costs</span><span className="tile-value">{money(project.hard_costs, { compact: true })}</span></div>
-              <div className="tile"><span className="tile-label">Invoiced</span><span className="tile-value">{money(project.invoiced, { compact: true })}</span></div>
-              <div className="tile"><span className="tile-label">Margin</span><span className="tile-value">{money(project.budget != null ? Number(project.budget) - Number(project.hard_costs ?? 0) : null, { compact: true })}</span></div>
+              <div className="tile"><span className="tile-label">{project.kind === "architecture" ? "Estimated budget" : isClientWork(project.kind) ? "Budget" : "Expected revenue"}</span><span className="tile-value">{money(project.budget, { compact: true })}</span></div>
+              {invest ? null : (
+                <>
+                <div className="tile"><span className="tile-label">Hard costs</span><span className="tile-value">{money(project.hard_costs, { compact: true })}</span></div>
+                <div className="tile"><span className="tile-label">Invoiced</span><span className="tile-value">{money(project.invoiced, { compact: true })}</span></div>
+                <div className="tile"><span className="tile-label">Margin</span><span className="tile-value">{money(project.budget != null ? Number(project.budget) - Number(project.hard_costs ?? 0) : null, { compact: true })}</span></div>
+                </>
+              )}
             </div>
-            {project.expected_on ? <p className="small muted">Money expected by {fmtDate(project.expected_on, "long")}.</p> : null}
+            {project.expected_on && !invest ? <p className="small muted">Money expected by {fmtDate(project.expected_on, "long")}.</p> : null}
           </Card>
         ) : null}
 

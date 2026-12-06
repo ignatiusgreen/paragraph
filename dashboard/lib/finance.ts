@@ -13,7 +13,8 @@ const BOOKED = new Set(["in_production", "post_production", "finishing", "delive
 
 /** What each project with a budget is still expected to bring in, net of hard costs. */
 export function pipeline(projects: Project[]): Pipeline[] {
-  return projects.filter((p) => Number(p.budget) > 0).map((p) => {
+  // Architecture projects are investments: their budget is money going out, so it is never counted as income to come.
+  return projects.filter((p) => p.kind !== "architecture" && Number(p.budget) > 0).map((p) => {
     const budget = Number(p.budget), costs = Number(p.hard_costs ?? 0), invoiced = Math.min(Number(p.invoiced ?? 0), budget);
     const booked = BOOKED.has(p.stage);
     const net = budget - costs;

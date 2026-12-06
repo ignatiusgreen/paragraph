@@ -7,9 +7,8 @@ import { PrivacyToggle, TzCookie } from "@/components/client";
 import { getMe, getTodos, getTz } from "@/lib/data";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const me = await getMe();
+  const [me, store, tz, todos] = await Promise.all([getMe(), cookies(), getTz(), getTodos()]);
   if (!me) redirect("/login?error=" + encodeURIComponent("That account isn't on the access list for this dashboard."));
-  const [store, tz, todos] = await Promise.all([cookies(), getTz(), getTodos()]);
   const flash = store.get("flash")?.value;
   const counts = { todos: todos.filter((t) => !t.done && t.urgent).length };
   const logo = (

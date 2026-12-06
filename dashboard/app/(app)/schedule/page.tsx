@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { loadPrivacy } from "@/lib/privacy";
 import { Card, Empty, EventFields, eventWhen, PageHead, RowForm, TodoFields } from "@/components/ui";
 import { Modal, Submit } from "@/components/client";
@@ -18,17 +19,18 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
   const grid = monthGrid(ym);
   const first = grid[0][0], last = grid[grid.length - 1][6];
 
-  // Keep the page fresh: pull from Google when the last pull is more than ten minutes old.
-  const google = await getGoogle();
-  let stale = "";
-  if (google && (!google.last_pull || Date.now() - +new Date(google.last_pull) > 600_000)) {
-    try { await pullCalendar(tz); } catch (e) { stale = (e as Error).message; }
-  }
-  const [events, agenda, todos, projects, timelineItems] = await Promise.all([
+  const [google, events, agenda, todos, projects, timelineItems] = await Promise.all([
+    getGoogle(),
     getEvents(addDays(first, -31), last), getEvents(t, addDays(t, 30)), getTodos(), getProjects(), rows<TimelineItem>("timeline_items", "start_date"),
   ]);
   // Same set as the dashboard: branded work not yet delivered, every documentary, narrative in development or being written.
   const activeProjects = projects.filter((p) => (isClientWork(p.kind) ? p.stage !== "delivered" : p.kind === "narrative" ? ["in_development", "writing"].includes(p.stage) : true));
+  // Keep the calendar fresh without holding the page up: when the last pull from Google is more than ten minutes old,
+  // pull again once this page has been sent. The new events show on the next visit (or use "Sync now").
+  const stale = "";
+  if (google && (!google.last_pull || Date.now() - +new Date(google.last_pull) > 600_000)) {
+    after(async () => { try { await pullCalendar(tz); } catch { /* shown by "Sync now" if it keeps failing */ } });
+  }
   const dueTodos = todos.filter((x) => !x.done && x.due_date);
   const onDay = (d: string) => events.filter((e) => e.date <= d && (e.end_date ?? e.date) >= d);
   const edit = (e: Event) => (

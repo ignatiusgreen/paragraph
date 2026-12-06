@@ -54,17 +54,16 @@ export default async function Dashboard() {
     : null;
   const t = today(tz), ym = t.slice(0, 7);
   const grid = monthGrid(ym);
-  const [todos, projects, events, leads, pins, settings, fin] = await Promise.all([
+  // Everything the page needs is asked for at once, not one after another.
+  const [todos, projects, events, leads, pins, settings, fin, va, timelineItems, manualEvents, feedResults] = await Promise.all([
     getTodos(), getProjects(), getEvents(grid[0][0], addDays(t, 45)), rows<Lead>("leads"),
-    rows<Pin>("pins", "created_at", false), getSettings(), financeSummary(),
+    rows<Pin>("pins", "created_at", false), getSettings(), financeSummary(), videoAnalytics(), rows<TimelineItem>("timeline_items", "start_date"),
+    rows<IndustryEvent>("industry_events", "date"), getFeedEvents().catch(() => []),
   ]);
-  const va = await videoAnalytics();
   const savedLayout = Array.isArray(settings.dashboard_layout) ? (settings.dashboard_layout as { id: string; span: string }[]) : null;
   // The Projects panel: active work only. Narrative ideas still in Ideation are left out.
   const activeProjects = projects.filter((p) => (isClientWork(p.kind) ? p.stage !== "delivered" : p.kind === "narrative" ? ["in_development", "writing"].includes(p.stage) : true));
-  const timelineItems = await rows<TimelineItem>("timeline_items", "start_date");
   // Industry events: the ones kept by hand (festival deadlines) plus anything read from event feeds.
-  const [manualEvents, feedResults] = await Promise.all([rows<IndustryEvent>("industry_events", "date"), getFeedEvents().catch(() => [])]);
   const known = new Set(manualEvents.map((e) => `${e.title.toLowerCase()}|${e.date}`));
   const pulled = [...new Map(feedResults.flatMap((r) => r.events).map((e) => [`${e.title.toLowerCase()}|${e.date}`, e])).values()]
     .filter((e) => !known.has(`${e.title.toLowerCase()}|${e.date}`));
@@ -125,10 +124,10 @@ export default async function Dashboard() {
   ];
   // The grid is built from blocks of five (one large image and four small), so show a whole number of blocks: no empty corner.
   const images = shuffle(pool.slice(0, pool.length >= 5 ? Math.min(15, Math.floor(pool.length / 5) * 5) : pool.length));
-  // Remember what this load showed, before the page is sent, so the next load can't repeat it.
+  // Remember what this load showed so the next load doesn't repeat it. Saved after the page has been sent, so it never holds the page up.
   if (hasServiceKey() && images.length) {
     const ids = [...new Set([...shown, ...images.map((i) => imageId(i.image))])].slice(-4000);
-    await setSetting("inspiration_seen", { date: t, ids }).catch(() => {});
+    after(() => setSetting("inspiration_seen", { date: t, ids }).catch(() => {}));
   }
 
   return (
