@@ -300,11 +300,6 @@ export function ProjectCard({ project, clients, todos, list }: { project: Projec
           </span>
         </span>
       </Link>
-      {project.links?.length ? (
-        <div className="plinks">
-          {project.links.map((l, i) => <a key={i} className="chip sky" href={l.url} target="_blank" rel="noreferrer">{l.label || "Link"} ↗</a>)}
-        </div>
-      ) : null}
     </div>
   );
 }
