@@ -3,7 +3,7 @@ import { useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useS
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
-import { createAgentToken, toggleTodo } from "@/app/(app)/actions";
+import { createAgentToken, moveProjectStage, toggleTodo } from "@/app/(app)/actions";
 import type { LinkItem } from "@/lib/types";
 
 /** A button that opens a dialog. The dialog closes when a form inside it is submitted. */
@@ -408,6 +408,62 @@ export function ProjectPicker({ options, defaultValue, label = "Project", blank 
           </div>
         </>
       ) : null}
+    </>
+  );
+}
+
+/**
+ * The columns of a project board. Drag a project card onto another column to move the project to that stage.
+ * Cards and columns are drawn by the server; this only listens for the drag and saves the move.
+ */
+export function StageBoard({ kind, className, style, children }: { kind: string; className: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  const router = useRouter();
+  const [note, setNote] = useState("");
+  const [, start] = useTransition();
+  const card = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>("[data-project]") : null);
+  const column = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>("[data-stage]") : null);
+  const clear = (root: Element) => root.querySelectorAll(".col.drop").forEach((c) => c.classList.remove("drop"));
+  // Only projects of this board's kind can be dropped here (the type travels with the drag as a data type).
+  const accepts = (e: React.DragEvent) => e.dataTransfer.types.includes(`application/x-project-${kind}`);
+  return (
+    <>
+      <div className={className} style={style}
+        onDragStart={(e) => {
+          const c = card(e.target);
+          if (!c) return;
+          e.dataTransfer.setData(`application/x-project-${c.dataset.kind}`, c.dataset.project!);
+          e.dataTransfer.setData("text/plain", c.dataset.title ?? "");
+          e.dataTransfer.effectAllowed = "move";
+          c.classList.add("dragging");
+        }}
+        onDragEnd={(e) => { card(e.target)?.classList.remove("dragging"); clear(e.currentTarget); }}
+        onDragOver={(e) => {
+          const col = column(e.target);
+          if (!col || !accepts(e)) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          if (!col.classList.contains("drop")) { clear(e.currentTarget); col.classList.add("drop"); }
+        }}
+        onDragLeave={(e) => { if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) clear(e.currentTarget); }}
+        onDrop={(e) => {
+          const col = column(e.target), id = e.dataTransfer.getData(`application/x-project-${kind}`);
+          clear(e.currentTarget);
+          if (!col || !id) return;
+          e.preventDefault();
+          const moved = document.querySelector<HTMLElement>(`[data-project="${id}"]`);
+          if (moved?.dataset.stageNow === col.dataset.stage) return;
+          moved?.classList.add("moving");
+          setNote(`Moving ${moved?.dataset.title ?? "the project"} to ${col.dataset.stageLabel}…`);
+          start(async () => {
+            const res = await moveProjectStage(id, col.dataset.stage!).catch((err) => ({ error: (err as Error).message }));
+            moved?.classList.remove("moving");
+            setNote(res.error ? `Couldn't move it: ${res.error}` : `${moved?.dataset.title ?? "The project"} moved to ${col.dataset.stageLabel}.`);
+            if (!res.error) router.refresh();
+          });
+        }}>
+        {children}
+      </div>
+      <p className={`tiny board-note${note.startsWith("Couldn't") ? " bad" : ""}`} role="status">{note}</p>
     </>
   );
 }

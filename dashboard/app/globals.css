@@ -748,3 +748,12 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 @media (max-width: 720px) { .usermenu-btn { font-size: 15px; padding: 9px 12px; } .usermenu-list a, .usermenu-list button { font-size: 17px; padding: 14px 18px; } }
 /* When the bar wraps: logo, eye and the name button on the first row, sections underneath. */
 @media (max-width: 1379px) { .topbar-row { order: 1; } .eye { order: 2; } .usermenu { order: 3; } .tabs { order: 4; } }
+
+/* ---------- Project boards: drag a card to another column to change its stage ---------- */
+.pcard-wrap { cursor: grab; }
+.pcard-wrap.dragging { opacity: 0.45; }
+.pcard-wrap.moving { opacity: 0.55; pointer-events: none; }
+.col.drop { outline: 3px dashed var(--teal); outline-offset: -3px; background: rgba(255, 255, 255, 0.85); }
+.board-note { margin: -4px 0 0; min-height: 1.2em; color: var(--mint); }
+.board-note.bad { color: #ffd0c9; }
+.board-note:empty { display: none; }

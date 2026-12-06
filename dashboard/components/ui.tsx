@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ColorField, Delete, ImageField, Modal, ProjectPicker, Submit, TodoCheck } from "./client";
+import { ColorField, Delete, ImageField, Modal, ProjectPicker, StageBoard, Submit, TodoCheck } from "./client";
 import { deleteRow, saveRow, saveSection } from "@/app/(app)/actions";
 import { getSection, getTodoBars } from "@/lib/data";
 import { fmtDate, fmtTime, money, relDay } from "@/lib/format";
@@ -283,8 +283,8 @@ export function ProjectCard({ project, clients, todos, list }: { project: Projec
   const client = clients.find((c) => c.id === project.client_id);
   const open = todos.filter((t) => t.project_id === project.id && !t.done).length;
   return (
-    <div>
-      <Link className={`pcard${list ? " listed" : ""}`} href={`/projects/${project.id}`} aria-label={`Open ${project.title}`}>
+    <div className="pcard-wrap" draggable data-project={project.id} data-kind={project.kind} data-stage-now={project.stage} data-title={project.title}>
+      <Link className={`pcard${list ? " listed" : ""}`} href={`/projects/${project.id}`} aria-label={`Open ${project.title}`} draggable={false}>
         {/* List view: no artwork block; a small thumbnail only when the project has key art. */}
         {list
           ? (project.image_url ? <span className="thumb" style={{ backgroundImage: `url("${project.image_url}")` }} /> : null)
@@ -306,18 +306,18 @@ export function ProjectCard({ project, clients, todos, list }: { project: Projec
 
 export function Board({ kind, stages, projects, clients, todos, list }: { kind: Kind; stages: { value: string; label: string }[]; projects: Project[]; clients: Client[]; todos: Todo[]; list?: boolean }) {
   return (
-    <div className={`board${list ? " listed" : ""}`} style={{ gridAutoColumns: `minmax(${stages.length > 4 ? 190 : 230}px, ${stages.length <= 2 && !list ? "420px" : "1fr"})` }}>
+    <StageBoard kind={kind} className={`board${list ? " listed" : ""}`} style={{ gridAutoColumns: `minmax(${stages.length > 4 ? 190 : 230}px, ${stages.length <= 2 && !list ? "420px" : "1fr"})` }}>
       {stages.map((s) => {
         const items = projects.filter((p) => p.kind === kind && p.stage === s.value);
         return (
-          <div className="col" key={s.value}>
+          <div className="col" key={s.value} data-stage={s.value} data-stage-label={s.label}>
             <div className="col-head"><span>{s.label}</span><span>{items.length}</span></div>
             {items.map((p) => <ProjectCard key={p.id} project={p} clients={clients} todos={todos} list={list} />)}
             {!items.length ? <span className="tiny muted">Nothing here yet.</span> : null}
           </div>
         );
       })}
-    </div>
+    </StageBoard>
   );
 }
 export { stageLabel };

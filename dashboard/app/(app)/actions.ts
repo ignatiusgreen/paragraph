@@ -131,6 +131,19 @@ export async function deleteRow(f: FormData) {
   if (!error && next.startsWith("/") && !next.startsWith("//")) redirect(next);
 }
 
+/** Dragging a project card to another column on a board: move the project to that stage. */
+export async function moveProjectStage(id: string, stage: string): Promise<{ error?: string }> {
+  const supabase = await guard();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: "Project not found." };
+  const { data: project } = await supabase.from("projects").select("kind").eq("id", id).maybeSingle();
+  if (!project) return { error: "Project not found." };
+  if (!STAGES[project.kind as Kind]?.some((s) => s.value === stage)) return { error: "That stage doesn't belong to this kind of project." };
+  const { error } = await supabase.from("projects").update({ stage }).eq("id", id);
+  if (error) return { error: error.message };
+  refresh();
+  return {};
+}
+
 export async function toggleTodo(id: string, done: boolean) {
   const supabase = await guard();
   const r = await saveTodo(supabase, id, { done }, await getTz());
