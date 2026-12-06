@@ -134,11 +134,7 @@ export default async function Dashboard() {
   return (
     <>
       <PageHead section="dashboard" title={greeting} eyebrow={fmtDate(t, "long")}
-        sub={<>{open.length} open to-do{open.length === 1 ? "" : "s"}{urgent.length ? `, ${urgent.length} urgent` : ""} · {week.length} thing{week.length === 1 ? "" : "s"} on the schedule this week · {projects.length} active project{projects.length === 1 ? "" : "s"}</>}>
-        <Modal label="+ To-do" title="New to-do">
-          <RowForm table="todos" bools={["urgent"]} submit="Add to-do"><TodoFields projects={projects} /></RowForm>
-        </Modal>
-      </PageHead>
+        sub={<>{open.length} open to-do{open.length === 1 ? "" : "s"}{urgent.length ? `, ${urgent.length} urgent` : ""} · {week.length} thing{week.length === 1 ? "" : "s"} on the schedule this week · {projects.length} active project{projects.length === 1 ? "" : "s"}</>} />
 
       <WidgetGrid saved={savedLayout} items={[
         { id: "now", href: "/schedule", label: "Now", span: "s4", node: (
@@ -180,7 +176,7 @@ export default async function Dashboard() {
           <ScrollList show={3} label="Open to-dos">
             {top.map((x) => <TodoItem key={x.id} todo={x} projects={projects} today={t} />)}
           </ScrollList>
-          {!top.length ? <p className="small">Nothing open. Add one with “+ To-do”.</p> : null}
+          {!top.length ? <p className="small">Nothing open. Add one on the To-dos page.</p> : null}
           {top.length > 3 ? <p className="tiny" style={{ marginTop: -6 }}>Scroll for {top.length - 3} more</p> : null}
         </Card>
         ) },
