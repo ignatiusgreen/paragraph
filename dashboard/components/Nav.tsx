@@ -73,8 +73,9 @@ const MOBILE_GROUPS: { href: string; label: string; tone?: string; key?: string 
     { href: "/documentary", label: "Documentary", tone: "t-doc" }, { href: "/narrative", label: "Narrative", tone: "t-narrative" },
     { href: "/architecture", label: "Architecture", tone: "t-arch" }, { href: "/ventures", label: "Ventures", tone: "t-ventures" },
   ],
-  [{ href: "/bizdev", label: "New Biz" }, { href: "/ops", label: "Operations" }, { href: "/finance", label: "Finance" }, { href: "/gear", label: "Gear" }],
-  [{ href: "/todos", label: "To Dos", key: "todos" }, { href: "/notebook", label: "Notebook" }],
+  // The ones used most sit on the right, under the thumb of a right hand.
+  [{ href: "/ops", label: "Operations" }, { href: "/bizdev", label: "New Biz" }, { href: "/gear", label: "Gear" }, { href: "/finance", label: "Finance" }],
+  [{ href: "/notebook", label: "Notebook" }, { href: "/todos", label: "To Dos", key: "todos" }],
 ];
 
 /** Phones: a three-line button at the top right that opens every section, plus Settings and Sign out. */
