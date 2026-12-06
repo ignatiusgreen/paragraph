@@ -849,3 +849,9 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 /* Buttons in a window opened from a page header with a photo stay dark-on-white (the header's own buttons are white). */
 .hero.has-image dialog .btn.ghost, .hero dialog .btn.ghost { background: transparent; color: var(--dusk); border-color: var(--line-strong); }
 .hero.has-image dialog .btn.ghost:hover, .hero dialog .btn.ghost:hover { background: rgba(4, 27, 33, 0.06); }
+
+/* Desktop: more room between the sections now that the row is shorter. */
+@media (min-width: 1380px) {
+  .navlink { padding: 0 12px; font-size: 13.5px; }
+  .nav-sep { margin: 22px 9px; }
+}
