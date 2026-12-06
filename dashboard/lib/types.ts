@@ -89,7 +89,7 @@ export const STAGES: Record<Kind, { group?: string; value: string; label: string
     { value: "build", label: "Build" },
     { value: "test", label: "Test" },
     { value: "refine", label: "Refine" },
-    { value: "launch", label: "Launch" },
+    { value: "launch", label: "Launched" },
   ],
 };
 /** The stage a new project starts in. Research is there to choose, but new projects begin where they always have. */

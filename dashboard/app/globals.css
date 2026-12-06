@@ -731,3 +731,20 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
   .topbar-in { gap: 12px; }
   .topbar-row img { width: 122px; }
 }
+
+/* ---------- The name button in the top bar and its menu (Settings, Sign out) ---------- */
+.usermenu { position: relative; flex: none; }
+.usermenu-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid rgba(255, 255, 255, 0.22); color: #e3eaea; padding: 7px 10px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.usermenu-btn:hover, .usermenu-btn[aria-expanded="true"] { color: #fff; border-color: #fff; }
+.usermenu-btn[aria-current="page"] { border-color: var(--forsythia); }
+.usermenu-caret { font-size: 10px; opacity: 0.8; }
+.usermenu-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; min-width: 170px; background: #fff; color: var(--dusk); box-shadow: 0 10px 30px rgba(4, 27, 33, 0.28); display: flex; flex-direction: column; padding: 6px 0; }
+.usermenu-list a, .usermenu-list button { display: block; width: 100%; text-align: left; padding: 11px 16px; background: none; border: 0; font-size: 14px; font-weight: 500; color: var(--dusk); text-decoration: none; cursor: pointer; }
+.usermenu-list a:hover, .usermenu-list button:hover, .usermenu-list a:focus-visible, .usermenu-list button:focus-visible { background: var(--mint); }
+.usermenu-list a[aria-current="page"] { font-weight: 700; }
+.usermenu-list form { margin: 0; border-top: 1px solid rgba(4, 27, 33, 0.12); }
+@media (max-width: 1379px) { .usermenu { padding: 20px 10px 8px; } }
+@media (max-width: 900px) { .usermenu { padding: 14px 10px 4px; } }
+@media (max-width: 720px) { .usermenu-btn { font-size: 15px; padding: 9px 12px; } .usermenu-list a, .usermenu-list button { font-size: 17px; padding: 14px 18px; } }
+/* When the bar wraps: logo, eye and the name button on the first row, sections underneath. */
+@media (max-width: 1379px) { .topbar-row { order: 1; } .eye { order: 2; } .usermenu { order: 3; } .tabs { order: 4; } }
