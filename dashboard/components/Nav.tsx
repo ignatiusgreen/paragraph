@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 export const SECTIONS = [
-  { key: "dashboard", href: "/", label: "Dashboard" },
   { key: "todos", href: "/todos", label: "To-dos" },
   { key: "schedule", href: "/schedule", label: "Schedule" },
   { sep: true },
