@@ -342,6 +342,10 @@
       "destination": "/review-admin.html"
     },
     {
+      "source": "/videos",
+      "destination": "/review-admin.html"
+    },
+    {
       "source": "/review/r/:token",
       "destination": "/review.html"
     },
