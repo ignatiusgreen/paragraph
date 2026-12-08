@@ -1,5 +1,5 @@
 {
-  "cleanUrls": false,
+  "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
     {
@@ -24,206 +24,206 @@
     },
     {
       "source": "/entertainment",
-      "destination": "/film-tv.html",
+      "destination": "/film-tv",
       "permanent": true
     },
     {
       "source": "/brand",
-      "destination": "/branded.html",
+      "destination": "/branded",
       "permanent": true
     },
     {
       "source": "/nike-case-study",
-      "destination": "/brands/nike.html",
+      "destination": "/brands/nike",
       "permanent": true
     },
     {
       "source": "/entertainment/birth-camera-phone",
-      "destination": "/films/birth-camera-phone.html",
+      "destination": "/films/birth-camera-phone",
       "permanent": true
     },
     {
       "source": "/film-birth-camera-phone.html",
-      "destination": "/films/birth-camera-phone.html",
+      "destination": "/films/birth-camera-phone",
       "permanent": true
     },
     {
       "source": "/entertainment/bitconned",
-      "destination": "/films/bitconned.html",
+      "destination": "/films/bitconned",
       "permanent": true
     },
     {
       "source": "/film-bitconned.html",
-      "destination": "/films/bitconned.html",
+      "destination": "/films/bitconned",
       "permanent": true
     },
     {
       "source": "/entertainment/bookseller",
-      "destination": "/films/bookseller.html",
+      "destination": "/films/bookseller",
       "permanent": true
     },
     {
       "source": "/film-bookseller.html",
-      "destination": "/films/bookseller.html",
+      "destination": "/films/bookseller",
       "permanent": true
     },
     {
       "source": "/entertainment/dickweed",
-      "destination": "/films/dickweed.html",
+      "destination": "/films/dickweed",
       "permanent": true
     },
     {
       "source": "/film-dickweed.html",
-      "destination": "/films/dickweed.html",
+      "destination": "/films/dickweed",
       "permanent": true
     },
     {
       "source": "/entertainment/lottery",
-      "destination": "/films/lottery.html",
+      "destination": "/films/lottery",
       "permanent": true
     },
     {
       "source": "/film-lottery.html",
-      "destination": "/films/lottery.html",
+      "destination": "/films/lottery",
       "permanent": true
     },
     {
       "source": "/entertainment/mississippi",
-      "destination": "/films/mississippi.html",
+      "destination": "/films/mississippi",
       "permanent": true
     },
     {
       "source": "/film-mississippi.html",
-      "destination": "/films/mississippi.html",
+      "destination": "/films/mississippi",
       "permanent": true
     },
     {
       "source": "/entertainment/mr-ingram",
-      "destination": "/films/mr-ingram.html",
+      "destination": "/films/mr-ingram",
       "permanent": true
     },
     {
       "source": "/film-mr-ingram.html",
-      "destination": "/films/mr-ingram.html",
+      "destination": "/films/mr-ingram",
       "permanent": true
     },
     {
       "source": "/entertainment/pez",
-      "destination": "/films/pez.html",
+      "destination": "/films/pez",
       "permanent": true
     },
     {
       "source": "/film-pez.html",
-      "destination": "/films/pez.html",
+      "destination": "/films/pez",
       "permanent": true
     },
     {
       "source": "/entertainment/relay",
-      "destination": "/films/relay.html",
+      "destination": "/films/relay",
       "permanent": true
     },
     {
       "source": "/film-relay.html",
-      "destination": "/films/relay.html",
+      "destination": "/films/relay",
       "permanent": true
     },
     {
       "source": "/entertainment/social-animals",
-      "destination": "/films/social-animals.html",
+      "destination": "/films/social-animals",
       "permanent": true
     },
     {
       "source": "/film-social-animals.html",
-      "destination": "/films/social-animals.html",
+      "destination": "/films/social-animals",
       "permanent": true
     },
     {
       "source": "/entertainment/cashman",
-      "destination": "/film-tv.html",
+      "destination": "/film-tv",
       "permanent": true
     },
     {
       "source": "/film-cashman.html",
-      "destination": "/film-tv.html",
+      "destination": "/film-tv",
       "permanent": true
     },
     {
       "source": "/brand/fsc",
-      "destination": "/brands/fsc.html",
+      "destination": "/brands/fsc",
       "permanent": true
     },
     {
       "source": "/brand-fsc.html",
-      "destination": "/brands/fsc.html",
+      "destination": "/brands/fsc",
       "permanent": true
     },
     {
       "source": "/brand/google",
-      "destination": "/brands/google.html",
+      "destination": "/brands/google",
       "permanent": true
     },
     {
       "source": "/brand-google.html",
-      "destination": "/brands/google.html",
+      "destination": "/brands/google",
       "permanent": true
     },
     {
       "source": "/brand/nike-dream",
-      "destination": "/brands/nike-story-platform.html",
+      "destination": "/brands/nike-story-platform",
       "permanent": true
     },
     {
       "source": "/brand-nike-dream.html",
-      "destination": "/brands/nike-story-platform.html",
+      "destination": "/brands/nike-story-platform",
       "permanent": true
     },
     {
       "source": "/brand/purina",
-      "destination": "/brands/purina.html",
+      "destination": "/brands/purina",
       "permanent": true
     },
     {
       "source": "/brand-purina.html",
-      "destination": "/brands/purina.html",
+      "destination": "/brands/purina",
       "permanent": true
     },
     {
       "source": "/brand/uber-grammys",
-      "destination": "/brands/uber.html",
+      "destination": "/brands/uber",
       "permanent": true
     },
     {
       "source": "/brand-uber-grammys.html",
-      "destination": "/brands/uber.html",
+      "destination": "/brands/uber",
       "permanent": true
     },
     {
       "source": "/brand/warp",
-      "destination": "/branded.html",
+      "destination": "/branded",
       "permanent": true
     },
     {
       "source": "/brand-warp.html",
-      "destination": "/branded.html",
+      "destination": "/branded",
       "permanent": true
     }
   ],
   "rewrites": [
     {
       "source": "/gfs/graphics",
-      "destination": "/gfs/graphics/index.html"
+      "destination": "/gfs/graphics/index"
     },
     {
       "source": "/gfs/graphics/:slug",
-      "destination": "/gfs/graphics/:slug/index.html"
+      "destination": "/gfs/graphics/:slug/index"
     },
     {
       "source": "/social-machines",
-      "destination": "/social-machines/index.html"
+      "destination": "/social-machines/index"
     },
     {
       "source": "/about",
-      "destination": "/about.html"
+      "destination": "/about"
     },
     {
       "source": "/archive",
@@ -347,11 +347,11 @@
     },
     {
       "source": "/review/r/:token",
-      "destination": "/review.html"
+      "destination": "/review"
     },
     {
       "source": "/reel/:token",
-      "destination": "/reel.html"
+      "destination": "/reel"
     }
   ],
   "headers": [

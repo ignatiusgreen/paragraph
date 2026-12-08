@@ -606,8 +606,8 @@ function page(body, status, cookies = []) {
 </head>
 <body>
 <header>
-  <a class="mark" href="${SITE}index.html" aria-label="Paragraph home"><img src="https://images.squarespace-cdn.com/content/v1/659dbf35c403a37668fc103f/1d1ecc1e-95c4-476b-9223-124c816f6cbd/%C2%B6_v1.png?format=300w" alt=""></a>
-  <nav><a href="${SITE}film-tv.html">Film &amp; TV</a><a href="${SITE}branded.html">Branded</a><a href="${SITE}about.html">About</a></nav>
+  <a class="mark" href="${SITE}" aria-label="Paragraph home"><img src="https://images.squarespace-cdn.com/content/v1/659dbf35c403a37668fc103f/1d1ecc1e-95c4-476b-9223-124c816f6cbd/%C2%B6_v1.png?format=300w" alt=""></a>
+  <nav><a href="${SITE}film-tv">Film &amp; TV</a><a href="${SITE}branded">Branded</a><a href="${SITE}about">About</a></nav>
 </header>
 <main>${body}</main>
 <script src="/screening.js"></script>
@@ -632,7 +632,7 @@ function signInBody(wrong) {
     </div>
     <div class="error" role="alert">${wrong ? 'That password isn’t right. Please try again.' : ''}</div>
     <button type="submit" class="enter">Enter</button>
-    <div><a class="back" href="${SITE}index.html">← Back to Paragraph</a></div>
+    <div><a class="back" href="${SITE}">← Back to Paragraph</a></div>
   </form>
   <script>(function(){var b=document.querySelector('.eye'),i=document.getElementById('password');
    b.addEventListener('click',function(){var s=i.type==='password';i.type=s?'text':'password';
@@ -641,7 +641,7 @@ function signInBody(wrong) {
 
 function messageBody(title, text) {
   return `<div class="card"><div class="rule" aria-hidden="true"></div><div class="label">Archive</div>
-    <h1>${esc(title)}</h1><p class="note">${esc(text)}</p><a class="back" href="${SITE}index.html">← Back to Paragraph</a></div>`;
+    <h1>${esc(title)}</h1><p class="note">${esc(text)}</p><a class="back" href="${SITE}">← Back to Paragraph</a></div>`;
 }
 
 function tile(p, href) {
@@ -661,7 +661,7 @@ function collectionBody(slugs) {
     ${first ? `<div class="player" id="player"><iframe id="frame" src="${esc(first.videos[0].src)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen title="${esc(first.videos[0].title || first.title)}"></iframe></div>
     <div class="nowbar"><div class="now" id="now"></div><div class="vids" id="vids" role="group" aria-label="Videos in this project"></div></div>` : ''}
     <div class="grid">${tiles}</div>
-    <a class="back" href="${SITE}index.html">← Back to Paragraph</a></div>
+    <a class="back" href="${SITE}">← Back to Paragraph</a></div>
   <script>(function(){
     var P=${data},frame=document.getElementById('frame'),now=document.getElementById('now'),vids=document.getElementById('vids'),cur=0,curV=0;
     if(!frame)return;
@@ -752,7 +752,7 @@ function reelBody(ids, k, canDownload) {
     ${canDownload ? `<script>(function(){var base=${JSON.stringify('/archive/dl?v=' + ids.join(',') + '&k=' + k + '&id=')},ids=${JSON.stringify(ids)};
       document.getElementById('dlall').addEventListener('click',function(){var i=0;(function next(){if(i>=ids.length)return;var f=document.createElement('iframe');f.style.display='none';f.src=base+ids[i++];document.body.appendChild(f);setTimeout(next,2500);})();});
     })();</script>` : ''}
-    <a class="back" href="${SITE}index.html">← Back to Paragraph</a></div>`;
+    <a class="back" href="${SITE}">← Back to Paragraph</a></div>`;
 }
 
 // ---------- Social Machines: private pitch microsite ----------
