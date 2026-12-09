@@ -227,123 +227,123 @@
     },
     {
       "source": "/archive",
-      "destination": "/archive.html"
+      "destination": "/archive"
     },
     {
       "source": "/archive/3m",
-      "destination": "/archive-3m.html"
+      "destination": "/archive-3m"
     },
     {
       "source": "/archive/aarp",
-      "destination": "/archive-aarp.html"
+      "destination": "/archive-aarp"
     },
     {
       "source": "/archive/airtable",
-      "destination": "/archive-airtable.html"
+      "destination": "/archive-airtable"
     },
     {
       "source": "/archive/assassins",
-      "destination": "/archive-assassins.html"
+      "destination": "/archive-assassins"
     },
     {
       "source": "/archive/banfield",
-      "destination": "/archive-banfield.html"
+      "destination": "/archive-banfield"
     },
     {
       "source": "/archive/brightcove",
-      "destination": "/archive-brightcove.html"
+      "destination": "/archive-brightcove"
     },
     {
       "source": "/archive/fsc",
-      "destination": "/archive-fsc.html"
+      "destination": "/archive-fsc"
     },
     {
       "source": "/archive/goal-zero",
-      "destination": "/archive-goal-zero.html"
+      "destination": "/archive-goal-zero"
     },
     {
       "source": "/archive/google",
-      "destination": "/archive-google.html"
+      "destination": "/archive-google"
     },
     {
       "source": "/archive/hancock",
-      "destination": "/archive-hancock.html"
+      "destination": "/archive-hancock"
     },
     {
       "source": "/archive/nike",
-      "destination": "/archive-nike.html"
+      "destination": "/archive-nike"
     },
     {
       "source": "/archive/panini",
-      "destination": "/archive-panini.html"
+      "destination": "/archive-panini"
     },
     {
       "source": "/archive/paypal",
-      "destination": "/archive-paypal.html"
+      "destination": "/archive-paypal"
     },
     {
       "source": "/archive/power-bar",
-      "destination": "/archive-power-bar.html"
+      "destination": "/archive-power-bar"
     },
     {
       "source": "/archive/progresso",
-      "destination": "/archive-progresso.html"
+      "destination": "/archive-progresso"
     },
     {
       "source": "/archive/purina-b",
-      "destination": "/archive-purina-b.html"
+      "destination": "/archive-purina-b"
     },
     {
       "source": "/archive/purina",
-      "destination": "/archive-purina.html"
+      "destination": "/archive-purina"
     },
     {
       "source": "/archive/purina2",
-      "destination": "/archive-purina2.html"
+      "destination": "/archive-purina2"
     },
     {
       "source": "/archive/purina3",
-      "destination": "/archive-purina3.html"
+      "destination": "/archive-purina3"
     },
     {
       "source": "/archive/redbull",
-      "destination": "/archive-redbull.html"
+      "destination": "/archive-redbull"
     },
     {
       "source": "/archive/ride",
-      "destination": "/archive-ride.html"
+      "destination": "/archive-ride"
     },
     {
       "source": "/archive/royal-caribbean",
-      "destination": "/archive-royal-caribbean.html"
+      "destination": "/archive-royal-caribbean"
     },
     {
       "source": "/archive/stanton",
-      "destination": "/archive-stanton.html"
+      "destination": "/archive-stanton"
     },
     {
       "source": "/archive/toyota",
-      "destination": "/archive-toyota.html"
+      "destination": "/archive-toyota"
     },
     {
       "source": "/archive/trifexis",
-      "destination": "/archive-trifexis.html"
+      "destination": "/archive-trifexis"
     },
     {
       "source": "/archive/uber",
-      "destination": "/archive-uber.html"
+      "destination": "/archive-uber"
     },
     {
       "source": "/archive/uberville",
-      "destination": "/archive-uberville.html"
+      "destination": "/archive-uberville"
     },
     {
       "source": "/review/admin",
-      "destination": "/review-admin.html"
+      "destination": "/review-admin"
     },
     {
       "source": "/videos",
-      "destination": "/review-admin.html"
+      "destination": "/review-admin"
     },
     {
       "source": "/review/r/:token",
