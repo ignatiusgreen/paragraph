@@ -551,7 +551,7 @@
     list.appendChild(h('div',{class:'msg',text:'Loading…'}));
     function load2(){call('GET',null,'?links='+r.id).then(function(j){list.innerHTML='';
       j.links.forEach(function(l){var main=!l.source_id;var url=location.origin+'/review/r/'+l.token;
-        var name=l.recipient||(main?'Main link':'Unnamed link');
+        var name=l.recipient||(main?'Main link':'Unnamed link');var active=l.status==='open'&&!(l.expires_at&&new Date(l.expires_at)<=new Date());
         var stats=l.views+' view'+(l.views===1?'':'s')+' · '+l.plays+' play'+(l.plays===1?'':'s')+' · '+l.downloads+' download'+(l.downloads===1?'':'s')+(l.last?' · last viewed '+ago(l.last):'')+(l.expires_at?(new Date(l.expires_at)<=new Date()?' · expired '+niceDay(l.expires_at):' · expires '+niceDay(l.expires_at)):'');
         var cp=h('button',{class:'btn sm',type:'button',text:'Copy link'});cp.addEventListener('click',function(){copy(url,cp);});
         var btns=[cp,h('a',{class:'btn sm ghost',href:url,target:'_blank',rel:'noopener',text:'Open'}),
@@ -561,7 +561,7 @@
           h('button',{class:'btn sm ghost',type:'button',text:'Rename',onclick:function(){var v=prompt('Link name (only you see this):',l.recipient||'');if(v!==null)call('POST',{action:'update',id:l.id,recipient:v}).then(function(){return call('GET');}).then(function(g){S.reviews=g.reviews;load2();});}}),
           h('button',{class:'btn sm ghost',type:'button',text:l.status==='open'?'Turn off':'Turn on',onclick:function(){call('POST',{action:'update',id:l.id,status:l.status==='open'?'closed':'open'}).then(load2);}})];
         if(!main)btns.push(h('button',{class:'btn sm ghost bad',type:'button',text:'Delete',onclick:function(){if(confirm('Delete the link “'+name+'”? Its numbers go with it and the link stops working.'))call('POST',{action:'delete',id:l.id}).then(load2);}}));
-        list.appendChild(h('div',{class:'req',style:'background:transparent;border-color:var(--line);margin:0'},[h('b',{text:name+(l.status==='open'?'':' (off)')}),h('p',{text:stats}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},btns)]));});
+        list.appendChild(h('div',{class:'req',style:'background:transparent;border-color:var(--line);margin:0'},[h('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:12px'},[h('b',{text:name}),h('span',{class:'pill '+(active?'o':'r'),style:'font-weight:700;letter-spacing:.06em;font-size:11px',text:active?'ACTIVE':'NOT ACTIVE'})]),h('p',{text:stats}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},btns)]));});
     }).catch(function(e){list.innerHTML='';list.appendChild(h('div',{class:'msg err',text:e.message}));});}
     load2();return box;}
   /* ---------- detail ---------- */
