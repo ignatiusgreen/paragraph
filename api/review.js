@@ -6,7 +6,7 @@ const NOTE_COLS = 'id,parent_id,author_name,is_team,timecode,body,resolved,creat
 
 async function load(token) {
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(token || '')) return null;
-  const rows = await db('GET', 'reviews?token=eq.' + enc(token) + '&select=id,source_id,allow_feedback,stream_uid,stream_status,title,client,video_url,status,kind,label,project_id,request_status,created_at&limit=1');
+  const rows = await db('GET', 'reviews?token=eq.' + enc(token) + '&select=id,source_id,allow_feedback,allow_download,stream_uid,stream_status,title,client,video_url,status,kind,label,project_id,request_status,created_at&limit=1');
   return rows && rows[0] ? rows[0] : null;
 }
 
@@ -32,7 +32,7 @@ module.exports = async function handler(req, res) {
         const sib = await db('GET', 'reviews?project_id=eq.' + review.project_id + '&source_id=is.null&select=token,title,label,kind,created_at&order=created_at.asc&limit=50');
         pub.versions = (sib || []).map((v) => ({ token: v.token, label: v.label, title: v.title, kind: v.kind, current: v.token === url.searchParams.get('token') }));
       }
-      if (!isReview) pub.download_url = downloadUrl(review.video_url);
+      if (!isReview && review.allow_download !== false) pub.download_url = downloadUrl(review.video_url);
       return send(res, 200, { review: pub, notes });
     }
 

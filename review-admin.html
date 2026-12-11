@@ -505,7 +505,7 @@
     function segDraw(){seg.innerHTML='';[['review','Review link'],['presentation','Presentation link']].forEach(function(k){seg.appendChild(h('button',{type:'button',class:kind===k[0]?'on':'',text:k[1],onclick:function(){kind=k[0];segDraw();kindUi();kd.textContent=kind==='review'?'Reviewers can watch and leave timecoded notes.':'Viewers can watch and download. Notes are off until you approve a request.';}}));});}
     var kd=h('div',{class:'hint',text:'Reviewers can watch and leave timecoded notes.'});
     var ln=h('input',{class:'field',placeholder:'Link name for your analytics (e.g. Gates Foundation). Viewers never see it.',maxlength:'120'});
-    var fbCb=h('input',{type:'checkbox',checked:true}),fbRow=h('label',{style:'display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer'},[fbCb,h('span',{text:'Show the “Video Feedback Mode” button on this page'})]);
+    var fbCb=h('input',{type:'checkbox',checked:true}),dlCb=h('input',{type:'checkbox',checked:true}),fbRow=h('div',{class:'stack'},[h('label',{style:'display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer'},[fbCb,h('span',{text:'Show the “Video Feedback Mode” button on this page'})]),h('label',{style:'display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer'},[dlCb,h('span',{text:'Allow viewers to download the video'})])]);
     function kindUi(){var pr=kind==='presentation';ln.style.display=pr?'':'none';fbRow.style.display=pr?'':'none';}
     segDraw();kindUi();
     var t=h('input',{class:'field',placeholder:'Title (e.g. Sizzle - Proposed Final)',maxlength:'140'}),c=h('input',{class:'field',placeholder:'Client or studio (optional)',maxlength:'140'}),u=h('input',{class:'field',type:'url',placeholder:'Direct link to the MP4 (https://…)'});
@@ -518,17 +518,18 @@
         if(isNew&&!np.value.trim()){m.textContent='Give the new project a name.';m.className='msg err';np.focus();return;}
         var label=lb.value||(isNew?'v1':ps.value?'v'+(inProj(ps.value).length+1):'');m.textContent='Creating…';m.className='msg';
         (isNew?call('POST',{action:'project_create',name:np.value,client:c.value}).then(function(j){return j.project.id;}):Promise.resolve(ps.value||null)).then(function(pid){
-          return call('POST',{action:'create',kind:kind,title:t.value,client:c.value,video_url:u.value,project_id:pid,label:label,recipient:ln.value,allow_feedback:fbCb.checked});}).then(function(j){closeModal();return load().then(function(){openDetail(j.review.id);});}).catch(function(e){m.textContent=e.message;m.className='msg err';});}}),
+          return call('POST',{action:'create',kind:kind,title:t.value,client:c.value,video_url:u.value,project_id:pid,label:label,recipient:ln.value,allow_feedback:fbCb.checked,allow_download:dlCb.checked});}).then(function(j){closeModal();return load().then(function(){openDetail(j.review.id);});}).catch(function(e){m.textContent=e.message;m.className='msg err';});}}),
         h('button',{class:'btn ghost',type:'button',text:'Cancel',onclick:closeModal}),m])]);
   }
 
   /* ---------- tracked links for one video ---------- */
   function newLinkDlg(r,done){
-    var nm=h('input',{class:'field',placeholder:'Link name (e.g. Gates Foundation). Only you see this.',maxlength:'120'}),cb=h('input',{type:'checkbox',checked:true}),m=h('span',{class:'msg'});
+    var nm=h('input',{class:'field',placeholder:'Link name (e.g. Gates Foundation). Only you see this.',maxlength:'120'}),cb=h('input',{type:'checkbox',checked:true}),dl=h('input',{type:'checkbox',checked:true}),m=h('span',{class:'msg'});
     modal([h('h3',{text:'New tracked link'}),h('div',{class:'stack'},[h('div',{class:'hint',text:'A separate link to “'+r.title+'” with its own views, plays and downloads. The name is for your analytics only; viewers never see it.'}),nm,
-      h('label',{style:'display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer'},[cb,h('span',{text:'Show the “Video Feedback Mode” button on this page'})])]),
+      h('label',{style:'display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer'},[cb,h('span',{text:'Show the “Video Feedback Mode” button on this page'})]),
+      h('label',{style:'display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer'},[dl,h('span',{text:'Allow viewers to download the video'})])]),
       h('div',{class:'btns'},[h('button',{class:'btn pri',type:'button',text:'Create & copy link',onclick:function(){m.textContent='Creating…';m.className='msg';
-        call('POST',{action:'duplicate',id:r.id,recipient:nm.value,allow_feedback:cb.checked}).then(function(j){try{navigator.clipboard.writeText(location.origin+'/review/r/'+j.link.token);}catch(e){}closeModal();done();}).catch(function(e){m.textContent=e.message;m.className='msg err';});}}),
+        call('POST',{action:'duplicate',id:r.id,recipient:nm.value,allow_feedback:cb.checked,allow_download:dl.checked}).then(function(j){try{navigator.clipboard.writeText(location.origin+'/review/r/'+j.link.token);}catch(e){}closeModal();done();}).catch(function(e){m.textContent=e.message;m.className='msg err';});}}),
         h('button',{class:'btn ghost',type:'button',text:'Cancel',onclick:function(){closeModal();done();}}),m])]);
   }
   function linksSection(r){
@@ -544,6 +545,7 @@
         var stats=l.views+' view'+(l.views===1?'':'s')+' · '+l.plays+' play'+(l.plays===1?'':'s')+' · '+l.downloads+' download'+(l.downloads===1?'':'s')+(l.last?' · last viewed '+ago(l.last):'');
         var cp=h('button',{class:'btn sm',type:'button',text:'Copy link'});cp.addEventListener('click',function(){copy(url,cp);});
         var btns=[cp,h('a',{class:'btn sm ghost',href:url,target:'_blank',rel:'noopener',text:'Open'}),
+          h('button',{class:'btn sm ghost',type:'button',text:'Download: '+(l.allow_download===false?'Off':'On'),onclick:function(){call('POST',{action:'update',id:l.id,allow_download:l.allow_download===false}).then(load2);}}),
           h('button',{class:'btn sm ghost',type:'button',text:'Feedback button: '+(l.allow_feedback?'On':'Off'),onclick:function(){call('POST',{action:'update',id:l.id,allow_feedback:!l.allow_feedback}).then(load2);}}),
           h('button',{class:'btn sm ghost',type:'button',text:'Rename',onclick:function(){var v=prompt('Link name (only you see this):',l.recipient||'');if(v!==null)call('POST',{action:'update',id:l.id,recipient:v}).then(function(){return call('GET');}).then(function(g){S.reviews=g.reviews;load2();});}}),
           h('button',{class:'btn sm ghost',type:'button',text:l.status==='open'?'Turn off':'Turn on',onclick:function(){call('POST',{action:'update',id:l.id,status:l.status==='open'?'closed':'open'}).then(load2);}})];
