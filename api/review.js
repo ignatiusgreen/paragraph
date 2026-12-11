@@ -6,8 +6,13 @@ const NOTE_COLS = 'id,parent_id,author_name,is_team,timecode,body,resolved,creat
 
 async function load(token) {
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(token || '')) return null;
-  const rows = await db('GET', 'reviews?token=eq.' + enc(token) + '&select=id,source_id,allow_feedback,allow_download,stream_uid,stream_status,title,client,video_url,status,kind,label,project_id,request_status,created_at&limit=1');
-  return rows && rows[0] ? rows[0] : null;
+  const rows = await db('GET', 'reviews?token=eq.' + enc(token) + '&select=id,source_id,allow_feedback,allow_download,expires_at,stream_uid,stream_status,title,client,video_url,status,kind,label,project_id,request_status,created_at&limit=1');
+  const r = rows && rows[0] ? rows[0] : null;
+  if (r && r.status === 'open' && r.expires_at && new Date(r.expires_at) <= new Date()) {   // past its expiry date: move it to inactive
+    r.status = 'closed';
+    await db('PATCH', 'reviews?id=eq.' + r.id, { status: 'closed' }).catch(() => {});
+  }
+  return r;
 }
 
 module.exports = async function handler(req, res) {
@@ -23,7 +28,7 @@ module.exports = async function handler(req, res) {
       let project = null;
       if (review.project_id && !review.source_id) { const p = await db('GET', 'review_projects?id=eq.' + review.project_id + '&select=name&limit=1'); project = p && p[0] ? p[0].name : null; }
       await streamRefresh('reviews', [review]);
-      const { id, project_id, source_id, stream_uid, stream_status, ...pub } = review;
+      const { id, project_id, source_id, stream_uid, stream_status, expires_at, ...pub } = review;
       pub.src = stream_uid && stream_status === 'ready' ? streamUrl(stream_uid) : review.video_url;
       pub.project = project;
       // other versions in the same project, so a viewer can switch between drafts from the top bar

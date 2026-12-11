@@ -1,6 +1,6 @@
 // Owner side of the Review Portal. Reached only through middleware.js, which requires the archive password.
 const crypto = require('crypto');
-const { db, enc, clean, ready, normalizeVideoUrl, downloadUrl, send, readBody, streamUrl, streamKick, streamRefresh } = require('./_db');
+const { db, enc, clean, ready, normalizeVideoUrl, downloadUrl, send, readBody, streamUrl, streamKick, streamRefresh, expireLinks, parseExpiry } = require('./_db');
 
 const NOTE_COLS = 'id,review_id,parent_id,author_name,author_email,is_team,timecode,body,resolved,created_at,edited_at';
 const isId = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
@@ -16,8 +16,9 @@ module.exports = async function handler(req, res) {
         if (!isId(id)) return send(res, 400, { error: 'Bad id' });
         const root = await db('GET', 'reviews?id=eq.' + id + '&select=id,source_id&limit=1');
         if (!root || !root[0]) return send(res, 404, { error: 'Not found' });
+        await expireLinks();
         const rid = root[0].source_id || root[0].id;
-        const links = await db('GET', 'reviews?or=(id.eq.' + rid + ',source_id.eq.' + rid + ')&select=id,token,source_id,recipient,allow_feedback,allow_download,status,kind,created_at&order=created_at.asc&limit=200');
+        const links = await db('GET', 'reviews?or=(id.eq.' + rid + ',source_id.eq.' + rid + ')&select=id,token,source_id,recipient,allow_feedback,allow_download,expires_at,status,kind,created_at&order=created_at.asc&limit=200');
         const ids = links.map((l) => l.id);
         const ev = ids.length ? await db('GET', 'review_views?review_id=in.(' + ids.join(',') + ')&select=review_id,event,created_at&order=created_at.desc&limit=20000') : [];
         const st = {}; ids.forEach((i) => { st[i] = { views: 0, plays: 0, downloads: 0, last: null }; });
@@ -89,7 +90,8 @@ module.exports = async function handler(req, res) {
         const notes = await db('GET', 'review_notes?review_id=eq.' + id + '&select=' + NOTE_COLS + '&order=created_at.asc&limit=1000');
         return send(res, 200, { notes });
       }
-      const REV = 'id,token,source_id,recipient,allow_feedback,allow_download,stream_uid,stream_status,title,client,video_url,status,kind,label,project_id,request_status,requested_name,requested_email,requested_message,requested_at,created_at';
+      const REV = 'id,token,source_id,recipient,allow_feedback,allow_download,expires_at,stream_uid,stream_status,title,client,video_url,status,kind,label,project_id,request_status,requested_name,requested_email,requested_message,requested_at,created_at';
+      await expireLinks();
       const projects = await db('GET', 'review_projects?select=id,name,client,created_at&order=created_at.desc&limit=300');
       let reviews = await db('GET', 'reviews?select=' + REV + '&order=created_at.desc&limit=500');
       const notes = await db('GET', 'review_notes?select=review_id,resolved,parent_id&limit=5000');
@@ -113,7 +115,7 @@ module.exports = async function handler(req, res) {
         const kind = b.kind === 'presentation' ? 'presentation' : 'review';
         const label = clean(b.label, 40) || null;
         const project_id = isId(b.project_id) ? b.project_id : null;
-        const row = await db('POST', 'reviews?select=id,token,title,client,video_url,status,kind,label,project_id,created_at', { token, title, client: client || null, video_url: video, kind, label, project_id, recipient: clean(b.recipient, 120) || null, allow_feedback: b.allow_feedback !== false, allow_download: b.allow_download !== false }, 'return=representation');
+        const row = await db('POST', 'reviews?select=id,token,title,client,video_url,status,kind,label,project_id,created_at', { token, title, client: client || null, video_url: video, kind, label, project_id, recipient: clean(b.recipient, 120) || null, allow_feedback: b.allow_feedback !== false, allow_download: b.allow_download !== false, expires_at: (parseExpiry(b.expires_at).value || null) }, 'return=representation');
         Object.assign(row[0], await streamKick('reviews', row[0].id, video, title));   // send to fast hosting right away
         return send(res, 200, { review: row[0] });
       }
@@ -127,11 +129,13 @@ module.exports = async function handler(req, res) {
         if (b.recipient !== undefined) patch.recipient = clean(b.recipient, 120) || null;
         if (typeof b.allow_feedback === 'boolean') patch.allow_feedback = b.allow_feedback;
         if (typeof b.allow_download === 'boolean') patch.allow_download = b.allow_download;
+        if (b.expires_at !== undefined) { const ex = parseExpiry(b.expires_at); if (!ex.ok) return send(res, 400, { error: 'That date isn’t valid.' }); patch.expires_at = ex.value; if (ex.value && new Date(ex.value) > new Date() && b.status === undefined) patch.status = 'open'; if (ex.value && new Date(ex.value) <= new Date()) patch.status = 'closed'; }
         if (b.label !== undefined) patch.label = clean(b.label, 40) || null;
         if (b.project_id !== undefined) patch.project_id = isId(b.project_id) ? b.project_id : null;
         if (b.video_url !== undefined) { const v = normalizeVideoUrl(b.video_url); if (!v) return send(res, 400, { error: 'The video link must be a full https:// link.' }); patch.video_url = v; }
         if (patch.video_url) { patch.stream_uid = null; patch.stream_status = null; }
         await db('PATCH', 'reviews?id=eq.' + b.id, patch);
+        if (patch.status === 'open' && b.expires_at === undefined) await db('PATCH', 'reviews?id=eq.' + b.id + '&expires_at=lt.' + encodeURIComponent(new Date().toISOString()), { expires_at: null }).catch(() => {});   // reopening an expired link clears the old date
         if (patch.video_url) { const cur = await db('GET', 'reviews?id=eq.' + b.id + '&select=title&limit=1'); await streamKick('reviews', b.id, patch.video_url, cur && cur[0] && cur[0].title); }
         return send(res, 200, { ok: true });
       }
@@ -146,7 +150,7 @@ module.exports = async function handler(req, res) {
         if (!recipient) return send(res, 400, { error: 'Say who this link is for so you can tell the numbers apart.' });
         const token = crypto.randomBytes(18).toString('base64url');
         const x = src[0];
-        const row = await db('POST', 'reviews?select=id,token,recipient,allow_feedback,created_at', { token, title: x.title, client: x.client, video_url: x.video_url, label: x.label, project_id: x.project_id, kind: 'presentation', source_id: root, recipient, allow_feedback: b.allow_feedback !== false, allow_download: b.allow_download !== false, stream_uid: x.stream_uid, stream_status: x.stream_status }, 'return=representation');
+        const row = await db('POST', 'reviews?select=id,token,recipient,allow_feedback,created_at', { token, title: x.title, client: x.client, video_url: x.video_url, label: x.label, project_id: x.project_id, kind: 'presentation', source_id: root, recipient, allow_feedback: b.allow_feedback !== false, allow_download: b.allow_download !== false, expires_at: (parseExpiry(b.expires_at).value || null), stream_uid: x.stream_uid, stream_status: x.stream_status }, 'return=representation');
         return send(res, 200, { link: row[0] });
       }
       if (a === 'delete') {

@@ -71,6 +71,17 @@ async function streamRefresh(table, rows) {
   }));
 }
 
+// Links past their expiry date become inactive (also called whenever the portal lists them).
+async function expireLinks() {
+  await db('PATCH', 'reviews?status=eq.open&expires_at=lt.' + encodeURIComponent(new Date().toISOString()), { status: 'closed' }).catch(() => {});
+}
+function parseExpiry(v) {   // '' or null clears it; otherwise an ISO date in the future
+  if (v === null || v === '') return { ok: true, value: null };
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return { ok: false };
+  return { ok: true, value: d.toISOString() };
+}
+
 function send(res, status, obj) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -85,4 +96,4 @@ async function readBody(req) {
   try { return JSON.parse(raw || '{}'); } catch (e) { return {}; }
 }
 
-module.exports = { streamKick, streamRefresh, streamUrl, db, enc, clean, ready, normalizeVideoUrl, downloadUrl, send, readBody };
+module.exports = { expireLinks, parseExpiry, streamKick, streamRefresh, streamUrl, db, enc, clean, ready, normalizeVideoUrl, downloadUrl, send, readBody };
