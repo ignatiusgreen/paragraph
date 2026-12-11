@@ -6,7 +6,7 @@ const NOTE_COLS = 'id,parent_id,author_name,is_team,timecode,body,resolved,creat
 
 async function load(token) {
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(token || '')) return null;
-  const rows = await db('GET', 'reviews?token=eq.' + enc(token) + '&select=id,stream_uid,stream_status,title,client,video_url,status,kind,label,project_id,request_status,created_at&limit=1');
+  const rows = await db('GET', 'reviews?token=eq.' + enc(token) + '&select=id,source_id,allow_feedback,stream_uid,stream_status,title,client,video_url,status,kind,label,project_id,request_status,created_at&limit=1');
   return rows && rows[0] ? rows[0] : null;
 }
 
@@ -21,15 +21,15 @@ module.exports = async function handler(req, res) {
       const isReview = review.kind === 'review';
       const notes = isReview ? await db('GET', 'review_notes?review_id=eq.' + review.id + '&select=' + NOTE_COLS + '&order=created_at.asc&limit=1000') : [];
       let project = null;
-      if (review.project_id) { const p = await db('GET', 'review_projects?id=eq.' + review.project_id + '&select=name&limit=1'); project = p && p[0] ? p[0].name : null; }
+      if (review.project_id && !review.source_id) { const p = await db('GET', 'review_projects?id=eq.' + review.project_id + '&select=name&limit=1'); project = p && p[0] ? p[0].name : null; }
       await streamRefresh('reviews', [review]);
-      const { id, project_id, stream_uid, stream_status, ...pub } = review;
+      const { id, project_id, source_id, stream_uid, stream_status, ...pub } = review;
       pub.src = stream_uid && stream_status === 'ready' ? streamUrl(stream_uid) : review.video_url;
       pub.project = project;
       // other versions in the same project, so a viewer can switch between drafts from the top bar
       pub.versions = [];
       if (review.project_id) {
-        const sib = await db('GET', 'reviews?project_id=eq.' + review.project_id + '&select=token,title,label,kind,created_at&order=created_at.asc&limit=50');
+        const sib = await db('GET', 'reviews?project_id=eq.' + review.project_id + '&source_id=is.null&select=token,title,label,kind,created_at&order=created_at.asc&limit=50');
         pub.versions = (sib || []).map((v) => ({ token: v.token, label: v.label, title: v.title, kind: v.kind, current: v.token === url.searchParams.get('token') }));
       }
       if (!isReview) pub.download_url = downloadUrl(review.video_url);
@@ -47,6 +47,7 @@ module.exports = async function handler(req, res) {
       }
       if (b.action === 'request_notes') {   // a viewer of a presentation asks to be allowed to leave notes
         if (review.kind !== 'presentation') return send(res, 400, { error: 'Notes are already open on this video.' });
+        if (review.allow_feedback === false) return send(res, 403, { error: 'Notes aren’t available on this link.' });
         if (review.request_status === 'pending') return send(res, 200, { request_status: 'pending' });
         if (review.request_status === 'declined') return send(res, 403, { error: 'Notes weren’t enabled on this video.' });
         const name = clean(b.name, 80), email = clean(b.email, 160), message = clean(b.message, 600);

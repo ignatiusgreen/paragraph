@@ -311,7 +311,7 @@ body{display:flex;flex-direction:column;min-height:100%;height:auto}
     bar.appendChild(h('div',null,[h('h1',{text:r.title}),h('div',{class:'sub',text:[r.client,r.project,r.label].filter(Boolean).join(' · ')})]));
     bar.appendChild(h('span',{class:'sp'}));
     var sent=store('req_'+token)==='1';
-    if(r.status==='open'){
+    if(r.status==='open'&&r.allow_feedback!==false){
       if(r.request_status==='pending'||sent)bar.appendChild(h('span',{class:'msg',text:'Request to make notes sent. You’ll be able to comment once it’s approved.'}));
       else if(r.request_status==='declined')bar.appendChild(h('span',{class:'msg',text:'Notes weren’t enabled on this video.'}));
       else bar.appendChild(h('button',{class:'ask',type:'button',text:'Video Feedback Mode',onclick:askDlg}));

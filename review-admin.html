@@ -310,7 +310,7 @@
       main.appendChild(h('div',{class:'sec'},[h('h2',{text:'By video'}),h('span',{text:j.videos.length+' videos'})]));
       var t=h('table',{class:'atable'},[h('thead',null,[h('tr',null,['Video','Type','Views','Plays','Downloads','Open notes'].map(function(x,i){return h('th',{text:x,class:i>1?'n':''});}))])]);
       var tb=h('tbody');
-      j.videos.forEach(function(v){tb.appendChild(h('tr',{onclick:function(){openDetail(v.id);}},[h('td',null,[h('b',{text:v.title+(v.label?' · '+v.label:'')}),v.project?h('small',{text:v.project}):null]),h('td',null,[h('span',{class:'pill'+(v.kind==='review'?' y':''),text:v.kind==='review'?'Review':'Presentation'})]),h('td',{class:'n',text:String(v.views)}),h('td',{class:'n',text:String(v.plays)}),h('td',{class:'n',text:String(v.downloads)}),h('td',{class:'n',text:String(v.open)})]));});
+      j.videos.forEach(function(v){tb.appendChild(h('tr',{onclick:function(){openDetail(v.root||v.id);}},[h('td',null,[h('b',{text:v.title+(v.label?' · '+v.label:'')}),(v.recipient||v.project)?h('small',{text:[v.recipient&&'Link: '+v.recipient,v.project].filter(Boolean).join(' · ')}):null]),h('td',null,[h('span',{class:'pill'+(v.kind==='review'?' y':''),text:v.kind==='review'?'Review':'Presentation'})]),h('td',{class:'n',text:String(v.views)}),h('td',{class:'n',text:String(v.plays)}),h('td',{class:'n',text:String(v.downloads)}),h('td',{class:'n',text:String(v.open)})]));});
       t.appendChild(tb);main.appendChild(t);
     }).catch(function(e){box.textContent=e.message;box.className='msg err';});
   }
@@ -502,22 +502,55 @@
   function newVideo(projectId){
     var kind='review';
     var seg=h('div',{class:'seg'});
-    function segDraw(){seg.innerHTML='';[['review','Review link'],['presentation','Presentation link']].forEach(function(k){seg.appendChild(h('button',{type:'button',class:kind===k[0]?'on':'',text:k[1],onclick:function(){kind=k[0];segDraw();kd.textContent=kind==='review'?'Reviewers can watch and leave timecoded notes.':'Viewers can watch and download. Notes are off until you approve a request.';}}));});}
-    var kd=h('div',{class:'hint',text:'Reviewers can watch and leave timecoded notes.'});segDraw();
+    function segDraw(){seg.innerHTML='';[['review','Review link'],['presentation','Presentation link']].forEach(function(k){seg.appendChild(h('button',{type:'button',class:kind===k[0]?'on':'',text:k[1],onclick:function(){kind=k[0];segDraw();kindUi();kd.textContent=kind==='review'?'Reviewers can watch and leave timecoded notes.':'Viewers can watch and download. Notes are off until you approve a request.';}}));});}
+    var kd=h('div',{class:'hint',text:'Reviewers can watch and leave timecoded notes.'});
+    var ln=h('input',{class:'field',placeholder:'Link name for your analytics (e.g. Gates Foundation). Viewers never see it.',maxlength:'120'});
+    var fbCb=h('input',{type:'checkbox',checked:true}),fbRow=h('label',{style:'display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer'},[fbCb,h('span',{text:'Show the “Video Feedback Mode” button on this page'})]);
+    function kindUi(){var pr=kind==='presentation';ln.style.display=pr?'':'none';fbRow.style.display=pr?'':'none';}
+    segDraw();kindUi();
     var t=h('input',{class:'field',placeholder:'Title (e.g. Sizzle - Proposed Final)',maxlength:'140'}),c=h('input',{class:'field',placeholder:'Client or studio (optional)',maxlength:'140'}),u=h('input',{class:'field',type:'url',placeholder:'Direct link to the MP4 (https://…)'});
     var ps=projectSelect(projectId,true),np=h('input',{class:'field',placeholder:'New project name (e.g. Hilton Spark Europe)',maxlength:'140',style:'display:none'}),lb=h('input',{class:'field',placeholder:'Version label (e.g. v2)',maxlength:'40'}),m=h('span',{class:'msg'});
     function sugg(){np.style.display=ps.value==='__new'?'':'none';if(ps.value==='__new')setTimeout(function(){np.focus();},20);var n=ps.value==='__new'?1:ps.value?inProj(ps.value).length+1:0;lb.placeholder=n?'Version label (leave blank for v'+n+')':'Version label (optional)';}
     ps.addEventListener('change',sugg);sugg();
-    modal([h('h3',{text:'New video'}),h('div',{class:'stack'},[seg,kd,t,c,u,h('div',{class:'hint',text:'The link must go straight to a video file (a link anyone can view).'}),h('div',{class:'lbl',text:'PROJECT'}),ps,np,lb]),
+    modal([h('h3',{text:'New video'}),h('div',{class:'stack'},[seg,kd,t,c,ln,u,h('div',{class:'hint',text:'The link must go straight to a video file (a link anyone can view).'}),h('div',{class:'lbl',text:'PROJECT'}),ps,np,lb,fbRow]),
       h('div',{class:'btns'},[h('button',{class:'btn pri',type:'button',text:'Create link',onclick:function(){
         var isNew=ps.value==='__new';
         if(isNew&&!np.value.trim()){m.textContent='Give the new project a name.';m.className='msg err';np.focus();return;}
         var label=lb.value||(isNew?'v1':ps.value?'v'+(inProj(ps.value).length+1):'');m.textContent='Creating…';m.className='msg';
         (isNew?call('POST',{action:'project_create',name:np.value,client:c.value}).then(function(j){return j.project.id;}):Promise.resolve(ps.value||null)).then(function(pid){
-          return call('POST',{action:'create',kind:kind,title:t.value,client:c.value,video_url:u.value,project_id:pid,label:label});}).then(function(j){closeModal();return load().then(function(){openDetail(j.review.id);});}).catch(function(e){m.textContent=e.message;m.className='msg err';});}}),
+          return call('POST',{action:'create',kind:kind,title:t.value,client:c.value,video_url:u.value,project_id:pid,label:label,recipient:ln.value,allow_feedback:fbCb.checked});}).then(function(j){closeModal();return load().then(function(){openDetail(j.review.id);});}).catch(function(e){m.textContent=e.message;m.className='msg err';});}}),
         h('button',{class:'btn ghost',type:'button',text:'Cancel',onclick:closeModal}),m])]);
   }
 
+  /* ---------- tracked links for one video ---------- */
+  function newLinkDlg(r,done){
+    var nm=h('input',{class:'field',placeholder:'Link name (e.g. Gates Foundation). Only you see this.',maxlength:'120'}),cb=h('input',{type:'checkbox',checked:true}),m=h('span',{class:'msg'});
+    modal([h('h3',{text:'New tracked link'}),h('div',{class:'stack'},[h('div',{class:'hint',text:'A separate link to “'+r.title+'” with its own views, plays and downloads. The name is for your analytics only; viewers never see it.'}),nm,
+      h('label',{style:'display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer'},[cb,h('span',{text:'Show the “Video Feedback Mode” button on this page'})])]),
+      h('div',{class:'btns'},[h('button',{class:'btn pri',type:'button',text:'Create & copy link',onclick:function(){m.textContent='Creating…';m.className='msg';
+        call('POST',{action:'duplicate',id:r.id,recipient:nm.value,allow_feedback:cb.checked}).then(function(j){try{navigator.clipboard.writeText(location.origin+'/review/r/'+j.link.token);}catch(e){}closeModal();done();}).catch(function(e){m.textContent=e.message;m.className='msg err';});}}),
+        h('button',{class:'btn ghost',type:'button',text:'Cancel',onclick:function(){closeModal();done();}}),m])]);
+  }
+  function linksSection(r){
+    var box=h('div',{class:'sec',style:'margin-top:22px;display:block'});
+    var list=h('div',{style:'display:grid;gap:10px;margin-top:10px'});
+    var head=h('div',{style:'display:flex;align-items:center;gap:12px'},[h('h2',{text:'Links for this video',style:'margin:0'}),h('span',{style:'flex:1'}),
+      h('button',{class:'btn sm',type:'button',text:'+ New tracked link',onclick:function(){newLinkDlg(r,function(){openDetail(r.id);});}})]);
+    box.appendChild(head);box.appendChild(h('div',{class:'hint',style:'margin-top:6px',text:'Give each person or company their own link and each one is counted separately (all time).'}));box.appendChild(list);
+    list.appendChild(h('div',{class:'msg',text:'Loading…'}));
+    function load2(){call('GET',null,'?links='+r.id).then(function(j){list.innerHTML='';
+      j.links.forEach(function(l){var main=!l.source_id;var url=location.origin+'/review/r/'+l.token;
+        var name=l.recipient||(main?'Main link':'Unnamed link');
+        var stats=l.views+' view'+(l.views===1?'':'s')+' · '+l.plays+' play'+(l.plays===1?'':'s')+' · '+l.downloads+' download'+(l.downloads===1?'':'s')+(l.last?' · last viewed '+ago(l.last):'');
+        var cp=h('button',{class:'btn sm',type:'button',text:'Copy link'});cp.addEventListener('click',function(){copy(url,cp);});
+        var btns=[cp,h('a',{class:'btn sm ghost',href:url,target:'_blank',rel:'noopener',text:'Open'}),
+          h('button',{class:'btn sm ghost',type:'button',text:'Feedback button: '+(l.allow_feedback?'On':'Off'),onclick:function(){call('POST',{action:'update',id:l.id,allow_feedback:!l.allow_feedback}).then(load2);}}),
+          h('button',{class:'btn sm ghost',type:'button',text:'Rename',onclick:function(){var v=prompt('Link name (only you see this):',l.recipient||'');if(v!==null)call('POST',{action:'update',id:l.id,recipient:v}).then(function(){return call('GET');}).then(function(g){S.reviews=g.reviews;load2();});}}),
+          h('button',{class:'btn sm ghost',type:'button',text:l.status==='open'?'Turn off':'Turn on',onclick:function(){call('POST',{action:'update',id:l.id,status:l.status==='open'?'closed':'open'}).then(load2);}})];
+        if(!main)btns.push(h('button',{class:'btn sm ghost bad',type:'button',text:'Delete',onclick:function(){if(confirm('Delete the link “'+name+'”? Its numbers go with it and the link stops working.'))call('POST',{action:'delete',id:l.id}).then(load2);}}));
+        list.appendChild(h('div',{class:'req',style:'background:transparent;border-color:var(--line);margin:0'},[h('b',{text:name+(l.status==='open'?'':' (off)')}),h('p',{text:stats}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},btns)]));});
+    }).catch(function(e){list.innerHTML='';list.appendChild(h('div',{class:'msg err',text:e.message}));});}
+    load2();return box;}
   /* ---------- detail ---------- */
   function sortTops(ns){return ns.filter(function(n){return !n.parent_id;}).sort(function(a,b){var ta=a.timecode==null,tb=b.timecode==null;if(ta!==tb)return ta?1:-1;if(!ta&&a.timecode!==b.timecode)return a.timecode-b.timecode;return new Date(a.created_at)-new Date(b.created_at);});}
   function exportText(r){var ns=S.notes[r.id]||[];var out=[r.title+(r.label?' ('+r.label+')':'')+(r.client?' — '+r.client:''),''];
@@ -534,7 +567,7 @@
     var r=S.reviews.filter(function(x){return x.id===openId;})[0];if(!r){closeModal();return;}
     var scroll=cur&&cur.firstChild?cur.firstChild.scrollTop:0;
     var p=r.project_id&&projOf(r.project_id);
-    var head=h('div',{class:'dh'},[thumb(r),h('div',{style:'min-width:0'},[h('h3',{text:r.title}),h('div',{class:'msg',text:[r.client,p&&p.name,r.label].filter(Boolean).join(' · ')||'No project'}),
+    var head=h('div',{class:'dh'},[thumb(r),h('div',{style:'min-width:0'},[h('h3',{text:r.title}),h('div',{class:'msg',text:[r.client,p&&p.name,r.label].filter(Boolean).join(' · ')||'No project'}),r.recipient?h('div',{class:'msg',text:'Link name: '+r.recipient}):null,
       h('div',{style:'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap'},[h('span',{class:'pill '+(r.kind==='review'?'y':''),text:r.kind==='review'?'Review':'Presentation'}),h('span',{class:'pill '+(r.status==='open'?'o':'r'),text:r.status==='open'?'Open':'Closed'})])])]);
     var inp=h('input',{class:'field',readonly:true,value:linkFor(r)});inp.addEventListener('focus',function(){inp.select();});
     var cp=h('button',{class:'btn pri',type:'button',text:'Copy link'});cp.addEventListener('click',function(){copy(linkFor(r),cp);});
@@ -545,11 +578,13 @@
     act(r.status==='open'?'Close':'Reopen',function(){call('POST',{action:'update',id:r.id,status:r.status==='open'?'closed':'open'}).then(function(){return refresh(r.id);});});
     act('Move to project…',function(){moveDlg(r);});
     act('Rename',function(){var v=prompt('Title:',r.title);if(v&&v!==r.title)call('POST',{action:'update',id:r.id,title:v}).then(function(){return refresh(r.id);}).catch(function(e){alert(e.message);});});
+    act('Link name',function(){var v=prompt('Link name for your analytics (viewers never see it):',r.recipient||'');if(v!==null)call('POST',{action:'update',id:r.id,recipient:v}).then(function(){return refresh(r.id);});});
     act('Version label',function(){var v=prompt('Version label (e.g. v3, Final):',r.label||'');if(v!==null)call('POST',{action:'update',id:r.id,label:v}).then(function(){return refresh(r.id);});});
     act('Change video link',function(){var v=prompt('New direct link to the video:',r.video_url);if(v&&v!==r.video_url)call('POST',{action:'update',id:r.id,video_url:v}).then(function(){return refresh(r.id);}).catch(function(e){alert(e.message);});});
     if(r.kind==='review')act('Copy all notes',function(e){copy(exportText(r),e.target);});
     act('Delete',function(){if(confirm('Delete “'+r.title+'”'+(r.kind==='review'?' and all its notes':'')+'? This can’t be undone.'))call('POST',{action:'delete',id:r.id}).then(function(){closeModal();openId=null;return load();});},'bad');
     var kids=[head,lr,ac];var hl=hostLine(r);if(hl)kids.splice(2,0,hl);
+    if(r.kind==='presentation')kids.push(linksSection(r));
     if(r.request_status==='pending'){
       kids.push(h('div',{class:'req'},[h('b',{text:(r.requested_name||'Someone')+' wants to leave notes'}),h('p',{text:[r.requested_email,r.requested_message&&'“'+r.requested_message+'”',r.requested_at&&ago(r.requested_at)].filter(Boolean).join(' · ')}),
         h('div',{style:'display:flex;gap:10px'},[h('button',{class:'btn pri sm',type:'button',text:'Approve — turn on notes',onclick:function(){call('POST',{action:'request',id:r.id,decision:'approve'}).then(function(){S.notes[r.id]=[];return refresh(r.id);});}}),h('button',{class:'btn ghost sm',type:'button',text:'Decline',onclick:function(){call('POST',{action:'request',id:r.id,decision:'decline'}).then(function(){return refresh(r.id);});}})])]));

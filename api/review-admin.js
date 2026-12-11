@@ -11,16 +11,29 @@ module.exports = async function handler(req, res) {
     const url = new URL(req.url, 'http://x');
 
     if (req.method === 'GET') {
+      if (url.searchParams.get('links')) {   // every link made for one video, with its own all-time numbers
+        const id = url.searchParams.get('links');
+        if (!isId(id)) return send(res, 400, { error: 'Bad id' });
+        const root = await db('GET', 'reviews?id=eq.' + id + '&select=id,source_id&limit=1');
+        if (!root || !root[0]) return send(res, 404, { error: 'Not found' });
+        const rid = root[0].source_id || root[0].id;
+        const links = await db('GET', 'reviews?or=(id.eq.' + rid + ',source_id.eq.' + rid + ')&select=id,token,source_id,recipient,allow_feedback,status,kind,created_at&order=created_at.asc&limit=200');
+        const ids = links.map((l) => l.id);
+        const ev = ids.length ? await db('GET', 'review_views?review_id=in.(' + ids.join(',') + ')&select=review_id,event,created_at&order=created_at.desc&limit=20000') : [];
+        const st = {}; ids.forEach((i) => { st[i] = { views: 0, plays: 0, downloads: 0, last: null }; });
+        ev.forEach((e) => { const x = st[e.review_id]; if (!x) return; if (e.event === 'view') { x.views++; if (!x.last) x.last = e.created_at; } else if (e.event === 'play') x.plays++; else if (e.event === 'download') x.downloads++; });
+        return send(res, 200, { root: rid, links: links.map((l) => Object.assign(l, st[l.id])) });
+      }
       if (url.searchParams.get('analytics')) {   // views, plays and downloads for the last 30 days
         const since = new Date(Date.now() - 30 * 86400000).toISOString();
         const [reviews, projects, notes, views] = await Promise.all([
-          db('GET', 'reviews?select=id,title,label,kind,project_id&order=created_at.desc&limit=500'),
+          db('GET', 'reviews?select=id,title,label,kind,project_id,recipient,source_id&order=created_at.desc&limit=500'),
           db('GET', 'review_projects?select=id,name&limit=300'),
           db('GET', 'review_notes?select=review_id,resolved,parent_id&limit=5000'),
           db('GET', 'review_views?select=review_id,event,created_at&created_at=gte.' + enc(since) + '&limit=20000'),
         ]);
         const pn = {}; projects.forEach((p) => { pn[p.id] = p.name; });
-        const by = {}; reviews.forEach((r) => { by[r.id] = { id: r.id, title: r.title, label: r.label, kind: r.kind, project: r.project_id ? pn[r.project_id] || null : null, views: 0, plays: 0, downloads: 0, open: 0 }; });
+        const by = {}; reviews.forEach((r) => { by[r.id] = { id: r.id, root: r.source_id || r.id, recipient: r.recipient || null, title: r.title, label: r.label, kind: r.kind, project: r.project_id ? pn[r.project_id] || null : null, views: 0, plays: 0, downloads: 0, open: 0 }; });
         notes.forEach((n) => { const r = by[n.review_id]; if (r && !n.parent_id && !n.resolved) r.open++; });
         const days = []; const idx = {};
         for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10); idx[d] = days.length; days.push({ d, views: 0 }); }
@@ -76,14 +89,16 @@ module.exports = async function handler(req, res) {
         const notes = await db('GET', 'review_notes?review_id=eq.' + id + '&select=' + NOTE_COLS + '&order=created_at.asc&limit=1000');
         return send(res, 200, { notes });
       }
-      const REV = 'id,token,stream_uid,stream_status,title,client,video_url,status,kind,label,project_id,request_status,requested_name,requested_email,requested_message,requested_at,created_at';
+      const REV = 'id,token,source_id,recipient,allow_feedback,stream_uid,stream_status,title,client,video_url,status,kind,label,project_id,request_status,requested_name,requested_email,requested_message,requested_at,created_at';
       const projects = await db('GET', 'review_projects?select=id,name,client,created_at&order=created_at.desc&limit=300');
-      const reviews = await db('GET', 'reviews?select=' + REV + '&order=created_at.desc&limit=500');
+      let reviews = await db('GET', 'reviews?select=' + REV + '&order=created_at.desc&limit=500');
       const notes = await db('GET', 'review_notes?select=review_id,resolved,parent_id&limit=5000');
       await streamRefresh('reviews', reviews);
       const stat = {};
       notes.forEach((n) => { const s = stat[n.review_id] || (stat[n.review_id] = { open: 0, done: 0 }); if (!n.parent_id) { if (n.resolved) s.done++; else s.open++; } });
-      return send(res, 200, { projects, reviews: reviews.map((r) => Object.assign(r, { open: (stat[r.id] || {}).open || 0, done: (stat[r.id] || {}).done || 0 })) });
+      const nlinks = {}; reviews.forEach((r) => { if (r.source_id) nlinks[r.source_id] = (nlinks[r.source_id] || 0) + 1; });
+      reviews = reviews.filter((r) => !r.source_id);   // tracked copies live inside their video's detail panel
+      return send(res, 200, { projects, reviews: reviews.map((r) => Object.assign(r, { links: nlinks[r.id] || 0, open: (stat[r.id] || {}).open || 0, done: (stat[r.id] || {}).done || 0 })) });
     }
 
     if (req.method === 'POST') {
@@ -98,7 +113,7 @@ module.exports = async function handler(req, res) {
         const kind = b.kind === 'presentation' ? 'presentation' : 'review';
         const label = clean(b.label, 40) || null;
         const project_id = isId(b.project_id) ? b.project_id : null;
-        const row = await db('POST', 'reviews?select=id,token,title,client,video_url,status,kind,label,project_id,created_at', { token, title, client: client || null, video_url: video, kind, label, project_id }, 'return=representation');
+        const row = await db('POST', 'reviews?select=id,token,title,client,video_url,status,kind,label,project_id,created_at', { token, title, client: client || null, video_url: video, kind, label, project_id, recipient: clean(b.recipient, 120) || null, allow_feedback: b.allow_feedback !== false }, 'return=representation');
         Object.assign(row[0], await streamKick('reviews', row[0].id, video, title));   // send to fast hosting right away
         return send(res, 200, { review: row[0] });
       }
@@ -109,6 +124,8 @@ module.exports = async function handler(req, res) {
         if (b.title !== undefined) { patch.title = clean(b.title, 140); if (!patch.title) return send(res, 400, { error: 'Title can’t be empty.' }); }
         if (b.client !== undefined) patch.client = clean(b.client, 140) || null;
         if (b.kind === 'review' || b.kind === 'presentation') patch.kind = b.kind;
+        if (b.recipient !== undefined) patch.recipient = clean(b.recipient, 120) || null;
+        if (typeof b.allow_feedback === 'boolean') patch.allow_feedback = b.allow_feedback;
         if (b.label !== undefined) patch.label = clean(b.label, 40) || null;
         if (b.project_id !== undefined) patch.project_id = isId(b.project_id) ? b.project_id : null;
         if (b.video_url !== undefined) { const v = normalizeVideoUrl(b.video_url); if (!v) return send(res, 400, { error: 'The video link must be a full https:// link.' }); patch.video_url = v; }
@@ -116,6 +133,20 @@ module.exports = async function handler(req, res) {
         await db('PATCH', 'reviews?id=eq.' + b.id, patch);
         if (patch.video_url) { const cur = await db('GET', 'reviews?id=eq.' + b.id + '&select=title&limit=1'); await streamKick('reviews', b.id, patch.video_url, cur && cur[0] && cur[0].title); }
         return send(res, 200, { ok: true });
+      }
+      if (a === 'duplicate') {   // a new link to the same video, for one recipient, tracked separately
+        if (!isId(b.id)) return send(res, 400, { error: 'Bad id' });
+        const src = await db('GET', 'reviews?id=eq.' + b.id + '&select=title,client,video_url,label,project_id,source_id,stream_uid,stream_status,id&limit=1');
+        if (!src || !src[0]) return send(res, 404, { error: 'Not found' });
+        const root = src[0].source_id || src[0].id;
+        const have = await db('GET', 'reviews?source_id=eq.' + root + '&select=id&limit=200');
+        if ((have || []).length >= 100) return send(res, 400, { error: 'That’s a lot of links for one video. Delete some you no longer need.' });
+        const recipient = clean(b.recipient, 120);
+        if (!recipient) return send(res, 400, { error: 'Say who this link is for so you can tell the numbers apart.' });
+        const token = crypto.randomBytes(18).toString('base64url');
+        const x = src[0];
+        const row = await db('POST', 'reviews?select=id,token,recipient,allow_feedback,created_at', { token, title: x.title, client: x.client, video_url: x.video_url, label: x.label, project_id: x.project_id, kind: 'presentation', source_id: root, recipient, allow_feedback: b.allow_feedback !== false, stream_uid: x.stream_uid, stream_status: x.stream_status }, 'return=representation');
+        return send(res, 200, { link: row[0] });
       }
       if (a === 'delete') {
         if (!isId(b.id)) return send(res, 400, { error: 'Bad id' });
