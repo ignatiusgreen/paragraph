@@ -559,7 +559,7 @@
           h('button',{class:'btn sm ghost',type:'button',text:'Download: '+(l.allow_download===false?'Off':'On'),onclick:function(){call('POST',{action:'update',id:l.id,allow_download:l.allow_download===false}).then(load2);}}),
           h('button',{class:'btn sm ghost',type:'button',text:'Feedback button: '+(l.allow_feedback?'On':'Off'),onclick:function(){call('POST',{action:'update',id:l.id,allow_feedback:!l.allow_feedback}).then(load2);}}),
           h('button',{class:'btn sm ghost',type:'button',text:'Rename',onclick:function(){var v=prompt('Link name (only you see this):',l.recipient||'');if(v!==null)call('POST',{action:'update',id:l.id,recipient:v}).then(function(){return call('GET');}).then(function(g){S.reviews=g.reviews;load2();});}}),
-          h('button',{class:'btn sm ghost',type:'button',text:l.status==='open'?'Turn off':'Turn on',onclick:function(){call('POST',{action:'update',id:l.id,status:l.status==='open'?'closed':'open'}).then(load2);}})];
+          h('button',{class:'btn sm ghost',type:'button',text:l.status==='open'?'Turn off':'Turn on',onclick:function(){if(!confirm((l.status==='open'?'Turn off ':'Turn on ')+'the link “'+name+'”?'))return;call('POST',{action:'update',id:l.id,status:l.status==='open'?'closed':'open'}).then(load2);}})];
         if(!main)btns.push(h('button',{class:'btn sm ghost bad',type:'button',text:'Delete',onclick:function(){if(confirm('Delete the link “'+name+'”? Its numbers go with it and the link stops working.'))call('POST',{action:'delete',id:l.id}).then(load2);}}));
         list.appendChild(h('div',{class:'req',style:'background:transparent;border-color:var(--line);margin:0'},[h('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:12px'},[h('b',{text:name}),h('span',{class:'pill '+(active?'o':'r'),style:'font-weight:700;letter-spacing:.06em;font-size:11px',text:active?'ACTIVE':'NOT ACTIVE'})]),h('p',{text:stats}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},btns)]));});
     }).catch(function(e){list.innerHTML='';list.appendChild(h('div',{class:'msg err',text:e.message}));});}
@@ -588,7 +588,7 @@
     var ac=h('div',{class:'acts'});
     function act(label,fn,cls){ac.appendChild(h('button',{class:'btn ghost sm '+(cls||''),type:'button',text:label,onclick:fn}));}
     act(r.kind==='review'?'Switch to presentation':'Switch to review (notes on)',function(){call('POST',{action:'update',id:r.id,kind:r.kind==='review'?'presentation':'review'}).then(function(){return refresh(r.id);});});
-    act(r.status==='open'?'Close':'Reopen',function(){call('POST',{action:'update',id:r.id,status:r.status==='open'?'closed':'open'}).then(function(){return refresh(r.id);});});
+    act(r.status==='open'?'Close':'Reopen',function(){if(!confirm((r.status==='open'?'Close ':'Reopen ')+'“'+r.title+'”'+(r.label?' ('+r.label+')':'')+'? This is the main link for this video'+(r.status==='open'?'; viewers will see it as closed.':'.')))return;call('POST',{action:'update',id:r.id,status:r.status==='open'?'closed':'open'}).then(function(){return refresh(r.id);});});
     act('Move to project…',function(){moveDlg(r);});
     act('Rename',function(){var v=prompt('Title:',r.title);if(v&&v!==r.title)call('POST',{action:'update',id:r.id,title:v}).then(function(){return refresh(r.id);}).catch(function(e){alert(e.message);});});
     act('Link name',function(){var v=prompt('Link name for your analytics (viewers never see it):',r.recipient||'');if(v!==null)call('POST',{action:'update',id:r.id,recipient:v}).then(function(){return refresh(r.id);});});
