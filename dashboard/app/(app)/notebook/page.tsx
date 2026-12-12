@@ -83,7 +83,7 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
       </nav>
 
       <div className="notebook-layout">
-        <aside className="todo-grid notebook-todos" aria-label="Notebook to-dos">
+        <aside className="todo-grid notebook-todos" aria-label="Notebook to-dos and archive">
           <section className="col todo-col notebook">
             <div className="col-head"><span>To-dos<span className="col-note"> · Ideas to research</span></span><span>{ideas.length}</span></div>
             {ideas.map((x) => <div className="todo-card" key={x.id}><TodoItem todo={x} projects={projects} hideProject today={t} synced={!!google} /></div>)}
@@ -103,6 +103,27 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
             ) : null}
             <p className="tiny muted" style={{ margin: 0 }}>This list also appears on the <Link href="/todos">To-dos page</Link> as the Notebook panel.</p>
           </section>
+          {oldList.length ? (
+            <section className="note-archive" aria-label={`Archived notes: ${oldList.length}`}>
+              <h2 className="note-archive-head">Archive · {oldList.length}</h2>
+              <ul>
+                {oldList.map((n) => (
+                  <li key={n.id}>
+                    <div className="grow">
+                      <Modal label={<span className="rowtitle">{n.title}</span>} title="Edit note" className="rowbtn" ariaLabel={`Open ${n.title}`}>
+                        <RowForm table="notes" id={n.id} what="this note"><NoteFields note={n} projects={projects} date={t} tags={tags} /></RowForm>
+                      </Modal>
+                      <div className="tiny muted">{[fmtDate(n.noted_on), ...n.tags].join(" · ")}</div>
+                    </div>
+                    <form action={archiveNote}>
+                      <input type="hidden" name="id" value={n.id} /><input type="hidden" name="archived" value="false" />
+                      <button type="submit" className="linklike tiny" aria-label={`Restore ${n.title}`}>Restore</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </aside>
         <div className="notebook-notes">
       {list.length ? (
@@ -142,33 +163,6 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
         </div>
       ) : <Card><Empty>{tag ? `No notes tagged “${tag}” ${archived.length ? "outside the archive" : "yet"}.` : archived.length ? "Every note is archived. They are listed below." : "No notes yet. Start with “+ Note”."}</Empty></Card>}
 
-          {oldList.length ? (
-            <Card title={`Archive · ${oldList.length}`}>
-              <div className="tablewrap">
-                <table className="note-archive">
-                  <tbody>
-                    {oldList.map((n) => (
-                      <tr key={n.id}>
-                        <td className="muted" style={{ whiteSpace: "nowrap" }}>{fmtDate(n.noted_on)}</td>
-                        <td>
-                          <Modal label={<span className="rowtitle">{n.title}</span>} title="Edit note" className="rowbtn" ariaLabel={`Open ${n.title}`}>
-                            <RowForm table="notes" id={n.id} what="this note"><NoteFields note={n} projects={projects} date={t} tags={tags} /></RowForm>
-                          </Modal>
-                          {n.tags.length ? <div className="tiny muted">{n.tags.join(" · ")}</div> : null}
-                        </td>
-                        <td className="num">
-                          <form action={archiveNote}>
-                            <input type="hidden" name="id" value={n.id} /><input type="hidden" name="archived" value="false" />
-                            <button type="submit" className="linklike small" aria-label={`Restore ${n.title}`}>Restore</button>
-                          </form>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          ) : null}
         </div>
       </div>
     </>

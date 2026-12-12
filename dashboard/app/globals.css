@@ -901,3 +901,14 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .note-swatch:hover, .note-swatch:focus-visible { box-shadow: 0 0 0 2px var(--dusk); }
 .note-tools-sep { width: 1px; align-self: stretch; background: var(--line-strong); margin: 2px 4px; }
 @media (max-width: 720px) { .note-rich { font-size: 16.5px; } .note-tool { width: 40px; height: 40px; } .note-swatch { width: 32px; height: 32px; } }
+
+/* Notebook archive: a plain list under the to-do panel, in the page's own text colour (no white box) */
+.notebook-todos { display: flex; flex-direction: column; gap: 26px; position: static; }
+.note-archive { padding: 0 2px; }
+.note-archive-head { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding-bottom: 8px; margin: 0 0 4px; border-bottom: 2px solid currentColor; }
+.note-archive ul { list-style: none; margin: 0; padding: 0; }
+.note-archive li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.note-archive .grow { flex: 1; min-width: 0; }
+.note-archive .rowbtn, .note-archive .linklike { color: inherit; }
+.note-archive .rowtitle { font-weight: 500; }
+.note-archive form { margin: 0; flex: none; }
