@@ -69,9 +69,7 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
   const ideasDone = mine.filter((x) => x.done && (x.done_at ?? "") >= weekAgo).sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? ""));
   return (
     <>
-      <PageHead section="notebook" title="Notebook" sub={google
-        ? "Every note is also written to a Google Doc, with a tab for each tag."
-        : "Capture ideas here. Connect Google in Settings and they'll also be written to a Google Doc with a tab per tag."}>
+      <PageHead section="notebook" title="Notebook" sub={google ? undefined : "Capture ideas here. Connect Google in Settings and they'll also be written to a Google Doc with a tab per tag."}>
         {docUrl ? <a className="btn ghost" href={docUrl} target="_blank" rel="noreferrer">Open Google Doc ↗</a> : null}
         {google ? <form action={syncNotebookNow}><Submit className="btn ghost">Sync doc</Submit></form> : null}
         <Modal label="+ Note" title="New note"><RowForm table="notes" submit="Save note"><NoteFields projects={projects} date={t} tags={tags} /></RowForm></Modal>
@@ -161,7 +159,7 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
             );
           })}
         </div>
-      ) : <Card><Empty>{tag ? `No notes tagged “${tag}” ${archived.length ? "outside the archive" : "yet"}.` : archived.length ? "Every note is archived. They are listed below." : "No notes yet. Start with “+ Note”."}</Empty></Card>}
+      ) : <Card><Empty>{tag ? `No notes tagged “${tag}” ${archived.length ? "outside the archive" : "yet"}.` : archived.length ? "Every note is archived. They are listed on the left." : "No notes yet. Start with “+ Note”."}</Empty></Card>}
 
         </div>
       </div>
