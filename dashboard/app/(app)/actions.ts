@@ -144,6 +144,14 @@ export async function moveProjectStage(id: string, stage: string): Promise<{ err
   return {};
 }
 
+/** Archive a note (it moves to the list at the bottom of the Notebook) or bring it back. */
+export async function archiveNote(f: FormData) {
+  const supabase = await guard();
+  const { error } = await supabase.from("notes").update({ archived: f.get("archived") === "true" }).eq("id", String(f.get("id")));
+  if (error) await flash(`Couldn't update the note: ${error.message}`);
+  refresh();
+}
+
 export async function toggleTodo(id: string, done: boolean) {
   const supabase = await guard();
   const r = await saveTodo(supabase, id, { done }, await getTz());

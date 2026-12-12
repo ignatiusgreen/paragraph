@@ -20,7 +20,7 @@ export type Event = {
 };
 export type Note = {
   id: string; title: string; body: string | null; tags: string[]; links: LinkItem[]; image_url: string | null;
-  project_id: string | null; noted_on: string; created_at: string;
+  project_id: string | null; noted_on: string; created_at: string; archived?: boolean;
 };
 export type Lead = {
   id: string; name: string; company: string | null; email: string | null; source: string | null; status: string;

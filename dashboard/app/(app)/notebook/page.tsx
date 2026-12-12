@@ -2,7 +2,7 @@ import Link from "next/link";
 import { loadPrivacy } from "@/lib/privacy";
 import { Card, Check, Empty, F, PageHead, projectOptions, RowForm, TodoItem } from "@/components/ui";
 import { ImageField, LinksField, Modal, Submit, TodoCheck, ProjectPicker } from "@/components/client";
-import { saveRow, syncNotebookNow } from "@/app/(app)/actions";
+import { archiveNote, saveRow, syncNotebookNow } from "@/app/(app)/actions";
 import { getNotes, getProjects, getTodos, getTz } from "@/lib/data";
 import { getGoogle, notebookDocUrl } from "@/lib/google";
 import { fmtDate, today } from "@/lib/format";
@@ -43,7 +43,10 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
   const [notes, projects, todos, tz, google, docUrl] = await Promise.all([getNotes(), getProjects(), getTodos(), getTz(), getGoogle(), notebookDocUrl()]);
   const t = today(tz);
   const tags = [...new Set([...NOTE_TAGS, ...notes.flatMap((n) => n.tags)])];
-  const list = tag ? notes.filter((n) => n.tags.includes(tag)) : notes;
+  // Archived notes leave the cards and sit in a compact list at the bottom of the page.
+  const current = notes.filter((n) => !n.archived), archived = notes.filter((n) => n.archived);
+  const list = tag ? current.filter((n) => n.tags.includes(tag)) : current;
+  const oldList = tag ? archived.filter((n) => n.tags.includes(tag)) : archived;
   // The Notebook's own to-do list: top-level creative ideas to research. The same to-dos show on the To-dos page.
   const byDeadline = (a: Todo, b: Todo) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || a.created_at.localeCompare(b.created_at);
   const mine = todos.filter((x) => !x.project_id && x.category === "notebook");
@@ -61,8 +64,8 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
       </PageHead>
 
       <nav className="seg" aria-label="Filter by tag">
-        <Link href="/notebook" aria-current={!tag}>All · {notes.length}</Link>
-        {tags.map((x) => <Link key={x} href={`/notebook?tag=${encodeURIComponent(x)}`} aria-current={tag === x}>{x} · {notes.filter((n) => n.tags.includes(x)).length}</Link>)}
+        <Link href="/notebook" aria-current={!tag}>All · {current.length}</Link>
+        {tags.map((x) => <Link key={x} href={`/notebook?tag=${encodeURIComponent(x)}`} aria-current={tag === x}>{x} · {current.filter((n) => n.tags.includes(x)).length}</Link>)}
       </nav>
 
       <div className="notebook-layout">
@@ -99,9 +102,15 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
                 <div className="body">
                   <div className="row between">
                     <span className="eyebrow">{fmtDate(n.noted_on, "weekday")}</span>
-                    <Modal label="Edit" title="Edit note" className="linklike small" ariaLabel={`Edit ${n.title}`}>
-                      <RowForm table="notes" id={n.id} what="this note"><NoteFields note={n} projects={projects} date={t} tags={tags} /></RowForm>
-                    </Modal>
+                    <span className="row" style={{ gap: 12, flexWrap: "nowrap" }}>
+                      <form action={archiveNote}>
+                        <input type="hidden" name="id" value={n.id} /><input type="hidden" name="archived" value="true" />
+                        <button type="submit" className="linklike small" aria-label={`Archive ${n.title}`}>Archive</button>
+                      </form>
+                      <Modal label="Edit" title="Edit note" className="linklike small" ariaLabel={`Edit ${n.title}`}>
+                        <RowForm table="notes" id={n.id} what="this note"><NoteFields note={n} projects={projects} date={t} tags={tags} /></RowForm>
+                      </Modal>
+                    </span>
                   </div>
                   <h3>{n.title}</h3>
                   {n.body ? <p>{n.body}</p> : null}
@@ -120,7 +129,35 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
             );
           })}
         </div>
-      ) : <Card><Empty>{tag ? `No notes tagged “${tag}” yet.` : "No notes yet. Start with “+ Note”."}</Empty></Card>}
+      ) : <Card><Empty>{tag ? `No notes tagged “${tag}” ${archived.length ? "outside the archive" : "yet"}.` : archived.length ? "Every note is archived. They are listed below." : "No notes yet. Start with “+ Note”."}</Empty></Card>}
+
+          {oldList.length ? (
+            <Card title={`Archive · ${oldList.length}`}>
+              <div className="tablewrap">
+                <table className="note-archive">
+                  <tbody>
+                    {oldList.map((n) => (
+                      <tr key={n.id}>
+                        <td className="muted" style={{ whiteSpace: "nowrap" }}>{fmtDate(n.noted_on)}</td>
+                        <td>
+                          <Modal label={<span className="rowtitle">{n.title}</span>} title="Edit note" className="rowbtn" ariaLabel={`Open ${n.title}`}>
+                            <RowForm table="notes" id={n.id} what="this note"><NoteFields note={n} projects={projects} date={t} tags={tags} /></RowForm>
+                          </Modal>
+                          {n.tags.length ? <div className="tiny muted">{n.tags.join(" · ")}</div> : null}
+                        </td>
+                        <td className="num">
+                          <form action={archiveNote}>
+                            <input type="hidden" name="id" value={n.id} /><input type="hidden" name="archived" value="false" />
+                            <button type="submit" className="linklike small" aria-label={`Restore ${n.title}`}>Restore</button>
+                          </form>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          ) : null}
         </div>
       </div>
     </>

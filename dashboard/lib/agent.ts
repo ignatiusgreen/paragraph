@@ -592,10 +592,11 @@ const TOOL_DEFS: ToolDef[] = [
   // ----- Notebook -----
   {
     name: "list_notes",
-    description: "Notebook entries, newest first, optionally filtered by tag, project or a word in the title or body.",
-    fields: { tag: text("Only notes with this tag", { maxLength: 100 }), project_id: { type: "uuid", description: "Only notes for this project" }, search: text("Only notes containing this text", { maxLength: 200 }), limit: { ...LIMIT, description: "How many to return (default 50)" } },
+    description: "Notebook entries, newest first, optionally filtered by tag, project or a word in the title or body. Archived notes are left out unless asked for.",
+    fields: { include_archived: bool("Include archived notes"), tag: text("Only notes with this tag", { maxLength: 100 }), project_id: { type: "uuid", description: "Only notes for this project" }, search: text("Only notes containing this text", { maxLength: 200 }), limit: { ...LIMIT, description: "How many to return (default 50)" } },
     run: async (a) => {
       let q = adminDb().from("notes").select("*").order("noted_on", { ascending: false });
+      if (!a.include_archived) q = q.eq("archived", false);
       if (a.tag) q = q.contains("tags", [String(a.tag).toLowerCase()]);
       if (a.project_id) q = q.eq("project_id", a.project_id);
       if (a.search) { const s = String(a.search).replace(/[%_,()]/g, " "); q = q.or(`title.ilike.%${s}%,body.ilike.%${s}%`); }
@@ -630,12 +631,13 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     name: "update_note",
-    description: "Change a notebook entry. Only the fields you send are changed.",
-    fields: { id: idOf("note"), ...optional(noteFields) },
+    description: "Change a notebook entry, or archive it (archived: true) or bring it back (archived: false). Only the fields you send are changed.",
+    fields: { id: idOf("note"), ...optional(noteFields), archived: bool("true moves the note to the archive list; false brings it back") },
     run: async (a) => {
       await find("notes", a.id, "note");
       const pid = await projectId(a);
-      const row = { ...pick(a, ["title", "body", "tags", "links", "image_url", "noted_on"]), ...(pid !== undefined ? { project_id: pid } : {}) };
+      const row = { ...pick(a, ["title", "body", "tags", "links", "image_url", "noted_on", "archived"]), ...(pid !== undefined ? { project_id: pid } : {}) };
+      if (a.archived === null) fail('"archived" must be true or false');
       if (!Object.keys(row).length) fail("Send at least one field to change.");
       const { data, error } = await adminDb().from("notes").update(row).eq("id", a.id).select();
       db(error, "save the note");
