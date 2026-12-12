@@ -6,10 +6,10 @@ const DAY = 86400000;
 const days = (a: string, b: string) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / DAY);
 // Same colours as the project tags elsewhere: Branded sky, Documentary green, Narrative dark.
 const KIND_COLOR: Record<Kind, { bar: string; text: string }> = {
-  client: { bar: "var(--sky)", text: "var(--dusk)" },
+  client: { bar: "var(--branded)", text: "#fff" },
   documentary: { bar: "var(--leaf)", text: "var(--dusk)" },
   narrative: { bar: "var(--dusk)", text: "#fff" },
-  architecture: { bar: "var(--saffron)", text: "var(--dusk)" },
+  architecture: { bar: "var(--arch)", text: "#fff" },
   venture: { bar: "#8b5fc7", text: "#fff" },
 };
 

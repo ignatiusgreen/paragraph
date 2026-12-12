@@ -141,7 +141,7 @@ export const projectOptions = (projects: Project[]) =>
   projects.map((p) => ({ value: p.id, label: p.title, group: KIND_LABEL[p.kind] }));
 
 /** Chip colour for a project tag, by the kind of project: Branded sky blue, Documentary green, Narrative dark. */
-export const KIND_CHIP: Record<Kind, string> = { client: "sky", documentary: "leaf", narrative: "dusk", architecture: "sun", venture: "violet" };
+export const KIND_CHIP: Record<Kind, string> = { client: "branded", documentary: "leaf", narrative: "dusk", architecture: "arch", venture: "violet" };
 
 /** Project choices for a to-do: Operations and Personal first, then the projects. */
 export const todoProjectOptions = (projects: Project[]) => [...Object.entries(TODO_LISTS).map(([value, l]) => ({ value, label: l.label })), ...projectOptions(projects)];

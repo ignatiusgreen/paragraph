@@ -865,3 +865,10 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .todo-col.notebook .col-head { border-bottom: 4px solid var(--forsythia); }
 .todo-col .col-head a { color: inherit; }
 @media (max-width: 900px) { .notebook-layout { grid-template-columns: minmax(0, 1fr); } .notebook-todos { position: static; } }
+
+/* Branded and Architecture tags: deeper blue and orange, so white text on them is easy to read. */
+:root { --branded: #256f92; --arch: #b4560a; }
+.chip.branded, .dark .chip.branded, .teal .chip.branded, .todo-col.personal .chip.branded { background: var(--branded); color: #fff; }
+.chip.arch, .dark .chip.arch, .teal .chip.arch, .todo-col.personal .chip.arch { background: var(--arch); color: #fff; }
+.todo-col.kind-client .col-head { border-bottom-color: var(--branded); }
+.todo-col.kind-architecture .col-head { border-bottom-color: var(--arch); }
