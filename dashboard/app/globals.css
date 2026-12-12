@@ -855,3 +855,13 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
   .navlink { padding: 0 12px; font-size: 13.5px; }
   .nav-sep { margin: 22px 9px; }
 }
+
+/* ---------- Notebook: its to-do list on the left, notes on the right ---------- */
+.notebook-layout { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.notebook-todos { display: block; position: sticky; top: 112px; }
+.notebook-todos .todo-col { padding: 16px 18px; }
+.notebook-notes { min-width: 0; }
+.notebook-notes .notes { columns: 2 280px; }
+.todo-col.notebook .col-head { border-bottom: 4px solid var(--forsythia); }
+.todo-col .col-head a { color: inherit; }
+@media (max-width: 900px) { .notebook-layout { grid-template-columns: minmax(0, 1fr); } .notebook-todos { position: static; } }

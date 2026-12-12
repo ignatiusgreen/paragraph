@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { loadPrivacy } from "@/lib/privacy";
-import { Card, Check, Empty, F, PageHead, projectOptions, RowForm } from "@/components/ui";
+import { Card, Check, Empty, F, PageHead, projectOptions, RowForm, TodoItem } from "@/components/ui";
 import { ImageField, LinksField, Modal, Submit, TodoCheck, ProjectPicker } from "@/components/client";
-import { syncNotebookNow } from "@/app/(app)/actions";
+import { saveRow, syncNotebookNow } from "@/app/(app)/actions";
 import { getNotes, getProjects, getTodos, getTz } from "@/lib/data";
 import { getGoogle, notebookDocUrl } from "@/lib/google";
 import { fmtDate, today } from "@/lib/format";
-import { KIND_PATH, NOTE_TAGS, type Note, type Project } from "@/lib/types";
+import { KIND_PATH, NOTEBOOK, NOTE_TAGS, type Note, type Project, type Todo } from "@/lib/types";
 
 function NoteFields({ note, projects, date, tags }: { note?: Note; projects: Project[]; date: string; tags: string[] }) {
   return (
@@ -44,6 +44,12 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
   const t = today(tz);
   const tags = [...new Set([...NOTE_TAGS, ...notes.flatMap((n) => n.tags)])];
   const list = tag ? notes.filter((n) => n.tags.includes(tag)) : notes;
+  // The Notebook's own to-do list: top-level creative ideas to research. The same to-dos show on the To-dos page.
+  const byDeadline = (a: Todo, b: Todo) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || a.created_at.localeCompare(b.created_at);
+  const mine = todos.filter((x) => !x.project_id && x.category === "notebook");
+  const ideas = mine.filter((x) => !x.done).sort(byDeadline);
+  const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
+  const ideasDone = mine.filter((x) => x.done && (x.done_at ?? "") >= weekAgo).sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? ""));
   return (
     <>
       <PageHead section="notebook" title="Notebook" sub={google
@@ -59,6 +65,29 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
         {tags.map((x) => <Link key={x} href={`/notebook?tag=${encodeURIComponent(x)}`} aria-current={tag === x}>{x} · {notes.filter((n) => n.tags.includes(x)).length}</Link>)}
       </nav>
 
+      <div className="notebook-layout">
+        <aside className="todo-grid notebook-todos" aria-label="Notebook to-dos">
+          <section className="col todo-col notebook">
+            <div className="col-head"><span>To-dos<span className="col-note"> · Ideas to research</span></span><span>{ideas.length}</span></div>
+            {ideas.map((x) => <div className="todo-card" key={x.id}><TodoItem todo={x} projects={projects} hideProject today={t} synced={!!google} /></div>)}
+            {!ideas.length ? <span className="tiny muted">Nothing here yet. Jot down an idea to look into.</span> : null}
+            <form action={saveRow} className="todo-add">
+              <input type="hidden" name="_table" value="todos" />
+              <input type="hidden" name="_bools" value="urgent" />
+              <input type="hidden" name="project_id" value={NOTEBOOK} />
+              <input name="title" required placeholder="+ Add an idea" aria-label="Add a to-do to the Notebook list" />
+            </form>
+            {ideasDone.length ? (
+              <div className="todo-done" role="group" aria-label={`Completed in the last 7 days: ${ideasDone.length}`}>
+                <span className="todo-done-head">Completed · last 7 days</span>
+                {ideasDone.slice(0, 3).map((x) => <div className="todo-card" key={x.id}><TodoItem todo={x} projects={projects} hideProject today={t} synced={!!google} /></div>)}
+                {ideasDone.length > 3 ? <Link className="tiny" href="/todos">{ideasDone.length - 3} more on the To-dos page</Link> : null}
+              </div>
+            ) : null}
+            <p className="tiny muted" style={{ margin: 0 }}>This list also appears on the <Link href="/todos">To-dos page</Link> as the Notebook panel.</p>
+          </section>
+        </aside>
+        <div className="notebook-notes">
       {list.length ? (
         <div className="notes">
           {list.map((n) => {
@@ -92,6 +121,8 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
           })}
         </div>
       ) : <Card><Empty>{tag ? `No notes tagged “${tag}” yet.` : "No notes yet. Start with “+ Note”."}</Empty></Card>}
+        </div>
+      </div>
     </>
   );
 }

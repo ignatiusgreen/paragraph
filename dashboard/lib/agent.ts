@@ -178,7 +178,7 @@ const todoFields: Fields = {
   urgent: bool("Mark as urgent"),
   remind_minutes: { type: "int", description: "Reminder this many minutes before the deadline (0, 30, 60, 1440 for a day, 2880, 10080 for a week)", min: 0, max: 40320 },
   ...PROJECT_REF,
-  category: choice(["newbiz", "operations", "personal"], "For to-dos not tied to a project: file under the New Biz, Operations or Personal column"),
+  category: choice(["newbiz", "operations", "personal", "notebook"], "For to-dos not tied to a project: file under the New Biz, Operations or Personal column, or the Notebook list (top-level creative ideas to research, also shown on the Notebook page)"),
   on_timeline: bool("true puts this to-do on a Gantt chart as a task bar (its project's timeline, or the Ops timeline for Operations to-dos); false takes it off"),
   timeline_start: date("First day of the bar (default: today)"),
   timeline_end: date("Last day of the bar (default: the deadline)"),
@@ -271,7 +271,7 @@ const TOOL_DEFS: ToolDef[] = [
     description: "List to-dos. By default only open ones.",
     fields: {
       include_done: bool("Include completed to-dos"), urgent_only: bool("Only urgent ones"), due_before: date("Only those due on or before this date"),
-      project_id: { type: "uuid", description: "Only this project" }, category: choice(["newbiz", "operations", "personal"], "Only this column"), limit: LIMIT,
+      project_id: { type: "uuid", description: "Only this project" }, category: choice(["newbiz", "operations", "personal", "notebook"], "Only this column"), limit: LIMIT,
     },
     run: async (a) => {
       let q = adminDb().from("todos").select("*").order("due_date", { nullsFirst: false }).order("created_at");

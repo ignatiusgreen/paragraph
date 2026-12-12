@@ -6,7 +6,7 @@ import { createProjectFromTodos, saveRow } from "@/app/(app)/actions";
 import { getProjects, getSettings, getTodos, getTz } from "@/lib/data";
 import { getGoogle } from "@/lib/google";
 import { addDays, today } from "@/lib/format";
-import { KIND_LABEL, NEWBIZ, OPERATIONS, PERSONAL, REMINDERS, type Kind, type Todo, KINDS } from "@/lib/types";
+import { KIND_LABEL, NEWBIZ, OPERATIONS, PERSONAL, REMINDERS, type Kind, type Todo, KINDS, NOTEBOOK } from "@/lib/types";
 
 type Column = { key: string; title: string; note?: string; tone?: string; todos: Todo[]; add: Record<string, string>; isNew?: boolean; done?: Todo[] };
 
@@ -39,6 +39,7 @@ export default async function Todos({ searchParams }: { searchParams: Promise<{ 
     { key: "general", title: "General", note: "No project", todos: rest.filter((x) => !x.project_id && !x.category), add: { project_id: "" } },
     { key: "newbiz", title: "New Biz", note: "Leads", tone: "newbiz", todos: rest.filter((x) => !x.project_id && x.category === "newbiz"), add: { project_id: NEWBIZ } },
     { key: "operations", title: "Operations", note: "Business", todos: rest.filter((x) => !x.project_id && x.category === "operations"), add: { project_id: OPERATIONS } },
+    { key: "notebook", title: "Notebook", note: "Ideas to research", tone: "notebook", todos: rest.filter((x) => !x.project_id && x.category === "notebook"), add: { project_id: NOTEBOOK } },
     { key: "personal", title: "Personal", tone: "personal", todos: rest.filter((x) => !x.project_id && x.category === "personal"), add: { project_id: PERSONAL } },
   ] as Column[]).map((c): Column => ({ ...c, done: c.key === "urgent" ? [] : recentIn(c.key) }))
     .filter((c) => c.todos.length || c.done?.length || ["urgent", "operations", "personal"].includes(c.key) || c.isNew);
@@ -117,7 +118,7 @@ export default async function Todos({ searchParams }: { searchParams: Promise<{ 
           {stack.map((c) => (
             <section className={`col todo-col${c.tone ? ` ${c.tone}` : ""}`} key={c.key} aria-label={`${c.title}: ${c.todos.length} to-do${c.todos.length === 1 ? "" : "s"}`}>
               <div className="col-head">
-                <span>{c.tone?.startsWith("kind-") ? <Link href={`/projects/${c.key}`} title="Open this project's page">{c.title}</Link> : c.title}{c.note ? <span className="col-note"> · {c.note}</span> : null}</span>
+                <span>{c.tone?.startsWith("kind-") ? <Link href={`/projects/${c.key}`} title="Open this project's page">{c.title}</Link> : c.key === "notebook" ? <Link href="/notebook" title="Open the Notebook">{c.title}</Link> : c.title}{c.note ? <span className="col-note"> · {c.note}</span> : null}</span>
                 <span>{c.todos.length}</span>
               </div>
               {[...c.todos].sort(byDeadline).map((x) => (
