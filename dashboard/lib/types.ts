@@ -21,6 +21,8 @@ export type Event = {
 export type Note = {
   id: string; title: string; body: string | null; tags: string[]; links: LinkItem[]; image_url: string | null;
   project_id: string | null; noted_on: string; created_at: string; archived?: boolean;
+  /** The formatted version of `body` (bold, colour, …), when the note has any formatting. */
+  body_html?: string | null;
 };
 export type Lead = {
   id: string; name: string; company: string | null; email: string | null; source: string | null; status: string;

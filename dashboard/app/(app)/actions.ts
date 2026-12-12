@@ -16,6 +16,7 @@ import { sameOrigin } from "@/lib/csrf";
 import { snapshotMetrics } from "@/lib/metrics";
 import { refreshBank } from "@/lib/simplefin";
 import { clearIntegration, hasServiceKey } from "@/lib/integrations";
+import { hasFormatting, noteHtmlToText, sanitizeNoteHtml } from "@/lib/rich-text";
 import { STAGES, TODO_LISTS, type Event, type Kind, type Todo } from "@/lib/types";
 
 async function guard() {
@@ -38,6 +39,8 @@ export async function saveRow(f: FormData) {
   const id = (f.get("_id") as string) || null;
   if (!TABLES[table]) throw new Error("Unknown table");
   const row = readForm(table, f);
+  // A note's text rewritten in a plain form replaces any formatted version of it.
+  if (table === "notes" && "body" in row) row.body_html = null;
   const tz = await getTz();
   let error: string | undefined, warning: string | undefined, savedId: string | null = id;
 
@@ -145,11 +148,14 @@ export async function moveProjectStage(id: string, stage: string): Promise<{ err
 }
 
 /** Typing straight into a note on the Notebook page: save its title and text. */
-export async function saveNoteText(id: string, title: string, body: string): Promise<{ error?: string }> {
+export async function saveNoteText(id: string, title: string, html: string): Promise<{ error?: string }> {
   const supabase = await guard();
   const clean = title.trim().slice(0, 500);
   if (!/^[0-9a-f-]{36}$/i.test(id) || !clean) return { error: "A note needs a title." };
-  const { error } = await supabase.from("notes").update({ title: clean, body: body.trim() ? body.slice(0, 100000) : null }).eq("id", id);
+  // Only the allowed formatting survives; the plain text is kept alongside for search, the Google Doc and the assistant.
+  const safe = sanitizeNoteHtml(html);
+  const text = noteHtmlToText(safe).slice(0, 100000);
+  const { error } = await supabase.from("notes").update({ title: clean, body: text || null, body_html: text && hasFormatting(safe) ? safe : null }).eq("id", id);
   if (error) return { error: error.message };
   notebookSoon();
   refresh();

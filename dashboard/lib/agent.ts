@@ -638,8 +638,10 @@ const TOOL_DEFS: ToolDef[] = [
       const pid = await projectId(a);
       const row = { ...pick(a, ["title", "body", "tags", "links", "image_url", "noted_on", "archived"]), ...(pid !== undefined ? { project_id: pid } : {}) };
       if (a.archived === null) fail('"archived" must be true or false');
+      // Text set through the API is plain: it replaces any formatted version typed in the app.
+      const patch: Record<string, unknown> = "body" in row ? { ...row, body_html: null } : row;
       if (!Object.keys(row).length) fail("Send at least one field to change.");
-      const { data, error } = await adminDb().from("notes").update(row).eq("id", a.id).select();
+      const { data, error } = await adminDb().from("notes").update(patch).eq("id", a.id).select();
       db(error, "save the note");
       try { await syncNotebook(); } catch { /* the Google Doc catches up on the next sync */ }
       return data?.[0];

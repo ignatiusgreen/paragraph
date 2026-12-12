@@ -114,7 +114,7 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
               <article className="note" key={n.id}>
                 {n.image_url ? <div className="art" style={{ backgroundImage: `url("${n.image_url}")` }} /> : null}
                 <div className="body">
-                  <NoteEditor id={n.id} date={fmtDate(n.noted_on, "weekday")} title={n.title} body={n.body} actions={
+                  <NoteEditor id={n.id} date={fmtDate(n.noted_on, "weekday")} title={n.title} body={n.body} html={n.body_html ?? null} actions={
                     <>
                       <form action={archiveNote}>
                         <input type="hidden" name="id" value={n.id} /><input type="hidden" name="archived" value="true" />

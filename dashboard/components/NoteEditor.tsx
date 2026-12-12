@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { saveNoteText } from "@/app/(app)/actions";
+import { noteHtmlToText, sanitizeNoteHtml, textToNoteHtml } from "@/lib/rich-text";
 
 const Pencil = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -8,42 +9,92 @@ const Pencil = () => (
   </svg>
 );
 
+/** Text colours on offer: the default ink first, then the site's own colours in shades dark enough to read on white. */
+const COLORS = [
+  { name: "Default", value: "#041b21" }, { name: "Teal", value: "#04656b" }, { name: "Blue", value: "#256f92" }, { name: "Green", value: "#3f7d45" },
+  { name: "Orange", value: "#b4560a" }, { name: "Red", value: "#b3261e" }, { name: "Purple", value: "#8b5fc7" }, { name: "Grey", value: "#55676b" },
+];
+const STYLES = [
+  { cmd: "bold", label: "Bold", keys: "⌘B", glyph: <b>B</b> }, { cmd: "italic", label: "Italic", keys: "⌘I", glyph: <i>I</i> },
+  { cmd: "underline", label: "Underline", keys: "⌘U", glyph: <u>U</u> }, { cmd: "strikeThrough", label: "Strikethrough", keys: "⌘⇧X", glyph: <s>S</s> },
+];
+
 /**
- * A note's heading row, title and body. The pencil turns the title and body into text boxes right on the card;
- * the other buttons (archive, settings) are passed in and sit beside it.
+ * A note's heading row, title and text. The pencil makes the title and text editable right on the card, with the
+ * usual shortcuts for bold, italic, underline and strikethrough, and a row of text colours. The other buttons
+ * (archive, settings) are passed in and sit beside the pencil.
  */
-export function NoteEditor({ id, date, title, body, actions }: { id: string; date: string; title: string; body: string | null; actions: React.ReactNode }) {
+export function NoteEditor({ id, date, title, body, html, actions }: { id: string; date: string; title: string; body: string | null; html: string | null; actions: React.ReactNode }) {
+  const from = (b: string | null, h: string | null) => ({ title, html: h ? sanitizeNoteHtml(h) : textToNoteHtml(b ?? "") });
   const [editing, setEditing] = useState(false);
-  const [shown, setShown] = useState({ title, body: body ?? "" });
-  const [draft, setDraft] = useState(shown);
+  const [shown, setShown] = useState(() => from(body, html));
+  const [draftTitle, setDraftTitle] = useState(title);
+  const [active, setActive] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
   const [saving, start] = useTransition();
-  const area = useRef<HTMLTextAreaElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const pencil = useRef<HTMLButtonElement>(null);
 
   // Follow changes saved elsewhere (the settings window, another device) when not in the middle of typing.
-  useEffect(() => { if (!editing) setShown({ title, body: body ?? "" }); }, [title, body, editing]);
-  // The body box grows with what is typed.
-  const fit = () => { const el = area.current; if (el) { el.style.height = "auto"; el.style.height = `${el.scrollHeight + 2}px`; } };
-  useLayoutEffect(() => { if (editing) fit(); }, [editing, draft.body]);
+  useEffect(() => { if (!editing) setShown(from(body, html)); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [title, body, html, editing]);
 
-  const open = () => { setDraft(shown); setError(""); setEditing(true); setTimeout(() => { const el = area.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); };
+  const open = () => {
+    setDraftTitle(shown.title); setError(""); setEditing(true);
+    setTimeout(() => {
+      const el = box.current;
+      if (!el) return;
+      el.innerHTML = shown.html;
+      // New lines become <div> blocks in every browser, and formatting is written as plain tags.
+      try { document.execCommand("defaultParagraphSeparator", false, "div"); document.execCommand("styleWithCSS", false, "false"); } catch { /* not supported: the defaults are fine */ }
+      el.focus();
+      const range = document.createRange(); range.selectNodeContents(el); range.collapse(false);
+      const sel = window.getSelection(); sel?.removeAllRanges(); sel?.addRange(range);
+    }, 0);
+  };
   const cancel = () => { setEditing(false); setError(""); setTimeout(() => pencil.current?.focus(), 0); };
   const save = () => {
-    const next = { title: draft.title.trim(), body: draft.body.replace(/\s+$/, "") };
+    const next = { title: draftTitle.trim(), html: sanitizeNoteHtml(box.current?.innerHTML ?? "") };
     if (!next.title) return setError("A note needs a title.");
-    if (next.title === shown.title && next.body === shown.body) return cancel();
+    if (next.title === shown.title && next.html === shown.html) return cancel();
     start(async () => {
-      const res = await saveNoteText(id, next.title, next.body).catch((e) => ({ error: (e as Error).message }));
+      const res = await saveNoteText(id, next.title, next.html).catch((e) => ({ error: (e as Error).message }));
       if (res.error) return setError(`Couldn't save: ${res.error}`);
       setShown(next); setEditing(false); setError("");
       setTimeout(() => pencil.current?.focus(), 0);
     });
   };
-  const keys = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") { e.preventDefault(); cancel(); }
-    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); }
+
+  /** Which styles apply where the cursor is, so the toolbar buttons can show as pressed. */
+  const readState = () => {
+    const state: Record<string, boolean> = {};
+    for (const s of STYLES) { try { state[s.cmd] = document.queryCommandState(s.cmd); } catch { state[s.cmd] = false; } }
+    setActive(state);
   };
+  const run = (cmd: string, value?: string) => {
+    box.current?.focus();
+    try { document.execCommand(cmd, false, value); } catch { /* the browser doesn't support this command */ }
+    readState();
+  };
+  const keys = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") { e.preventDefault(); return cancel(); }
+    const mod = e.metaKey || e.ctrlKey;
+    if (!mod) return;
+    const k = e.key.toLowerCase();
+    if (k === "enter") { e.preventDefault(); return save(); }
+    if (e.target !== box.current) return;
+    const cmd = e.shiftKey ? (k === "x" ? "strikeThrough" : null) : k === "b" ? "bold" : k === "i" ? "italic" : k === "u" ? "underline" : null;
+    if (cmd) { e.preventDefault(); run(cmd); }
+  };
+  /** Pasted text arrives as plain text, so formatting from other sites and apps doesn't come along. */
+  const paste = (e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const text = e.clipboardData.getData("text/plain");
+    if (!document.execCommand("insertText", false, text)) {
+      const sel = window.getSelection();
+      if (sel?.rangeCount) { sel.deleteFromDocument(); sel.getRangeAt(0).insertNode(document.createTextNode(text)); sel.collapseToEnd(); }
+    }
+  };
+  const hold = (e: React.MouseEvent) => e.preventDefault(); // keep the text selection when a toolbar button is pressed
 
   return (
     <>
@@ -56,8 +107,20 @@ export function NoteEditor({ id, date, title, body, actions }: { id: string; dat
       </div>
       {editing ? (
         <div className="note-edit" onKeyDown={keys}>
-          <input className="note-edit-title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} aria-label="Note title" maxLength={500} />
-          <textarea ref={area} className="note-edit-body" value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} aria-label="Note text" rows={4} placeholder="Write here…" />
+          <input className="note-edit-title" value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} aria-label="Note title" maxLength={500} />
+          <div className="note-tools" role="toolbar" aria-label="Text formatting">
+            {STYLES.map((s) => (
+              <button key={s.cmd} type="button" className="note-tool" aria-label={s.label} title={`${s.label} (${s.keys})`} aria-pressed={!!active[s.cmd]} onMouseDown={hold} onClick={() => run(s.cmd)}>{s.glyph}</button>
+            ))}
+            <span className="note-tools-sep" aria-hidden="true" />
+            {COLORS.map((c) => (
+              <button key={c.value} type="button" className="note-swatch" aria-label={`Text colour: ${c.name}`} title={`${c.name} text`} style={{ background: c.value }} onMouseDown={hold} onClick={() => run("foreColor", c.value)} />
+            ))}
+            <span className="note-tools-sep" aria-hidden="true" />
+            <button type="button" className="note-tool wide" title="Remove formatting from the selected text" onMouseDown={hold} onClick={() => run("removeFormat")}>Clear</button>
+          </div>
+          <div ref={box} className="note-edit-body note-rich" contentEditable role="textbox" aria-multiline="true" aria-label="Note text" suppressContentEditableWarning
+            onPaste={paste} onKeyUp={readState} onMouseUp={readState} onFocus={readState} />
           {error ? <span className="small" role="alert" style={{ color: "var(--danger)" }}>{error}</span> : null}
           <div className="row" style={{ gap: 8 }}>
             <button type="button" className="btn sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save"}</button>
@@ -68,7 +131,7 @@ export function NoteEditor({ id, date, title, body, actions }: { id: string; dat
       ) : (
         <>
           <h3>{shown.title}</h3>
-          {shown.body ? <p>{shown.body}</p> : null}
+          {noteHtmlToText(shown.html) ? <div className="note-rich" dangerouslySetInnerHTML={{ __html: shown.html }} /> : null}
         </>
       )}
     </>
