@@ -872,3 +872,16 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .chip.arch, .dark .chip.arch, .teal .chip.arch, .todo-col.personal .chip.arch { background: var(--arch); color: #fff; }
 .todo-col.kind-client .col-head { border-bottom-color: var(--branded); }
 .todo-col.kind-architecture .col-head { border-bottom-color: var(--arch); }
+
+/* ---------- Notes: icon buttons and typing straight onto the card ---------- */
+.note-top { align-items: center; }
+.note-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+.note-actions form { margin: 0; display: flex; }
+.iconbtn { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; background: none; border: 1px solid transparent; color: var(--muted); cursor: pointer; }
+.iconbtn:hover, .iconbtn:focus-visible { color: var(--dusk); border-color: var(--line-strong); }
+.iconbtn[aria-pressed="true"] { background: var(--dusk); color: #fff; border-color: var(--dusk); }
+.note-edit { display: flex; flex-direction: column; gap: 8px; }
+.note-edit-title { font: 400 26px/1.1 var(--serif); letter-spacing: -0.01em; padding: 6px 8px; min-height: 0; border: 1px solid var(--line-strong); width: 100%; }
+.note-edit-body { font-size: 14px; line-height: 1.5; padding: 8px; border: 1px solid var(--line-strong); width: 100%; resize: none; overflow: hidden; min-height: 96px; }
+.note-edit-title:focus, .note-edit-body:focus { outline: 2px solid var(--teal); outline-offset: 0; }
+@media (max-width: 720px) { .iconbtn { width: 42px; height: 42px; } .note-edit-title { font-size: 30px; } .note-edit-body { font-size: 16.5px; } }

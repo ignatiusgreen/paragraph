@@ -144,6 +144,18 @@ export async function moveProjectStage(id: string, stage: string): Promise<{ err
   return {};
 }
 
+/** Typing straight into a note on the Notebook page: save its title and text. */
+export async function saveNoteText(id: string, title: string, body: string): Promise<{ error?: string }> {
+  const supabase = await guard();
+  const clean = title.trim().slice(0, 500);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !clean) return { error: "A note needs a title." };
+  const { error } = await supabase.from("notes").update({ title: clean, body: body.trim() ? body.slice(0, 100000) : null }).eq("id", id);
+  if (error) return { error: error.message };
+  notebookSoon();
+  refresh();
+  return {};
+}
+
 /** Archive a note (it moves to the list at the bottom of the Notebook) or bring it back. */
 export async function archiveNote(f: FormData) {
   const supabase = await guard();

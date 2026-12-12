@@ -3,16 +3,30 @@ import { loadPrivacy } from "@/lib/privacy";
 import { Card, Check, Empty, F, PageHead, projectOptions, RowForm, TodoItem } from "@/components/ui";
 import { ImageField, LinksField, Modal, Submit, TodoCheck, ProjectPicker } from "@/components/client";
 import { archiveNote, saveRow, syncNotebookNow } from "@/app/(app)/actions";
+import { NoteEditor } from "@/components/NoteEditor";
 import { getNotes, getProjects, getTodos, getTz } from "@/lib/data";
 import { getGoogle, notebookDocUrl } from "@/lib/google";
 import { fmtDate, today } from "@/lib/format";
 import { KIND_PATH, NOTEBOOK, NOTE_TAGS, type Note, type Project, type Todo } from "@/lib/types";
 
-function NoteFields({ note, projects, date, tags }: { note?: Note; projects: Project[]; date: string; tags: string[] }) {
+const icon = { viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+const GearIcon = () => (
+  <svg {...icon}><circle cx="12" cy="12" r="3.2" /><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z" /></svg>
+);
+const ArchiveIcon = () => (
+  <svg {...icon}><rect x="3" y="4" width="18" height="5" /><path d="M5 9v11h14V9" /><path d="M10 13h4" /></svg>
+);
+
+/** The note form. With `settingsOnly` the title and text are left out: those are typed straight onto the note. */
+function NoteFields({ note, projects, date, tags, settingsOnly }: { note?: Note; projects: Project[]; date: string; tags: string[]; settingsOnly?: boolean }) {
   return (
     <div className="fgrid">
-      <F label="Title" name="title" defaultValue={note?.title} required full />
-      <F label="Body" name="body" type="textarea" defaultValue={note?.body} full rows={7} />
+      {settingsOnly ? null : (
+        <>
+          <F label="Title" name="title" defaultValue={note?.title} required full />
+          <F label="Body" name="body" type="textarea" defaultValue={note?.body} full rows={7} />
+        </>
+      )}
       <div className="field full">
         <span className="label">Tags</span>
         <input type="hidden" name="_tags" value="1" />
@@ -100,20 +114,17 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
               <article className="note" key={n.id}>
                 {n.image_url ? <div className="art" style={{ backgroundImage: `url("${n.image_url}")` }} /> : null}
                 <div className="body">
-                  <div className="row between">
-                    <span className="eyebrow">{fmtDate(n.noted_on, "weekday")}</span>
-                    <span className="row" style={{ gap: 12, flexWrap: "nowrap" }}>
+                  <NoteEditor id={n.id} date={fmtDate(n.noted_on, "weekday")} title={n.title} body={n.body} actions={
+                    <>
                       <form action={archiveNote}>
                         <input type="hidden" name="id" value={n.id} /><input type="hidden" name="archived" value="true" />
-                        <button type="submit" className="linklike small" aria-label={`Archive ${n.title}`}>Archive</button>
+                        <button type="submit" className="iconbtn" aria-label={`Archive ${n.title}`} title="Archive"><ArchiveIcon /></button>
                       </form>
-                      <Modal label="Edit" title="Edit note" className="linklike small" ariaLabel={`Edit ${n.title}`}>
-                        <RowForm table="notes" id={n.id} what="this note"><NoteFields note={n} projects={projects} date={t} tags={tags} /></RowForm>
+                      <Modal label={<GearIcon />} title="Note settings" className="iconbtn" ariaLabel={`Settings for ${n.title}: tags, date, project, links, image, to-do`}>
+                        <RowForm table="notes" id={n.id} what="this note"><NoteFields note={n} projects={projects} date={t} tags={tags} settingsOnly /></RowForm>
                       </Modal>
-                    </span>
-                  </div>
-                  <h3>{n.title}</h3>
-                  {n.body ? <p>{n.body}</p> : null}
+                    </>
+                  } />
                   {n.links?.length ? <div className="row" style={{ gap: 6 }}>{n.links.map((l, i) => <a key={i} className="chip sky" href={l.url} target="_blank" rel="noreferrer">{l.label || new URL(l.url).hostname.replace(/^www\./, "")} ↗</a>)}</div> : null}
                   {linked.length ? (
                     <div className="list" style={{ marginTop: 4 }}>
