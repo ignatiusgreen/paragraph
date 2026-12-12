@@ -244,7 +244,7 @@
     var p=r.project_id&&projOf(r.project_id);
     var row=h('div',{class:'row'},[
       r.kind==='review'?h('span',{class:'pill',text:r.open+' open · '+r.done+' resolved'}):null,
-      r.status==='closed'?h('span',{class:'pill r',text:'Closed'}):null,
+      (r.active_links===0?h('span',{class:'pill r',text:'Closed'}):null),
       r.request_status==='pending'?h('span',{class:'pill y',text:'Wants to leave notes'}):null]);
     return h('div',{class:'card',onclick:function(){openDetail(r.id);}},[thumb(r),h('div',{class:'meta'},[h('b',{text:r.title}),h('small',{text:[r.client,p&&p.name,'created '+ago(r.created_at)].filter(Boolean).join(' · ')}),row])]);
   }
@@ -581,14 +581,14 @@
     var scroll=cur&&cur.firstChild?cur.firstChild.scrollTop:0;
     var p=r.project_id&&projOf(r.project_id);
     var head=h('div',{class:'dh'},[thumb(r),h('div',{style:'min-width:0'},[h('h3',{text:r.title}),h('div',{class:'msg',text:[r.client,p&&p.name,r.label].filter(Boolean).join(' · ')||'No project'}),r.recipient?h('div',{class:'msg',text:'Link name: '+r.recipient}):null,
-      h('div',{style:'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap'},[h('span',{class:'pill '+(r.kind==='review'?'y':''),text:r.kind==='review'?'Review':'Presentation'}),h('span',{class:'pill '+(r.status==='open'?'o':'r'),text:r.status==='open'?'Open':'Closed'})])])]);
+      h('div',{style:'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap'},[h('span',{class:'pill '+(r.kind==='review'?'y':''),text:r.kind==='review'?'Review':'Presentation'}),h('span',{class:'pill '+(r.active_links===0?'r':'o'),text:r.active_links===0?'Closed':'Open'})])])]);
     var inp=h('input',{class:'field',readonly:true,value:linkFor(r)});inp.addEventListener('focus',function(){inp.select();});
     var cp=h('button',{class:'btn pri',type:'button',text:'Copy link'});cp.addEventListener('click',function(){copy(linkFor(r),cp);});
     var lr=h('div',{class:'linkrow'},[inp,cp,h('a',{class:'btn ghost',href:linkFor(r),target:'_blank',rel:'noopener',text:'Open'})]);
     var ac=h('div',{class:'acts'});
     function act(label,fn,cls){ac.appendChild(h('button',{class:'btn ghost sm '+(cls||''),type:'button',text:label,onclick:fn}));}
     act(r.kind==='review'?'Switch to presentation':'Switch to review (notes on)',function(){call('POST',{action:'update',id:r.id,kind:r.kind==='review'?'presentation':'review'}).then(function(){return refresh(r.id);});});
-    act(r.status==='open'?'Close':'Reopen',function(){if(!confirm((r.status==='open'?'Close ':'Reopen ')+'“'+r.title+'”'+(r.label?' ('+r.label+')':'')+'? This is the main link for this video'+(r.status==='open'?'; viewers will see it as closed.':'.')))return;call('POST',{action:'update',id:r.id,status:r.status==='open'?'closed':'open'}).then(function(){return refresh(r.id);});});
+    act(r.status==='open'?(r.kind==='presentation'?'Turn off main link':'Close'):(r.kind==='presentation'?'Turn on main link':'Reopen'),function(){if(!confirm((r.status==='open'?'Turn off ':'Turn on ')+'the main link for “'+r.title+'”'+(r.label?' ('+r.label+')':'')+'? Other links for this video are not affected.'))return;call('POST',{action:'update',id:r.id,status:r.status==='open'?'closed':'open'}).then(function(){return refresh(r.id);});});
     act('Move to project…',function(){moveDlg(r);});
     act('Rename',function(){var v=prompt('Title:',r.title);if(v&&v!==r.title)call('POST',{action:'update',id:r.id,title:v}).then(function(){return refresh(r.id);}).catch(function(e){alert(e.message);});});
     act('Link name',function(){var v=prompt('Link name for your analytics (viewers never see it):',r.recipient||'');if(v!==null)call('POST',{action:'update',id:r.id,recipient:v}).then(function(){return refresh(r.id);});});

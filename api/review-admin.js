@@ -99,8 +99,10 @@ module.exports = async function handler(req, res) {
       const stat = {};
       notes.forEach((n) => { const s = stat[n.review_id] || (stat[n.review_id] = { open: 0, done: 0 }); if (!n.parent_id) { if (n.resolved) s.done++; else s.open++; } });
       const nlinks = {}; reviews.forEach((r) => { if (r.source_id) nlinks[r.source_id] = (nlinks[r.source_id] || 0) + 1; });
+      const live = {}; const nowT = Date.now();
+      reviews.forEach((r) => { if (r.status === 'open' && !(r.expires_at && new Date(r.expires_at).getTime() <= nowT)) { const k = r.source_id || r.id; live[k] = (live[k] || 0) + 1; } });
       reviews = reviews.filter((r) => !r.source_id);   // tracked copies live inside their video's detail panel
-      return send(res, 200, { projects, reviews: reviews.map((r) => Object.assign(r, { links: nlinks[r.id] || 0, open: (stat[r.id] || {}).open || 0, done: (stat[r.id] || {}).done || 0 })) });
+      return send(res, 200, { projects, reviews: reviews.map((r) => Object.assign(r, { links: nlinks[r.id] || 0, active_links: live[r.id] || 0, open: (stat[r.id] || {}).open || 0, done: (stat[r.id] || {}).done || 0 })) });
     }
 
     if (req.method === 'POST') {
