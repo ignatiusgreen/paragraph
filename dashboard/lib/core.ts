@@ -180,3 +180,33 @@ export async function leadToPayment(
   const { data: updated } = await sb.from("leads").update({ status: "won" }).eq("id", leadId).select();
   return { payment: payments[0], payments, lead: (updated?.[0] as Lead | undefined) ?? lead };
 }
+
+/**
+ * A lead has been awarded: it becomes a project in the section it is tagged for, and the lead is marked won and
+ * linked to that project. Branded and Architecture work starts past bidding; other kinds start in their first stage.
+ * If the lead has a value and a payment date, the money is listed under "not yet invoiced" against the new project,
+ * so it stays in the cash flow projection as confirmed.
+ */
+export async function awardLead(
+  sb: SupabaseClient, leadId: string, opts: { kind?: Kind | null; title?: string | null; today: string },
+): Promise<{ project: Project | null; payments?: ExpectedPayment[]; lead?: Lead; error?: string; warning?: string }> {
+  const { data } = await sb.from("leads").select("*").eq("id", leadId).maybeSingle();
+  const lead = data as Lead | null;
+  if (!lead) return { project: null, error: "That lead wasn't found." };
+  if (lead.project_id) return { project: null, error: "That lead has already been awarded and has a project." };
+  const kind = (opts.kind || lead.kind) as Kind | undefined;
+  if (!kind || !STAGES[kind]) return { project: null, error: "Choose which section the project belongs in (Branded, Documentary, Narrative…)." };
+  const title = (opts.title ?? "").trim() || lead.company || lead.name;
+  const stage = kind === "client" ? "in_production" : kind === "architecture" ? "construction" : firstStage(kind);
+  const notes = [lead.notes, `From New Biz lead: ${[lead.name, lead.company, lead.email].filter(Boolean).join(", ")}${lead.source ? ` (${lead.source})` : ""}`].filter(Boolean).join("\n\n");
+  const made = await createProject(sb, { title, kind, stage, notes, ...(kind === "client" && lead.est_value != null ? { budget: Number(lead.est_value) } : {}) });
+  if (!made.row) return { project: null, error: made.error };
+  let payments: ExpectedPayment[] | undefined, warning: string | undefined;
+  if (lead.est_value != null && Number(lead.est_value) > 0 && (lead.paid_on || lead.paid_on_2 || lead.project_end)) {
+    const r = await leadToPayment(sb, leadId, { project_id: made.row.id, label: title, today: opts.today });
+    payments = r.payments;
+    if (r.error) warning = `The project was created, but the money couldn't be listed under Not yet invoiced: ${r.error}`;
+  }
+  const { data: updated } = await sb.from("leads").update({ status: "won", project_id: made.row.id, kind }).eq("id", leadId).select();
+  return { project: made.row, payments, lead: (updated?.[0] as Lead | undefined) ?? lead, warning };
+}

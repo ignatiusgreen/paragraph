@@ -1,13 +1,14 @@
+import Link from "next/link";
 import { Card, Check, Empty, F, PageHead, RowForm, LeadToInvoice } from "@/components/ui";
 import { loadPrivacy } from "@/lib/privacy";
 import { Modal, Submit } from "@/components/client";
 import { Spark } from "@/components/charts";
-import { importContacts, moveLeadToInvoice, snapshotMetricsNow } from "@/app/(app)/actions";
+import { awardLeadNow, importContacts, moveLeadToInvoice, snapshotMetricsNow } from "@/app/(app)/actions";
 import { getProjects, getTodos, getTz, rows } from "@/lib/data";
 import { instagramConfigured, vimeoConfigured } from "@/lib/metrics";
 import { LEAD_ODDS } from "@/lib/finance";
 import { fmtDate, label, money, num, relDay, today } from "@/lib/format";
-import type { Contact, Gift, Lead, Metric } from "@/lib/types";
+import { KIND_LABEL, KINDS, type Contact, type Gift, type Lead, type Metric } from "@/lib/types";
 
 const STATUSES = ["lead", "contacted", "meeting", "proposal", "won", "lost"].map((v) => ({ value: v, label: label(v) }));
 const CHANNELS = [
@@ -24,6 +25,7 @@ function LeadFields({ lead }: { lead?: Lead }) {
     <div className="fgrid">
       <F label="Name" name="name" defaultValue={lead?.name} required /><F label="Company" name="company" defaultValue={lead?.company} />
       <F label="Email" name="email" type="email" defaultValue={lead?.email} /><F label="Where it came from" name="source" defaultValue={lead?.source} placeholder="Referral, festival, cold outreach…" />
+      <F label="Category (where the project goes if awarded)" name="kind" options={KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))} blank="Not set" defaultValue={lead?.kind} />
       <F label="Status" name="status" options={STATUSES} defaultValue={lead?.status ?? "lead"} /><F label="Estimated value" name="est_value" type="number" defaultValue={lead?.est_value} />
       <F label="Next step (becomes a to-do)" name="next_step" defaultValue={lead?.next_step} /><F label="By" name="next_on" type="date" defaultValue={lead?.next_on} />
       <div className="full eyebrow" style={{ marginTop: 6 }}>Projection (counts in Finance’s cash flow when the odds are 70% or more)</div>
@@ -73,12 +75,32 @@ export default async function BizDev() {
                       <Modal label={<span className="rowtitle"><strong>{l.name}</strong></span>} title={l.name} className="rowbtn" ariaLabel={`Edit ${l.name}`}>
                         <RowForm table="leads" id={l.id} what="this lead"><LeadFields lead={l} /></RowForm>
                       </Modal>
-                      {l.status === "lost" ? null : (
+                      {l.project_id ? <Link className="chip leaf" href={`/projects/${l.project_id}`} style={{ marginTop: 4 }}>Awarded · open project</Link> : ["won", "lost"].includes(l.status) ? null : l.kind ? (
+                        // Tagged with a category: one click makes the project there.
+                        <form action={awardLeadNow} className="lead-award">
+                          <input type="hidden" name="lead_id" value={l.id} />
+                          <Submit className="btn sm">Awarded</Submit>
+                          <span className="tiny muted">becomes a {KIND_LABEL[l.kind]} project</span>
+                        </form>
+                      ) : (
+                        <Modal label="Awarded" title={`${l.name}: awarded`} className="btn sm lead-award-btn" ariaLabel={`Mark ${l.name} as awarded`}>
+                          <form action={awardLeadNow} className="stack">
+                            <input type="hidden" name="lead_id" value={l.id} />
+                            <p className="small muted">This lead has no category yet. Choose where the project belongs; the lead is then marked won and becomes a project there.</p>
+                            <div className="fgrid">
+                              <F label="Category" name="kind" options={KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))} required defaultValue="client" />
+                              <F label="Project name" name="title" defaultValue={l.company || l.name} required />
+                            </div>
+                            <div className="form-foot"><span /><Submit>Create project</Submit></div>
+                          </form>
+                        </Modal>
+                      )}
+                      {l.status === "lost" || l.project_id ? null : (
                         <Modal label="Move to Not yet invoiced" title={`${l.name}: move to Not yet invoiced`} className="linklike tiny" ariaLabel={`Move ${l.name} to Not yet invoiced`}>
                           <LeadToInvoice lead={l} projects={projects} action={moveLeadToInvoice} />
                         </Modal>
                       )}
-                      <div className="tiny muted">{[l.company, l.email].filter(Boolean).join(" · ")}</div>
+                      <div className="tiny muted">{[l.kind ? KIND_LABEL[l.kind] : null, l.company, l.email].filter(Boolean).join(" · ")}</div>
                     </td>
                     <td><span className={`chip${l.status === "won" ? " leaf" : l.status === "lost" ? "" : l.status === "proposal" ? " sun" : " sky"}`}>{label(l.status)}</span></td>
                     <td>{l.next_step ?? <span className="muted">—</span>}{onList.has(l.id) ? <a className="chip sun" href="/todos" style={{ marginLeft: 8 }} title="This next step is on your to-do list">To-do</a> : null}{l.next_on ? <div className={`tiny${l.next_on < t && open.includes(l) ? "" : " muted"}`}>{l.next_on < t && open.includes(l) ? "Overdue · " : ""}{relDay(l.next_on, t)}</div> : null}</td>

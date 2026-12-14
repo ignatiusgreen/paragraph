@@ -912,3 +912,7 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .note-archive .rowbtn, .note-archive .linklike { color: inherit; }
 .note-archive .rowtitle { font-weight: 500; }
 .note-archive form { margin: 0; flex: none; }
+
+/* New Biz: the Awarded button on a lead */
+.lead-award { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; }
+.lead-award-btn { margin: 6px 0 2px; }

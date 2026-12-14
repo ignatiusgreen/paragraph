@@ -8,7 +8,7 @@ import { db } from "@/lib/supabase/server";
 import { adminDb } from "@/lib/supabase/admin";
 import { getMe, getTz } from "@/lib/data";
 import { readForm, TABLES } from "@/lib/schema";
-import { removeEvent, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar, createProject as createProjectRow, removeLead, leadToPayment } from "@/lib/core";
+import { removeEvent, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar, createProject as createProjectRow, removeLead, leadToPayment, awardLead } from "@/lib/core";
 import { today } from "@/lib/format";
 import { pullCalendar, syncNotebook } from "@/lib/google";
 import { disconnectMessage, disconnectQbo, syncQbo } from "@/lib/qbo";
@@ -17,7 +17,7 @@ import { snapshotMetrics } from "@/lib/metrics";
 import { refreshBank } from "@/lib/simplefin";
 import { clearIntegration, hasServiceKey } from "@/lib/integrations";
 import { hasFormatting, noteHtmlToText, sanitizeNoteHtml } from "@/lib/rich-text";
-import { STAGES, TODO_LISTS, type Event, type Kind, type Todo } from "@/lib/types";
+import { KIND_LABEL, STAGES, TODO_LISTS, type Event, type Kind, type Todo } from "@/lib/types";
 
 async function guard() {
   const me = await getMe();
@@ -94,6 +94,16 @@ export async function saveRow(f: FormData) {
   if (error) await flash(`Couldn't save: ${error}`);
   else if (warning) await flash(warning);
   refresh();
+}
+
+/** "Awarded" on a lead: it becomes a project in the section it is tagged for, and the lead is marked won. */
+export async function awardLeadNow(f: FormData) {
+  const supabase = await guard();
+  const r = await awardLead(supabase, String(f.get("lead_id")), { kind: (String(f.get("kind") ?? "") || null) as Kind | null, title: String(f.get("title") ?? ""), today: today(await getTz()) });
+  if (!r.project) { await flash(`Couldn't award the lead: ${r.error}`); return refresh(); }
+  await flash(r.warning ?? `${r.project.title} is now a ${KIND_LABEL[r.project.kind]} project.${r.payments?.length ? " Its money is listed under Not yet invoiced in Finance." : ""}`);
+  refresh();
+  redirect(`/projects/${r.project.id}`);
 }
 
 /** "Move to Not yet invoiced" on a lead: the lead is marked won and its money becomes a confirmed amount in Finance. */

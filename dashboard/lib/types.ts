@@ -28,6 +28,8 @@ export type Lead = {
   id: string; name: string; company: string | null; email: string | null; source: string | null; status: string;
   est_value: number | null; next_step: string | null; next_on: string | null; notes: string | null;
   project_start?: string | null; project_end?: string | null; paid_on?: string | null; paid_on_2?: string | null; probability?: number | null;
+  /** The section the work would belong to, and the project the lead became once awarded. */
+  kind?: Kind | null; project_id?: string | null;
 };
 /** Money still to come from a current project that hasn't been invoiced yet. */
 export type ExpectedPayment = { id: string; project_id: string | null; label: string; amount: number; expected_on: string; notes: string | null };

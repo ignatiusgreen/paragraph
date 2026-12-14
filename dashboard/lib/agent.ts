@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "./supabase/admin";
 import { hasServiceKey } from "./integrations";
-import { createProject, leadToPayment, removeEvent, removeLead, removeProjectFile, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar } from "./core";
+import { awardLead, createProject, leadToPayment, removeEvent, removeLead, removeProjectFile, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar } from "./core";
 import { pullCalendar, syncNotebook, driveFolderUrl } from "./google";
 import { syncQbo } from "./qbo";
 import { snapshotMetrics } from "./metrics";
@@ -680,6 +680,7 @@ const TOOL_DEFS: ToolDef[] = [
       name: text("Person's name", { required: true, maxLength: 300 }), company: text("Company", { maxLength: 300 }), email: text("Email", { maxLength: 300 }), source: text("Where the lead came from", { maxLength: 300 }),
       status: choice(["lead", "contacted", "meeting", "proposal", "won", "lost"], "Status (default: lead)", { notNull: true }), est_value: num("Estimated value"),
       next_step: text("Next step. It becomes a to-do under New Biz; clearing it removes that to-do", { maxLength: 500 }), next_on: date("When the next step is due"), notes: text("Notes"),
+      kind: choice(KIND_NAMES, "Category: the section the project goes in if the lead is awarded"),
       project_start: date("When the project would start (feeds the cash flow projection)"), project_end: date("When the project would end"),
       paid_on: date("Payment one: when the first payment is expected (usually half up front)"),
       paid_on_2: date("Payment two: when the second payment is expected (usually half on delivery). With both dates the lead is counted half in each month; with one, all in that month"),
@@ -687,6 +688,7 @@ const TOOL_DEFS: ToolDef[] = [
     },
     check: (row, before) => {
       if (row.status === null) delete row.status;
+      if (row.kind) row.kind = asKind(row.kind);
       checkSpan(row.project_start ?? before?.project_start, row.project_end === undefined ? before?.project_end : row.project_end);
     },
     afterSave: async (row) => (await syncLeadTodo(adminDb(), row.id, await tz())).warning,
@@ -794,6 +796,15 @@ const TOOL_DEFS: ToolDef[] = [
     fields: { name: text("What the cost is", { required: true, maxLength: 300 }), category: choice(["salary", "opex"], "salary or opex (operating cost)", { required: true }), monthly: num("Monthly amount", { notNull: true }), notes: text("Notes") },
     check: (row) => { if (row.monthly === null) delete row.monthly; },
   }),
+  {
+    name: "award_lead",
+    description: "A lead has been awarded: create a project for it in the section it is tagged for (its category), mark the lead won and link the two. If the lead has a value and a payment date, the money is also listed under not-yet-invoiced against the new project. Pass kind when the lead has no category.",
+    fields: { id: idOf("lead"), kind: choice(KIND_NAMES, "Section for the project, when the lead has no category or to override it"), title: text("Project name (default: the lead's company, or its name)", { maxLength: 300 }) },
+    run: async (a) => {
+      const r = await awardLead(adminDb(), a.id, { kind: a.kind ? (asKind(a.kind) as Kind) : null, title: a.title, today: today(await tz()) });
+      return r.project ? { project: r.project, lead: r.lead, not_yet_invoiced: r.payments ?? [], ...(r.warning ? { warning: r.warning } : {}) } : fail(r.error ?? "Couldn't award the lead.");
+    },
+  },
   {
     name: "move_lead_to_not_yet_invoiced",
     description: "A lead has been landed: list its money under Finance's not-yet-invoiced amounts (confirmed in the cash flow projection) and mark the lead won. Amount and date default to the lead's estimated value and expected pay date. Optionally attach or create a project.",
