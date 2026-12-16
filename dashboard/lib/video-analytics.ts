@@ -4,7 +4,7 @@ import { hasServiceKey } from "./integrations";
 
 export const REVIEW_PORTAL_URL = "https://www.paragraphfilms.com/review/admin";
 
-export type VideoRow = { id: string; title: string; label: string | null; project: string | null; kind: string; views: number; plays: number; downloads: number; openNotes: number; pending: boolean };
+export type VideoRow = { id: string; title: string; label: string | null; project: string | null; kind: string; views: number; plays: number; downloads: number; openNotes: number; pending: boolean; lastAt?: string };
 export type VideoAnalytics = {
   ok: boolean; reason?: string;
   videos: number; presentations: number; reviews: number;
@@ -36,12 +36,14 @@ export async function videoAnalytics(): Promise<VideoAnalytics> {
     let views = 0, plays = 0, downloads = 0;
     for (const v of vw.data ?? []) {
       const row = by.get(v.review_id); if (!row) continue;
+      if (!row.lastAt || v.created_at > row.lastAt) row.lastAt = v.created_at;
       if (v.event === "view") { row.views++; views++; const i = days - 1 - Math.floor((now - +new Date(v.created_at)) / 86400000); if (i >= 0 && i < days) daily[i]++; }
       else if (v.event === "play") { row.plays++; plays++; }
       else if (v.event === "download") { row.downloads++; downloads++; }
     }
     const all = [...by.values()];
-    const rows = all.filter((r) => r.views || r.plays || r.downloads || r.openNotes || r.pending).sort((a, b) => b.views - a.views || b.openNotes - a.openNotes).slice(0, 5);
+    // The two videos with the most recent activity (a view, play or download); reviews come newest first, so ties keep that order.
+    const rows = all.filter((r) => r.views || r.plays || r.downloads || r.openNotes || r.pending).sort((a, b) => (b.lastAt ?? "").localeCompare(a.lastAt ?? "")).slice(0, 2);
     return {
       ok: true, videos: all.length, presentations: all.filter((r) => r.kind === "presentation").length, reviews: all.filter((r) => r.kind === "review").length,
       views, plays, downloads, openNotes: all.reduce((s, r) => s + r.openNotes, 0), pending: all.filter((r) => r.pending).length, daily, rows,
