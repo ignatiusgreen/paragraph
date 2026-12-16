@@ -69,13 +69,11 @@ export default async function BizDev() {
   const years = [...new Set([year, ...gifts.map((g) => g.year)])].sort((a, b) => b - a);
   return (
     <>
-      <PageHead section="bizdev" title="New Biz" sub="Leads, marketing numbers, the newsletter list and holiday gifts.">
-        <Modal label="+ Lead" title="New lead"><RowForm table="leads" submit="Add lead"><LeadFields /></RowForm></Modal>
-      </PageHead>
+      <PageHead section="bizdev" title="New Biz" sub="Leads, marketing numbers, the newsletter list and holiday gifts." />
 
       <WidgetGrid layoutKey="bizdev_layout" noun="panels" saved={savedLayout} items={[
         { id: "leads", label: "Leads", span: "s8", node: (
-      <Card title={`Leads · ${open.length} open · ${money(open.reduce((s, l) => s + Number(l.est_value ?? 0), 0), { compact: true })}`}>
+      <Card actions={<Modal label="+ Lead" title="New lead" className="btn sm"><RowForm table="leads" submit="Add lead"><LeadFields /></RowForm></Modal>} title={`Leads · ${open.length} open · ${money(open.reduce((s, l) => s + Number(l.est_value ?? 0), 0), { compact: true })}`}>
         {active.length ? (
           <div className="tablewrap">
             <table>
