@@ -22,6 +22,16 @@ The database already exists: Supabase project **PARAGRAPH** (`dujhgnnphqmcskfpbm
 
 `paragraphfilms.com/dashboard` redirects to the subdomain (see the root `vercel.json`).
 
+## Production budgets (prodbudg.paragraphfilms.com)
+
+The budget portal lives in this app (`app/budget`, `components/budget`, `lib/budget`) and is served on its own subdomain: the middleware sends every request on a `prodbudg.` host to `/budget`. On the dashboard domain it's at `/budget`.
+
+1. Supabase: run `supabase/migrations/0020_budgets.sql` (adds `budgets` and `budget_versions`, members only).
+2. Vercel, dashboard project: **Settings → Domains → Add** `prodbudg.paragraphfilms.com`, then add the CNAME record Vercel shows (`prodbudg` → `cname.vercel-dns.com`) where paragraphfilms.com's DNS is managed. If the domain's DNS is on Vercel, nothing else is needed.
+3. Supabase → **Authentication → URL Configuration**: add `https://prodbudg.paragraphfilms.com/**` to Redirect URLs (only needed for email-code sign-in).
+
+Sign-in is per host: signing in on the dashboard doesn't sign you in on prodbudg, so sign in once there too.
+
 ## 2. Sign-in
 
 1. Supabase → **Authentication → URL Configuration**: set **Site URL** to `https://dashboard.paragraphfilms.com` and add `https://dashboard.paragraphfilms.com/**` under Redirect URLs.

@@ -5,8 +5,21 @@ const PUBLIC = ["/login", "/auth", "/api/cron", "/api/mcp", "/api/agent"];
 // Legal pages need no sign-in. They return 404 by themselves until LEGAL_PAGES_LIVE is set.
 const PUBLIC_EXACT = ["/privacy", "/terms"];
 
+// prodbudg.paragraphfilms.com serves the production budget portal (app/budget) from this same app.
+const BUDGET_HOST = /^prodbudg\./i;
+const PASS = ["/budget", "/login", "/auth", "/api", "/_next", "/privacy", "/terms"];
+
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const host = request.headers.get("host") ?? "";
+  const budgetHost = BUDGET_HOST.test(host);
+  const p0 = request.nextUrl.pathname;
+  let rewriteTo: URL | null = null;
+  if (budgetHost && !PASS.some((x) => p0 === x || p0.startsWith(x + "/"))) {
+    // "/" and anything else on the budget host lands in the portal; the dashboard's own pages stay on the dashboard host.
+    rewriteTo = request.nextUrl.clone();
+    rewriteTo.pathname = "/budget";
+  }
+  let response = rewriteTo ? NextResponse.rewrite(rewriteTo, { request }) : NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -15,7 +28,7 @@ export async function middleware(request: NextRequest) {
         getAll: () => request.cookies.getAll(),
         setAll: (list) => {
           list.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = rewriteTo ? NextResponse.rewrite(rewriteTo, { request }) : NextResponse.next({ request });
           list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },
