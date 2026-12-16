@@ -280,7 +280,11 @@ export async function refreshBankNow() {
   });
 }
 export async function snapshotMetricsNow() {
-  await run("Analytics", async () => { const n = await snapshotMetrics(); return n ? `Recorded ${n} numbers.` : "No analytics keys are set yet. Add numbers by hand, or add the Vimeo and Instagram keys."; });
+  await run("Analytics", async () => {
+    const { count, failed } = await snapshotMetrics();
+    if (!count && !failed.length) return "No analytics keys are set yet. See Settings → Analytics, or add numbers by hand.";
+    return [`Recorded ${count} number${count === 1 ? "" : "s"}.`, failed.length ? `Couldn't reach ${failed.join("; ")}.` : ""].join(" ").trim();
+  });
 }
 export async function disconnect(f: FormData) {
   await guard();

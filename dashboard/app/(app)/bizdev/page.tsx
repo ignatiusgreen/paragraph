@@ -5,7 +5,7 @@ import { Modal, Submit } from "@/components/client";
 import { Spark } from "@/components/charts";
 import { awardLeadNow, importContacts, moveLeadToInvoice, snapshotMetricsNow } from "@/app/(app)/actions";
 import { getProjects, getTodos, getTz, rows } from "@/lib/data";
-import { instagramConfigured, vimeoConfigured } from "@/lib/metrics";
+import { anyMetricsConfigured, instagramConfigured, linkedinConfigured, websiteConfigured } from "@/lib/metrics";
 import { LEAD_ODDS } from "@/lib/finance";
 import { fmtDate, label, money, num, relDay, today } from "@/lib/format";
 import { KIND_LABEL, KINDS, type Contact, type Gift, type Lead, type Metric } from "@/lib/types";
@@ -13,11 +13,10 @@ import { KIND_LABEL, KINDS, type Contact, type Gift, type Lead, type Metric } fr
 const STATUSES = ["lead", "contacted", "meeting", "proposal", "won", "lost"].map((v) => ({ value: v, label: label(v) }));
 const CHANNELS = [
   { value: "website", label: "Website", tone: "", metrics: ["visitors", "pageviews"] },
-  { value: "vimeo", label: "Vimeo", tone: "sky", metrics: ["plays", "followers"] },
   { value: "linkedin", label: "LinkedIn", tone: "leaf", metrics: ["followers", "impressions"] },
   { value: "instagram", label: "Instagram", tone: "sun", metrics: ["followers", "reach"] },
 ];
-const METRICS = ["visitors", "pageviews", "plays", "followers", "impressions", "reach", "posts", "videos"].map((v) => ({ value: v, label: label(v) }));
+const METRICS = ["visitors", "pageviews", "followers", "impressions", "reach"].map((v) => ({ value: v, label: label(v) }));
 const GIFT_STATUS = ["idea", "ordered", "sent"].map((v) => ({ value: v, label: label(v) }));
 
 function LeadFields({ lead }: { lead?: Lead }) {
@@ -122,7 +121,7 @@ export default async function BizDev() {
       <div className="row between">
         <h2 className="card-title">Marketing analytics</h2>
         <div className="row">
-          {vimeoConfigured() || instagramConfigured() ? <form action={snapshotMetricsNow}><Submit className="btn ghost sm">Refresh from APIs</Submit></form> : null}
+          {anyMetricsConfigured() ? <form action={snapshotMetricsNow}><Submit className="btn ghost sm">Refresh from APIs</Submit></form> : null}
           <Modal label="+ Add numbers" title="Record a number" className="btn sm">
             <RowForm table="metrics" submit="Record">
               <div className="fgrid">
@@ -136,9 +135,9 @@ export default async function BizDev() {
       <div className="grid stretch">
         {CHANNELS.map((c) => {
           const mine = metrics.filter((m) => m.channel === c.value);
-          const names = [...new Set([...c.metrics, ...mine.map((m) => m.metric)])];
+          const names = c.metrics;
           return (
-            <Card key={c.value} tone={c.tone} className="s3" title={c.label}>
+            <Card key={c.value} tone={c.tone} className="s4" title={c.label}>
               {names.map((name) => {
                 const series = mine.filter((m) => m.metric === name);
                 const last = series[series.length - 1], prev = series[series.length - 2];
@@ -159,7 +158,11 @@ export default async function BizDev() {
           );
         })}
       </div>
-      <p className="tiny muted">Vimeo and Instagram update automatically each day once their keys are added (see Settings). Website and LinkedIn numbers are entered by hand with “+ Add numbers”.</p>
+      <p className="tiny muted">{(() => {
+        const auto = [websiteConfigured() && "Website", linkedinConfigured() && "LinkedIn", instagramConfigured() && "Instagram"].filter(Boolean) as string[];
+        const manual = ["Website", "LinkedIn", "Instagram"].filter((x) => !auto.includes(x));
+        return [auto.length ? `${auto.join(", ")} update${auto.length === 1 ? "s" : ""} automatically each morning.` : "", manual.length ? `${manual.join(", ")} ${manual.length === 1 ? "is" : "are"} entered by hand with “+ Add numbers” until ${manual.length === 1 ? "its key is" : "their keys are"} added in Vercel (see Settings).` : ""].join(" ");
+      })()}</p>
 
       <div className="grid">
         <Card className="s6" title={`Email newsletter list · ${subscribed.length}`} actions={

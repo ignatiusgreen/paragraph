@@ -733,7 +733,7 @@ const TOOL_DEFS: ToolDef[] = [
   {
     name: "list_metrics",
     description: "Marketing numbers recorded over time (website, Vimeo, LinkedIn, Instagram), newest first.",
-    fields: { channel: choice(["website", "vimeo", "linkedin", "instagram"], "Only this channel"), limit: LIMIT },
+    fields: { channel: choice(["website", "linkedin", "instagram"], "Only this channel"), limit: LIMIT },
     run: async (a) => {
       let q = adminDb().from("metrics").select("*").order("recorded_on", { ascending: false });
       if (a.channel) q = q.eq("channel", a.channel);
@@ -746,8 +746,8 @@ const TOOL_DEFS: ToolDef[] = [
     name: "record_metric",
     description: "Record a marketing number for a day, e.g. website visitors or Instagram followers. Recording the same channel and metric again for the same day replaces it.",
     fields: {
-      channel: choice(["website", "vimeo", "linkedin", "instagram"], "Channel", { required: true }),
-      metric: choice(["visitors", "pageviews", "plays", "followers", "impressions", "reach", "posts", "videos"], "What is being counted", { required: true }),
+      channel: choice(["website", "linkedin", "instagram"], "Channel", { required: true }),
+      metric: choice(["visitors", "pageviews", "followers", "impressions", "reach"], "What is being counted", { required: true }),
       value: num("The number", { required: true }), recorded_on: date("Day it applies to (default: today)"),
     },
     run: async (a) => {
@@ -760,7 +760,7 @@ const TOOL_DEFS: ToolDef[] = [
     name: "refresh_metrics",
     description: "Fetch today's Vimeo and Instagram numbers from their APIs, if the owner has set those keys up.",
     fields: {},
-    run: async () => { const n = await snapshotMetrics(); return n ? { recorded: n } : fail("No analytics keys are set up, so nothing was fetched. Use record_metric to add numbers by hand."); },
+    run: async () => { const { count: n, failed } = await snapshotMetrics(); return n || failed.length ? { recorded: n, failed } : fail("No analytics keys are set up, so nothing was fetched. Use record_metric to add numbers by hand."); },
   },
 
   // ----- Finance -----

@@ -9,7 +9,7 @@ import { GLOBAL_SECTION, type Section } from "@/lib/types";
 import { appUrl, hasServiceKey } from "@/lib/integrations";
 import { getGoogle, googleConfigured } from "@/lib/google";
 import { getQbo, qboConfigured } from "@/lib/qbo";
-import { instagramConfigured, vimeoConfigured } from "@/lib/metrics";
+import { instagramConfigured, linkedinConfigured, websiteConfigured } from "@/lib/metrics";
 import { DEFAULT_FEEDS } from "@/lib/feeds";
 import type { QboSnapshot } from "@/lib/qbo";
 
@@ -173,10 +173,11 @@ export default async function Settings() {
 
         <Card className="s6" title="Analytics + images">
           <div className="list">
-            <div className="item"><div className="grow"><div className="rowtitle">Vimeo</div><div className="meta">Plays and followers, recorded daily</div></div><Status ok={vimeoConfigured()}>{vimeoConfigured() ? "Key set" : "Needs VIMEO_ACCESS_TOKEN"}</Status></div>
-            <div className="item"><div className="grow"><div className="rowtitle">Instagram</div><div className="meta">Followers and posts, recorded daily</div></div><Status ok={instagramConfigured()}>{instagramConfigured() ? "Key set" : "Needs INSTAGRAM_ACCESS_TOKEN + INSTAGRAM_USER_ID"}</Status></div>
+            <div className="item"><div className="grow"><div className="rowtitle">Website</div><div className="meta">paragraphfilms.com visitors and page views from Vercel Web Analytics, daily</div></div><Status ok={websiteConfigured()}>{websiteConfigured() ? "Key set" : "Needs VERCEL_ANALYTICS_TOKEN + VERCEL_SITE_PROJECT_ID (+ VERCEL_TEAM_ID for a team)"}</Status></div>
+            <div className="item"><div className="grow"><div className="rowtitle">LinkedIn</div><div className="meta">Company page followers and post impressions, daily</div></div><Status ok={linkedinConfigured()}>{linkedinConfigured() ? "Key set" : "Needs LINKEDIN_ACCESS_TOKEN + LINKEDIN_ORG_ID"}</Status></div>
+            <div className="item"><div className="grow"><div className="rowtitle">Instagram</div><div className="meta">Followers and reach, daily</div></div><Status ok={instagramConfigured()}>{instagramConfigured() ? "Key set" : "Needs INSTAGRAM_ACCESS_TOKEN + INSTAGRAM_USER_ID"}</Status></div>
             <div className="item"><div className="grow"><div className="rowtitle">Film stills</div><div className="meta">Trending films on the inspiration panel (TMDB)</div></div><Status ok={!!process.env.TMDB_API_KEY}>{process.env.TMDB_API_KEY ? "Key set" : "Needs TMDB_API_KEY"}</Status></div>
-            <div className="item"><div className="grow"><div className="rowtitle">Website + LinkedIn</div><div className="meta">Entered by hand under New Biz</div></div><span className="chip">Manual</span></div>
+            
           </div>
         </Card>
       </div>
