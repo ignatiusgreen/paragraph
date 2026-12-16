@@ -32,7 +32,7 @@ export default async function Ops() {
 
   return (
     <>
-      <PageHead section="ops" title="Ops" sub="Running the business: operations to-dos, and a timeline of tasks and milestones that aren’t tied to a project." />
+      <PageHead section="ops" title="Ops" />
 
       <div className="grid stretch">
         <Card className="s12" title="Timeline">

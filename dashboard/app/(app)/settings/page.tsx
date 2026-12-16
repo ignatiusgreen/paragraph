@@ -33,7 +33,7 @@ export default async function Settings() {
   const url = appUrl();
   return (
     <>
-      <PageHead section="settings" title="Settings" sub="Connections, AI access and the news sources on the dashboard." />
+      <PageHead section="settings" title="Settings" />
       {!hasServiceKey() ? <div className="notice warn">SUPABASE_SERVICE_ROLE_KEY isn’t set in Vercel yet, so connections and AI access can’t be saved. See SETUP.md.</div> : null}
 
       <div className="grid">

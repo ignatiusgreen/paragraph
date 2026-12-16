@@ -65,9 +65,7 @@ export default async function Todos({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <>
-      <PageHead section="todos" title="To-dos" sub={google
-        ? "To-dos with a deadline appear on your Google Calendar, with the reminder you choose."
-        : "Connect Google in Settings to put deadlines and reminders on your Google Calendar."} />
+      <PageHead section="todos" title="To-dos" />
 
       <Card tone="pearl" title="Add a to-do">
         <form action={saveRow} className="quick">

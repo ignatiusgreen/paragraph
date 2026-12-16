@@ -8,7 +8,7 @@ export default async function Narrative() {
   const [projects, clients, todos] = await Promise.all([getProjects(), getClients(), getTodos()]);
   return (
     <>
-      <PageHead section="narrative" title="Narrative" sub="Scripted projects in development and on the page right now.">
+      <PageHead section="narrative" title="Narrative">
         <NewProject kind="narrative" clients={clients} />
       </PageHead>
       <Board kind="narrative" stages={STAGES.narrative} projects={projects} clients={clients} todos={todos} list />

@@ -9,7 +9,7 @@ export default async function Documentary() {
   const groups = [...new Set(STAGES.documentary.map((s) => s.group!))];
   return (
     <>
-      <PageHead section="documentary" title="Documentary" sub="Films in development and in production. Open a project to move it along or add key art.">
+      <PageHead section="documentary" title="Documentary">
         <NewProject kind="documentary" clients={clients} />
       </PageHead>
       {groups.map((g) => {

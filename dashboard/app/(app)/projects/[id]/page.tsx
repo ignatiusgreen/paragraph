@@ -64,7 +64,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <PageHead section={SECTION[project.kind]} image={project.image_url} title={project.title} plain
+      <PageHead section={SECTION[project.kind]} image={project.image_url} title={project.title}
         eyebrow={[KIND_LABEL[project.kind], stageLabel(project.kind, project.stage), client?.name, project.archived ? "Archived" : null].filter(Boolean).join(" · ")}
         sub={project.logline ?? undefined}>
         <Link className="btn ghost" href={KIND_PATH[project.kind]}>‹ All {KIND_LABEL[project.kind].toLowerCase()}</Link>

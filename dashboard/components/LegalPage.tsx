@@ -20,7 +20,7 @@ export function LegalPage({ title, text }: { title: string; text: string }) {
       <main className="main">
         <div className="wrap" style={{ maxWidth: 860 }}>
           <p className="tiny muted">Draft - pending owner review.</p>
-          <header className="hero"><h1>{title}.</h1></header>
+          <header className="hero"><h1>{title}</h1></header>
           <section className="card"><p style={{ whiteSpace: "pre-wrap" }}>{text}</p></section>
         </div>
       </main>

@@ -49,7 +49,7 @@ export default async function Finance() {
   const outLabel = (i: number | null) => (i == null ? "Positive through the next 6 months" : `Runs out in ${fmtDate(f.series[i].month, "month")}`);
   return (
     <>
-      <PageHead section="finance" title="Finance" sub="Cash, overhead, projected revenue and how many months the studio can run.">
+      <PageHead section="finance" title="Finance">
         {f.qbo ? <form action={syncQboNow}><Submit className="btn ghost">Sync QuickBooks</Submit></form> : null}
       </PageHead>
 
