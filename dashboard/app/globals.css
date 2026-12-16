@@ -958,3 +958,8 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .lead-archive ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; }
 .lead-archive li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 7px 0; border-top: 1px solid var(--line); }
 .lead-archive li .tiny.muted { flex: 1; min-width: 0; }
+
+/* New Biz: "Mark awarded" is an action, so it's a small outlined button, not a filled badge */
+.lead-award-cta { display: inline-flex; align-items: center; background: transparent; color: var(--dusk); border: 1px solid var(--dusk); padding: 3px 9px; font: 600 11.5px/1.3 var(--sans); letter-spacing: 0.02em; cursor: pointer; }
+.lead-award-cta:hover, .lead-award-cta:focus-visible { background: var(--dusk); color: #fff; }
+.lead-award-cta:disabled { opacity: 0.5; cursor: default; }

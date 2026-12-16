@@ -91,11 +91,11 @@ export default async function BizDev() {
                         // Tagged with a category: one click makes the project there.
                         <form action={awardLeadNow} className="lead-award">
                           <input type="hidden" name="lead_id" value={l.id} />
-                          <Submit className="btn sm">Awarded</Submit>
+                          <Submit className="lead-award-cta">Mark awarded</Submit>
                           <span className="tiny muted">becomes a {KIND_LABEL[l.kind]} project</span>
                         </form>
                       ) : (
-                        <Modal label="Awarded" title={`${l.name}: awarded`} className="btn sm lead-award-btn" ariaLabel={`Mark ${l.name} as awarded`}>
+                        <Modal label="Mark awarded" title={`${l.name}: awarded`} className="lead-award-cta lead-award-btn" ariaLabel={`Mark ${l.name} as awarded`}>
                           <form action={awardLeadNow} className="stack">
                             <input type="hidden" name="lead_id" value={l.id} />
                             <p className="small muted">This lead has no category yet. Choose where the project belongs; the lead is then marked won and becomes a project there.</p>
