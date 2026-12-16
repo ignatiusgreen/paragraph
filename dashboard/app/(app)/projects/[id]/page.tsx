@@ -121,13 +121,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           ) : null}
         </Card>
 
-        <Card tone="dark" className="s4" title="Next steps">
-          {open.length ? (
-            <div className="list">
-              {open.slice(0, 3).map((x) => <TodoItem key={x.id} todo={x} projects={projects} hideProject today={t} />)}
-            </div>
-          ) : <p className="small muted">Nothing queued. Add a to-do to set the next step.</p>}
-          {open.length > 3 ? <p className="tiny muted">{open.length - 3} more in the to-do panel</p> : null}
+        <Card className="s4 side-links" title="Links + files">
+          <ProjectLinks projectId={project.id} initialLinks={project.links ?? []} initialFiles={(fileRows ?? []) as ProjectFile[]} google={!!google}
+            folderUrl={project.files_folder_id ? driveFolderUrl(project.files_folder_id) : null} />
         </Card>
 
         <Card className="s12" title="Timeline" actions={
@@ -151,11 +147,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             </div>
           ) : null}
           {project.notes ? <p style={{ whiteSpace: "pre-wrap" }}>{project.notes}</p> : null}
-        </Card>
-
-        <Card className="s12" title="Links + files">
-          <ProjectLinks projectId={project.id} initialLinks={project.links ?? []} initialFiles={(fileRows ?? []) as ProjectFile[]} google={!!google}
-            folderUrl={project.files_folder_id ? driveFolderUrl(project.files_folder_id) : null} />
         </Card>
 
         <Card className={hasMoney ? "s8" : "s12"} title="Schedule + deadlines" actions={
