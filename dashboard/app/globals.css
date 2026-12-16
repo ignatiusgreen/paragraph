@@ -949,3 +949,6 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .navmenu-list a[aria-current="page"] { font-weight: 700; }
 .navmenu-list .navmenu-all { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--teal); border-bottom: 1px solid rgba(4, 27, 33, 0.12); margin-bottom: 4px; }
 .navmenu-none { padding: 9px 16px; font-size: 13px; color: var(--muted); }
+
+/* A panel made of several cards (New Biz's marketing analytics), arranged as one */
+.widget > .panel-block { flex: 1; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }

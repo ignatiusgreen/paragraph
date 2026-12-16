@@ -18,8 +18,8 @@ function merge(items: Item[], saved: Slot[] | null): Slot[] {
 /** The dashboard grid. In "Arrange" mode widgets can be dragged, nudged with arrows, and resized. */
 export function WidgetGrid({ items, saved, layoutKey = "dashboard_layout", noun = "widgets" }: {
   items: Item[]; saved: Slot[] | null;
-  /** Where the arrangement is saved: the dashboard's, or the one shared by every project page. */
-  layoutKey?: "dashboard_layout" | "project_layout";
+  /** Where the arrangement is saved: the dashboard's, the one shared by every project page, or New Biz's. */
+  layoutKey?: "dashboard_layout" | "project_layout" | "bizdev_layout";
   /** What the pieces are called in the buttons and help text. */
   noun?: string;
 }) {

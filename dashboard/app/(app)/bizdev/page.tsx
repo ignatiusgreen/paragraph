@@ -7,6 +7,7 @@ import { awardLeadNow, importContacts, moveLeadToInvoice, snapshotMetricsNow } f
 import { getProjects, getSettings, getTodos, getTz, rows } from "@/lib/data";
 import { driveFolderUrl, getGoogle } from "@/lib/google";
 import { ProjectLinks } from "@/components/ProjectLinks";
+import { WidgetGrid } from "@/components/WidgetGrid";
 import { anyMetricsConfigured, instagramConfigured, linkedinConfigured, websiteConfigured } from "@/lib/metrics";
 import { LEAD_ODDS } from "@/lib/finance";
 import { fmtDate, label, money, num, relDay, today } from "@/lib/format";
@@ -57,6 +58,7 @@ export default async function BizDev() {
   // New Biz's own Links + files: kept in settings, files in a "New Biz" Drive folder.
   const bizLinks = Array.isArray(settings.bizdev_links) ? (settings.bizdev_links as LinkItem[]) : [];
   const bizFiles = Array.isArray(settings.bizdev_files) ? (settings.bizdev_files as ProjectFile[]) : [];
+  const savedLayout = Array.isArray(settings.bizdev_layout) ? (settings.bizdev_layout as { id: string; span: string }[]) : null;
   const bizFolder = typeof settings.bizdev_files_folder === "string" ? settings.bizdev_files_folder : null;
   const onList = new Set(todos.filter((x) => x.lead_id && !x.done).map((x) => x.lead_id));
   const t = today(tz), year = Number(t.slice(0, 4));
@@ -69,6 +71,8 @@ export default async function BizDev() {
         <Modal label="+ Lead" title="New lead"><RowForm table="leads" submit="Add lead"><LeadFields /></RowForm></Modal>
       </PageHead>
 
+      <WidgetGrid layoutKey="bizdev_layout" noun="panels" saved={savedLayout} items={[
+        { id: "leads", label: "Leads", span: "s8", node: (
       <Card title={`Leads · ${open.length} open · ${money(open.reduce((s, l) => s + Number(l.est_value ?? 0), 0), { compact: true })}`}>
         {leads.length ? (
           <div className="tablewrap">
@@ -124,11 +128,14 @@ export default async function BizDev() {
           </div>
         ) : <Empty>No leads yet. Add the first with “+ Lead”.</Empty>}
       </Card>
-
-      <Card title="Links + files">
+        ) },
+        { id: "links", label: "Links + files", span: "s4", node: (
+      <Card className="side-links" title="Links + files">
         <ProjectLinks projectId="bizdev" initialLinks={bizLinks} initialFiles={bizFiles} google={!!google} folderUrl={bizFolder ? driveFolderUrl(bizFolder) : null} />
       </Card>
-
+        ) },
+        { id: "analytics", label: "Marketing analytics", span: "s12", node: (
+      <div className="panel-block">
       <div className="row between">
         <h2 className="card-title">Marketing analytics</h2>
         <div className="row">
@@ -175,8 +182,10 @@ export default async function BizDev() {
         return [auto.length ? `${auto.join(", ")} update${auto.length === 1 ? "s" : ""} automatically each morning.` : "", manual.length ? `${manual.join(", ")} ${manual.length === 1 ? "is" : "are"} entered by hand with “+ Add numbers” until ${manual.length === 1 ? "its key is" : "their keys are"} added in Vercel (see Settings).` : ""].join(" ");
       })()}</p>
 
-      <div className="grid">
-        <Card className="s6" title={`Email newsletter list · ${subscribed.length}`} actions={
+      </div>
+        ) },
+        { id: "newsletter", label: "Email newsletter list", span: "s6", node: (
+        <Card title={`Email newsletter list · ${subscribed.length}`} actions={
           <>
             <a className="btn ghost sm" href="/api/export/contacts">Export CSV</a>
             <Modal label="Import" title="Import contacts" className="btn ghost sm">
@@ -218,8 +227,10 @@ export default async function BizDev() {
             </div>
           ) : <Empty>No one on the list yet. Add contacts or paste a list with Import.</Empty>}
         </Card>
+        ) },
 
-        <Card className="s6" title="Holiday gifts" actions={
+        { id: "gifts", label: "Holiday gifts", span: "s6", node: (
+        <Card title="Holiday gifts" actions={
           <Modal label="+ Gift" title="New gift" className="btn sm"><RowForm table="gifts" submit="Add"><GiftFields year={year} /></RowForm></Modal>
         }>
           {years.map((y) => {
@@ -249,7 +260,8 @@ export default async function BizDev() {
             );
           })}
         </Card>
-      </div>
+        ) },
+      ]} />
     </>
   );
 }
