@@ -8,7 +8,7 @@ export default async function Ventures() {
   const [projects, clients, todos] = await Promise.all([getProjects(), getClients(), getTodos()]);
   return (
     <>
-      <PageHead section="ventures" title="Ventures" sub="Ventures, from the first idea through build, test and launch.">
+      <PageHead section="ventures" title="Ventures">
         <NewProject kind="venture" clients={clients} />
       </PageHead>
       <Board kind="venture" stages={STAGES.venture} projects={projects} clients={clients} todos={todos} />

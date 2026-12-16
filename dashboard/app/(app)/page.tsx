@@ -111,7 +111,6 @@ export default async function Dashboard() {
   });
   // "Next up" is strictly in the future: starts later today, or on a later day.
   const next = events.find((e) => e.date > t || (e.date === t && !!e.start_time && e.start_time.slice(0, 5) > now));
-  const week = upcoming.filter((e) => e.date <= addDays(t, 7));
   const busy = new Set([...events.map((e) => e.date), ...open.map((x) => x.due_date).filter(Boolean)]);
   const openLeads = leads.filter((l) => !["won", "lost"].includes(l.status));
   const hour = Number(now.slice(0, 2));
@@ -132,8 +131,7 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHead section="dashboard" title={greeting} eyebrow={fmtDate(t, "long")}
-        sub={<>{open.length} open to-do{open.length === 1 ? "" : "s"}{urgent.length ? `, ${urgent.length} urgent` : ""} · {week.length} thing{week.length === 1 ? "" : "s"} on the schedule this week · {projects.length} active project{projects.length === 1 ? "" : "s"}</>} />
+      <PageHead section="dashboard" title={greeting} eyebrow={fmtDate(t, "long")} />
 
       <WidgetGrid saved={savedLayout} items={[
         { id: "now", href: "/schedule", label: "Now", span: "s4", node: (

@@ -63,7 +63,7 @@ export default async function GearPage() {
   const selling = sell.filter((g) => g.sell_status !== "sold");
   return (
     <>
-      <PageHead section="gear" title="Gear" sub="What the studio owns, what's for sale, and what to buy next." />
+      <PageHead section="gear" title="Gear" />
       <div className="card pearl">
         <div className="tiles">
           <div className="tile"><span className="tile-label">Inventory</span><span className="tile-value">{inv.length}</span><span className="tile-note">{money(inv.reduce((s, g) => s + Number(g.purchase_price ?? 0), 0), { compact: true })} paid</span></div>

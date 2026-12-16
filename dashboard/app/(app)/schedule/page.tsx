@@ -6,7 +6,7 @@ import { Modal, Submit } from "@/components/client";
 import { syncCalendarNow } from "@/app/(app)/actions";
 import { PortfolioGantt } from "@/components/PortfolioGantt";
 import { getEvents, getProjects, getTodos, getTz, rows } from "@/lib/data";
-import { getGoogle, googleConfigured, pullCalendar } from "@/lib/google";
+import { getGoogle, pullCalendar } from "@/lib/google";
 import { addDays, addMonths, fmtDate, fmtTime, monthGrid, relDay, today } from "@/lib/format";
 import { isClientWork, type Event, type TimelineItem } from "@/lib/types";
 
@@ -39,9 +39,7 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHead section="schedule" title="Schedule" sub={google
-        ? `Two-way sync with ${google.email ?? "Google Calendar"}: what you add here is pushed to Google, and your Google events appear here.`
-        : googleConfigured() ? "Connect Google in Settings to sync this with your Google Calendar." : "Events are saved here. Add the Google keys (see Settings) to sync with your Google Calendar."}>
+      <PageHead section="schedule" title="Schedule">
         {google ? <form action={syncCalendarNow}><Submit className="btn ghost">Sync now</Submit></form> : null}
         <Modal label="+ Event" title="New event">
           <RowForm table="events" submit="Add event"><EventFields projects={projects} date={ym === t.slice(0, 7) ? t : ym + "-01"} /></RowForm>

@@ -28,7 +28,7 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
   const ideasDone = mine.filter((x) => x.done && (x.done_at ?? "") >= weekAgo).sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? ""));
   return (
     <>
-      <PageHead section="notebook" title="Notebook" sub={google ? undefined : "Capture ideas here. Connect Google in Settings and they'll also be written to a Google Doc with a tab per tag."}>
+      <PageHead section="notebook" title="Notebook">
         {docUrl ? <a className="btn ghost" href={docUrl} target="_blank" rel="noreferrer">Open Google Doc ↗</a> : null}
         {google ? <form action={syncNotebookNow}><Submit className="btn ghost">Sync doc</Submit></form> : null}
         <NewNoteButton />
