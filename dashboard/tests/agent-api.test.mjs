@@ -53,7 +53,7 @@ test("no token, a wrong token and a malformed header are all refused, on every r
   for (const headers of [{}, { authorization: "Bearer pgf_not-a-real-token" }, { authorization: TOKEN }, { authorization: "Basic " + Buffer.from(`x:${TOKEN}`).toString("base64") }]) {
     const h = { "content-type": "application/json", ...headers };
     assert.equal((await fetch(`${BASE}/api/agent`, { headers: h })).status, 401);
-    for (const tool of ["get_summary", "list_gear", "add_gear", "delete_gear", "update_settings", "get_finance_summary"]) {
+    for (const tool of ["get_summary", "list_gear", "add_gear", "delete_gear", "update_settings", "get_finance_summary", "list_bizdev_links", "add_bizdev_link", "update_bizdev_link"]) {
       const r = await raw(tool, { name: "x", list: "buy" }, h);
       assert.equal(r.status, 401, tool);
       assert.deepEqual(Object.keys(r.body), ["error"]);
@@ -61,6 +61,9 @@ test("no token, a wrong token and a malformed header are all refused, on every r
     const m = await mcp({ jsonrpc: "2.0", id: 1, method: "tools/list" }, h);
     assert.equal(m.status, 401);
     assert.equal(m.body.result, undefined);
+    const w = await mcp({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "add_bizdev_link", arguments: { url: "https://example.com/sneaky" } } }, h);
+    assert.equal(w.status, 401);
+    assert.equal(w.body.result, undefined);
   }
   assert.equal((await fetch(`${BASE}/api/agent?token=wrong`)).status, 401);
 });
@@ -68,6 +71,10 @@ test("unauthorized writes change nothing", async () => {
   const before = (await call("list_gear")).length;
   await raw("add_gear", { name: `${tag} sneaky`, list: "buy" }, { "content-type": "application/json" });
   assert.equal((await call("list_gear")).length, before);
+  const links = (await call("list_bizdev_links")).links;
+  await raw("add_bizdev_link", { url: `https://example.com/${tag}-sneaky` }, { "content-type": "application/json", authorization: "Bearer pgf_not-a-real-token" });
+  await mcp({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "update_bizdev_link", arguments: { url: links[0]?.url ?? "https://example.com", label: "hijacked" } } }, { "content-type": "application/json" });
+  assert.deepEqual((await call("list_bizdev_links")).links, links);
 });
 
 // ---------------- Discoverability ----------------
@@ -85,7 +92,7 @@ test("the tool list advertises every operation with a schema and instructions", 
   for (const n of ["get_summary", "list_todos", "add_todo", "update_todo", "delete_todo", "list_events", "add_event", "update_event", "delete_event", "list_projects", "update_project_stage", "add_note", "list_notes", "list_industry_events", "save_industry_event"]) assert.ok(names.includes(n), `existing tool ${n}`);
   for (const n of ["list_gear", "add_gear", "update_gear", "mark_gear_purchased", "delete_gear", "add_project", "update_project", "get_project", "delete_project", "list_timeline", "add_timeline_item", "update_note", "delete_note",
     "list_leads", "add_lead", "list_clients", "list_contacts", "import_contacts", "list_gifts", "record_metric", "get_finance_summary", "list_overhead", "list_pins", "delete_industry_event", "get_settings", "update_settings",
-    "set_page_appearance", "set_dashboard_layout", "list_project_files", "delete_project_file", "move_lead_to_not_yet_invoiced", "list_expected_payments", "list_mood_items", "add_mood_link", "move_mood_item", "delete_mood_item", "sync_calendar", "sync_notebook", "sync_quickbooks"]) assert.ok(names.includes(n), `new tool ${n}`);
+    "set_page_appearance", "set_dashboard_layout", "list_bizdev_links", "add_bizdev_link", "update_bizdev_link", "list_project_files", "delete_project_file", "move_lead_to_not_yet_invoiced", "list_expected_payments", "list_mood_items", "add_mood_link", "move_mood_item", "delete_mood_item", "sync_calendar", "sync_notebook", "sync_quickbooks"]) assert.ok(names.includes(n), `new tool ${n}`);
   for (const t of tools.filter((t) => t.name.startsWith("delete_"))) assert.ok(t.input.properties.confirm, `${t.name} asks for confirmation`);
   const gear = tools.find((t) => t.name === "add_gear").input;
   assert.deepEqual(gear.required, ["list", "name"]);
@@ -316,6 +323,40 @@ test("contacts, gifts and marketing numbers", async () => {
   const again = await call("record_metric", { channel: "website", metric: "visitors", value: 1500, recorded_on: "2020-01-01" });
   assert.equal(again.id, m.id, "same day replaces"); assert.equal(Number(again.value), 1500);
   assert.ok((await call("list_metrics", { channel: "website" })).some((x) => x.id === m.id));
+});
+// The same list the New Biz panel shows. There is no delete tool, so this adds one fixed example.com link the first time
+// and reuses it after that; remove it with the panel's × when done. Set BIZDEV_LINK_TEST=1 to run it.
+test("New Biz links: add and edit through MCP, the same list as REST and the panel; files are left alone", { skip: !process.env.BIZDEV_LINK_TEST }, async () => {
+  const TEST_URL = "https://example.com/apitest-bizdev-link";
+  const before = await call("list_bizdev_links");
+  const others = before.links.filter((l) => !l.url.startsWith(TEST_URL));
+  const tool = async (name, args) => {
+    const r = await mcp({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } });
+    assert.equal(r.status, 200);
+    return { error: r.body.result.isError, value: r.body.result.isError ? r.body.result.content[0].text : JSON.parse(r.body.result.content[0].text) };
+  };
+  const existing = before.links.find((l) => l.url.startsWith(TEST_URL));
+  if (!existing) {
+    const added = await tool("add_bizdev_link", { url: TEST_URL.replace("https://", ""), label: "API test" });
+    assert.equal(added.error, undefined, added.value);
+    assert.deepEqual(added.value.added, { label: "API test", url: TEST_URL });
+  } else if (existing.url !== TEST_URL) await tool("update_bizdev_link", { url: existing.url, new_url: TEST_URL });
+  assert.match((await tool("add_bizdev_link", { url: TEST_URL })).value, /already on the list/);
+  assert.match((await tool("add_bizdev_link", { url: "not a link" })).value, /doesn't look like a web address/);
+
+  const renamed = await tool("update_bizdev_link", { url: TEST_URL, label: `API test ${tag}` });
+  assert.equal(renamed.value.updated.label, `API test ${tag}`);
+  const moved = await tool("update_bizdev_link", { url: TEST_URL, new_url: `${TEST_URL}?v=2` });
+  assert.equal(moved.value.updated.url, `${TEST_URL}?v=2`);
+  assert.match((await tool("update_bizdev_link", { url: "https://example.com/never-added" , label: "x" })).value, /No link/);
+  assert.match((await tool("update_bizdev_link", { url: `${TEST_URL}?v=2` })).value, /Send new_url, label or both/);
+  // REST reads the same record the MCP tools wrote (the New Biz page renders this same settings row).
+  const after = await call("list_bizdev_links");
+  assert.deepEqual(after.links.find((l) => l.url === `${TEST_URL}?v=2`), { label: `API test ${tag}`, url: `${TEST_URL}?v=2` });
+  assert.deepEqual(after.links.filter((l) => !l.url.startsWith(TEST_URL)), others, "every other link is untouched and in order");
+  assert.deepEqual(after.files, before.files, "files are untouched");
+  assert.equal(after.drive_folder, before.drive_folder, "the Drive folder is untouched");
+  await tool("update_bizdev_link", { url: `${TEST_URL}?v=2`, new_url: TEST_URL, label: "API test" });
 });
 test("finance: overhead lines feed the summary; cash comes from settings", async () => {
   const before = await call("get_finance_summary");

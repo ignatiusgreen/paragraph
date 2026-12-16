@@ -7,6 +7,7 @@ import { awardLead, createProject, leadToPayment, removeEvent, removeLead, remov
 import { pullCalendar, syncNotebook, driveFolderUrl } from "./google";
 import { syncQbo } from "./qbo";
 import { snapshotMetrics } from "./metrics";
+import { addBizLink, readBizLinks, updateBizLink } from "./bizdev-links";
 import { createMoodLink, placeMood, removeMoodItem } from "./mood";
 import { financeFrom } from "./finance-data";
 import { getBank } from "./simplefin";
@@ -30,7 +31,7 @@ export async function agentAuthorized(req: Request) {
 
 /** Shown to assistants when they connect (MCP) or list the tools (REST). */
 export const INSTRUCTIONS = [
-  "Tools for the Paragraph Films dashboard. They act as the dashboard's owner and cover what the owner can do in the app: to-dos, schedule, projects (with timeline and mood board), clients, notebook, New Biz (leads, newsletter contacts, gifts, marketing numbers), finance (overhead, cash, runway, cash flow projection, not-yet-invoiced amounts), gear (inventory, sell list, purchase list), pinned images, industry events and settings.",
+  "Tools for the Paragraph Films dashboard. They act as the dashboard's owner and cover what the owner can do in the app: to-dos, schedule, projects (with timeline and mood board), clients, notebook, New Biz (leads, newsletter contacts, gifts, marketing numbers, the Links + files panel's links), finance (overhead, cash, runway, cash flow projection, not-yet-invoiced amounts), gear (inventory, sell list, purchase list), pinned images, industry events and settings.",
   "Call get_summary first for context. Dates are YYYY-MM-DD and times 24-hour HH:MM in the owner's time zone. Ids come from the list tools; never guess one.",
   "Updates change only the fields you send. Send null to clear an optional field. Unknown fields are refused.",
   "Deleting is permanent. Every delete_ tool first returns what it would remove (needs_confirmation); ask the owner, and only then call it again with confirm: true.",
@@ -758,9 +759,56 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     name: "refresh_metrics",
-    description: "Fetch today's Vimeo and Instagram numbers from their APIs, if the owner has set those keys up.",
+    description: "Fetch the latest website, LinkedIn and Instagram numbers from their APIs, for the channels whose keys the owner has set up.",
     fields: {},
     run: async () => { const { count: n, failed } = await snapshotMetrics(); return n || failed.length ? { recorded: n, failed } : fail("No analytics keys are set up, so nothing was fetched. Use record_metric to add numbers by hand."); },
+  },
+
+  // ----- New Biz: Links + files -----
+  {
+    name: "list_bizdev_links",
+    description: "The links on New Biz → Links + files, in the order the panel shows them, plus the files uploaded there (read-only here: files are uploaded and removed by the owner in the app). A link is identified by its url.",
+    fields: {},
+    run: async () => {
+      const sb = adminDb();
+      const [links, files, folder] = await Promise.all([
+        readBizLinks(sb),
+        sb.from("settings").select("value").eq("key", "bizdev_files").maybeSingle(),
+        sb.from("settings").select("value").eq("key", "bizdev_files_folder").maybeSingle(),
+      ]);
+      const list = Array.isArray(files.data?.value) ? (files.data.value as { name: string; url: string; mime: string | null; size: number | null; created_at: string }[]) : [];
+      return {
+        links,
+        files: list.map(({ name, url, mime, size, created_at }) => ({ name, url, mime, size, created_at })),
+        drive_folder: typeof folder.data?.value === "string" ? driveFolderUrl(folder.data.value) : null,
+      };
+    },
+  },
+  {
+    name: "add_bizdev_link",
+    description: "Add a link to New Biz → Links + files. A missing https:// is filled in. Without a label the panel shows the site's name. The same address can't be added twice.",
+    fields: { url: text("The web address", { required: true, maxLength: 2000 }), label: text("Name to show (optional)", { maxLength: 200 }) },
+    run: async (a) => {
+      const r = await addBizLink(adminDb(), a.url, a.label ?? "");
+      if (r.error) fail(r.error);
+      revalidatePath("/bizdev");
+      return { added: r.link, links: r.links };
+    },
+  },
+  {
+    name: "update_bizdev_link",
+    description: "Rename a link on New Biz → Links + files, or change its address. Find it by its current url (from list_bizdev_links); it keeps its place in the list.",
+    fields: {
+      url: text("The link's current address", { required: true, maxLength: 2000 }),
+      new_url: text("New address", { maxLength: 2000 }), label: text("New name to show (empty to show the site's name)", { maxLength: 200 }),
+    },
+    run: async (a) => {
+      if (a.new_url === undefined && a.label === undefined) fail("Send new_url, label or both.");
+      const r = await updateBizLink(adminDb(), a.url, { url: a.new_url ?? undefined, label: a.label === null ? "" : a.label });
+      if (r.error) fail(r.error);
+      revalidatePath("/bizdev");
+      return { updated: r.link, links: r.links };
+    },
   },
 
   // ----- Finance -----

@@ -7,6 +7,7 @@ import { getMe } from "@/lib/data";
 import { sameOrigin } from "@/lib/csrf";
 import { removeProjectFile } from "@/lib/core";
 import { bizdevFilesFolder, driveFileInfo, driveTrash, driveUploadSession, getGoogle, projectFilesFolder } from "@/lib/google";
+import { addBizLink, removeBizLink } from "@/lib/bizdev-links";
 import type { LinkItem, ProjectFile } from "@/lib/types";
 
 async function guard() {
@@ -28,18 +29,17 @@ async function readSetting<T>(supabase: Db, key: string): Promise<T[]> {
 const writeSetting = (supabase: Db, key: string, value: unknown) => supabase.from("settings").upsert({ key, value, updated_at: new Date().toISOString() });
 
 async function readLinks(supabase: Db, projectId: string): Promise<LinkItem[] | null> {
-  if (projectId === BIZDEV) return readSetting<LinkItem>(supabase, "bizdev_links");
   if (!isId(projectId)) return null;
   const { data } = await supabase.from("projects").select("links").eq("id", projectId).maybeSingle();
   return data ? (Array.isArray(data.links) ? (data.links as LinkItem[]) : []) : null;
 }
-const writeLinks = (supabase: Db, projectId: string, links: LinkItem[]) =>
-  projectId === BIZDEV ? writeSetting(supabase, "bizdev_links", links) : supabase.from("projects").update({ links }).eq("id", projectId);
+const writeLinks = (supabase: Db, projectId: string, links: LinkItem[]) => supabase.from("projects").update({ links }).eq("id", projectId);
 const filesFolder = (projectId: string) => (projectId === BIZDEV ? bizdevFilesFolder() : projectFilesFolder(projectId));
 
 /** Add a link to a project's list. A missing "https://" is filled in; without a label the site's name is shown. */
 export async function addProjectLink(projectId: string, rawUrl: string, label: string): Promise<{ links?: LinkItem[]; error?: string }> {
   const supabase = await guard();
+  if (projectId === BIZDEV) { const r = await addBizLink(supabase, rawUrl, label); if (r.links) refresh(projectId); return { links: r.links, error: r.error }; }
   const text = rawUrl.trim();
   let url: URL;
   try { url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`); } catch { return { error: "That doesn't look like a web address." }; }
@@ -57,6 +57,7 @@ export async function addProjectLink(projectId: string, rawUrl: string, label: s
 
 export async function removeProjectLink(projectId: string, url: string): Promise<{ links?: LinkItem[]; error?: string }> {
   const supabase = await guard();
+  if (projectId === BIZDEV) { const r = await removeBizLink(supabase, url); if (r.links) refresh(projectId); return { links: r.links, error: r.error }; }
   const links = await readLinks(supabase, projectId);
   if (!links) return { error: "Project not found." };
   const next = links.filter((l) => l.url !== url);
