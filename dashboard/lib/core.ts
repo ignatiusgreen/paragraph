@@ -208,5 +208,8 @@ export async function awardLead(
     if (r.error) warning = `The project was created, but the money couldn't be listed under Not yet invoiced: ${r.error}`;
   }
   const { data: updated } = await sb.from("leads").update({ status: "won", project_id: made.row.id, kind }).eq("id", leadId).select();
+  // An awarded lead is archived: its next step comes off the to-do list (the work now lives on the project).
+  const { data: steps } = await sb.from("todos").select("id").eq("lead_id", leadId).eq("done", false);
+  for (const s of steps ?? []) await removeTodo(sb, s.id);
   return { project: made.row, payments, lead: (updated?.[0] as Lead | undefined) ?? lead, warning };
 }

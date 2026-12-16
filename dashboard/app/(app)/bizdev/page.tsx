@@ -63,6 +63,8 @@ export default async function BizDev() {
   const onList = new Set(todos.filter((x) => x.lead_id && !x.done).map((x) => x.lead_id));
   const t = today(tz), year = Number(t.slice(0, 4));
   const open = leads.filter((l) => !["won", "lost"].includes(l.status));
+  // Once awarded (it has a project), a lead is archived out of the table.
+  const active = leads.filter((l) => !l.project_id), awarded = leads.filter((l) => l.project_id);
   const subscribed = contacts.filter((c) => c.subscribed);
   const years = [...new Set([year, ...gifts.map((g) => g.year)])].sort((a, b) => b - a);
   return (
@@ -74,12 +76,12 @@ export default async function BizDev() {
       <WidgetGrid layoutKey="bizdev_layout" noun="panels" saved={savedLayout} items={[
         { id: "leads", label: "Leads", span: "s8", node: (
       <Card title={`Leads · ${open.length} open · ${money(open.reduce((s, l) => s + Number(l.est_value ?? 0), 0), { compact: true })}`}>
-        {leads.length ? (
+        {active.length ? (
           <div className="tablewrap">
             <table>
               <thead><tr><th>Lead</th><th>Status</th><th>Next step</th><th>Projected</th><th>Source</th><th className="num">Est. value</th></tr></thead>
               <tbody>
-                {[...leads].sort((a, b) => STATUSES.findIndex((s) => s.value === a.status) - STATUSES.findIndex((s) => s.value === b.status)).map((l) => (
+                {[...active].sort((a, b) => STATUSES.findIndex((s) => s.value === a.status) - STATUSES.findIndex((s) => s.value === b.status)).map((l) => (
                   <tr key={l.id}>
                     <td>
                       <Modal label={<span className="rowtitle"><strong>{l.name}</strong></span>} title={l.name} className="rowbtn" ariaLabel={`Edit ${l.name}`}>
@@ -126,7 +128,27 @@ export default async function BizDev() {
               </tbody>
             </table>
           </div>
-        ) : <Empty>No leads yet. Add the first with “+ Lead”.</Empty>}
+        ) : <Empty>{awarded.length ? "No leads in play. Add the next one with “+ Lead”." : "No leads yet. Add the first with “+ Lead”."}</Empty>}
+        {awarded.length ? (
+          // Awarded leads are archived: they leave the table and live on as their project.
+          <details className="lead-archive">
+            <summary className="small">Awarded · {awarded.length}</summary>
+            <ul>
+              {awarded.map((l) => {
+                const p = projects.find((x) => x.id === l.project_id);
+                return (
+                  <li key={l.id}>
+                    <Link href={`/projects/${l.project_id}`} className="rowtitle">{p?.title ?? l.company ?? l.name}</Link>
+                    <span className="tiny muted">{[l.name, l.kind ? KIND_LABEL[l.kind] : null, l.est_value ? money(l.est_value) : null, p ? null : "project archived"].filter(Boolean).join(" · ")}</span>
+                    <Modal label="Details" title={l.name} className="linklike tiny" ariaLabel={`Details of ${l.name}`}>
+                      <RowForm table="leads" id={l.id} what="this lead"><LeadFields lead={l} /></RowForm>
+                    </Modal>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ) : null}
       </Card>
         ) },
         { id: "links", label: "Links + files", span: "s4", node: (
