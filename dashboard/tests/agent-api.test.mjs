@@ -199,11 +199,11 @@ test("projects: create, read, edit, stage, timeline, linked to-do bar, notes, ar
   assert.equal((await call("update_project", { id: arch.id, kind: "branded", stage: "bidding" })).kind, "client");
   await call("delete_project", { id: arch.id, confirm: true });
 
-  const edited = await call("update_project", { id: p.id, logline: "A test brief", stage: "in_production", hard_costs: 4000, expected_on: "2027-06-01" });
-  assert.equal(edited.stage, "in_production"); assert.equal(edited.logline, "A test brief"); assert.equal(Number(edited.budget), 25000);
+  const edited = await call("update_project", { id: p.id, logline: "A test brief", stage: "shooting", hard_costs: 4000, expected_on: "2027-06-01" });
+  assert.equal(edited.stage, "shooting"); assert.equal(edited.logline, "A test brief"); assert.equal(Number(edited.budget), 25000);
   await refused("update_project", { id: p.id, stage: "writing" }, /isn't a client stage/);
   await refused("update_project", { id: p.id, kind: "narrative" }, /Send a new `stage`/);
-  assert.equal((await call("update_project_stage", { id: p.id, stage: "post_production" })).stage, "post_production");
+  assert.equal((await call("update_project_stage", { id: p.id, stage: "rough_cut" })).stage, "rough_cut");
   await refused("update_project_stage", { id: p.id, stage: "nope" }, /isn't a client stage/);
 
   // timeline
