@@ -1,11 +1,18 @@
 import { Board, Card, Empty, F, NewProject, PageHead, RowForm } from "@/components/ui";
 import { loadPrivacy } from "@/lib/privacy";
 import { Modal, Submit } from "@/components/client";
+import { PhasePanel } from "@/components/PhasePanel";
 import { syncQboNow } from "@/app/(app)/actions";
 import { getClients, getProjects, getTodos } from "@/lib/data";
 import { getQbo } from "@/lib/qbo";
 import { money } from "@/lib/format";
 import { STAGES } from "@/lib/types";
+
+const PHASES = [
+  { id: "creative", name: "Creative Development", color: "#e9a93b" },
+  { id: "production", name: "Production", color: "#a8665c" },
+  { id: "post", name: "Post Production", color: "#2f6b70" },
+];
 
 export default async function Clients() {
   await loadPrivacy();
@@ -28,7 +35,16 @@ export default async function Clients() {
         </div>
       </div>
 
-      <Board kind="client" stages={STAGES.client} projects={projects} clients={clients} todos={todos} />
+      {/* Three phase process maps. A phase opens to its stages; one with projects in it starts open. */}
+      {PHASES.map((ph) => {
+        const stages = STAGES.client.filter((s) => s.group === ph.name);
+        const n = mine.filter((p) => stages.some((s) => s.value === p.stage)).length;
+        return (
+          <PhasePanel key={ph.id} id={`client-${ph.id}`} title={ph.name} count={n} color={ph.color} defaultOpen={n > 0}>
+            <Board kind="client" stages={stages} projects={projects} clients={clients} todos={todos} />
+          </PhasePanel>
+        );
+      })}
 
       <Card title={`Clients · ${clients.length}`} actions={
         <>

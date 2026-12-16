@@ -197,7 +197,7 @@ export async function awardLead(
   const kind = (opts.kind || lead.kind) as Kind | undefined;
   if (!kind || !STAGES[kind]) return { project: null, error: "Choose which section the project belongs in (Branded, Documentary, Narrative…)." };
   const title = (opts.title ?? "").trim() || lead.company || lead.name;
-  const stage = kind === "client" ? "in_production" : kind === "architecture" ? "construction" : firstStage(kind);
+  const stage = kind === "client" ? "pr_kickoff" : kind === "architecture" ? "construction" : firstStage(kind);
   const notes = [lead.notes, `From New Biz lead: ${[lead.name, lead.company, lead.email].filter(Boolean).join(", ")}${lead.source ? ` (${lead.source})` : ""}`].filter(Boolean).join("\n\n");
   const made = await createProject(sb, { title, kind, stage, notes, ...(kind === "client" && lead.est_value != null ? { budget: Number(lead.est_value) } : {}) });
   if (!made.row) return { project: null, error: made.error };
