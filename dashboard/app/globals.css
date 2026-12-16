@@ -916,3 +916,15 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 /* New Biz: the Awarded button on a lead */
 .lead-award { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; }
 .lead-award-btn { margin: 6px 0 2px; }
+
+/* ---------- Tabs (the project page's Notebook: notes and mood board) ---------- */
+.tabset { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tabset > .seg { align-self: flex-start; }
+.tabset > .seg button { font: inherit; cursor: pointer; }
+.tabpanel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.project-notes { columns: 3 300px; }
+.project-notes .note { border: 1px solid var(--line-strong); }
+.tabset > .seg button { padding: 8px 15px; font-size: 13px; font-weight: 600; border: 0; background: rgba(4, 27, 33, 0.07); color: var(--dusk); }
+.tabset > .seg button[aria-selected="true"] { background: var(--dusk); color: #fff; }
+.tabset > .seg button:hover:not([aria-selected="true"]) { background: rgba(4, 27, 33, 0.13); }
+@media (max-width: 720px) { .tabset > .seg button { font-size: 16px; padding: 11px 16px; } }

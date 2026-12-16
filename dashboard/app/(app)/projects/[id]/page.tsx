@@ -5,13 +5,15 @@ import { Card, Empty, EventFields, eventWhen, PageHead, ProjectFields, RowForm, 
 import { AutoSelect, Modal, ScrollList, Submit } from "@/components/client";
 import { Gantt } from "@/components/Gantt";
 import { MoodBoard } from "@/components/MoodBoard";
+import { NoteCard, NoteFields } from "@/components/notes";
+import { Tabs } from "@/components/Tabs";
 import { ProjectLinks } from "@/components/ProjectLinks";
 import { saveRow } from "@/app/(app)/actions";
 import { db } from "@/lib/supabase/server";
 import { getClients, getEvents, getNotes, getProjects, getTodos, getTz } from "@/lib/data";
 import { driveFolderUrl, getGoogle } from "@/lib/google";
 import { addDays, fmtDate, money, relDay, today } from "@/lib/format";
-import { KIND_LABEL, KIND_PATH, STAGES, stageLabel, type MoodItem, type Project, type ProjectFile, type TimelineItem, type Todo, isClientWork } from "@/lib/types";
+import { KIND_LABEL, KIND_PATH, NOTE_TAGS, STAGES, stageLabel, type MoodItem, type Project, type ProjectFile, type TimelineItem, type Todo, isClientWork } from "@/lib/types";
 
 const SECTION = { client: "clients", documentary: "documentary", narrative: "narrative", architecture: "architecture", venture: "ventures" } as const;
 /** Urgent first, then soonest deadline, then oldest. */
@@ -43,6 +45,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const done = mine.filter((x) => x.done).sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? ""));
   const schedule = events.filter((e) => e.project_id === project.id && (e.end_date ?? e.date) >= t);
   const linkedNotes = notes.filter((n) => n.project_id === project.id);
+  const currentNotes = linkedNotes.filter((n) => !n.archived), archivedNotes = linkedNotes.filter((n) => n.archived);
+  const noteTags = [...new Set([...NOTE_TAGS, ...notes.flatMap((n) => n.tags)])];
+  const moodItems = (moodRows ?? []) as MoodItem[];
   const invest = project.kind === "architecture"; // an investment, not client work: one figure, the estimated budget
   const hasMoney = project.kind !== "narrative" && (invest ? project.budget != null : project.budget != null || project.hard_costs != null || project.invoiced != null);
 
@@ -67,6 +72,30 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       </PageHead>
 
       <div className="grid stretch">
+        {/* The project's notebook: its notes and its mood board, both worked on right here. */}
+        <Card className="s12" title="Notebook" actions={
+          <Modal label="+ Note" title={`New note for ${project.title}`} className="btn sm">
+            <RowForm table="notes" submit="Save note"><NoteFields projects={projects} date={t} tags={noteTags} projectId={project.id} /></RowForm>
+          </Modal>
+        }>
+          <Tabs label="Notebook" initial={currentNotes.length || !moodItems.length ? "notes" : "mood"} tabs={[
+            { id: "notes", label: `Notes · ${currentNotes.length}`, node: (
+              <>
+                {currentNotes.length ? (
+                  <div className="notes project-notes">
+                    {currentNotes.map((n) => <NoteCard key={n.id} note={n} projects={projects} todos={todos} tags={noteTags} today={t} inProject />)}
+                  </div>
+                ) : <p className="small muted" style={{ margin: 0 }}>No notes for this project yet. Add one with “+ Note”.</p>}
+                {archivedNotes.length ? <p className="tiny muted" style={{ margin: 0 }}>{archivedNotes.length} archived note{archivedNotes.length === 1 ? "" : "s"} for this project {archivedNotes.length === 1 ? "is" : "are"} in the <Link href="/notebook">Notebook’s archive</Link>.</p> : null}
+              </>
+            ) },
+            { id: "mood", label: `Mood board · ${moodItems.length}`, node: (
+              <MoodBoard projectId={project.id} initial={moodItems} google={!!google}
+                driveUrl={project.mood_folder_id ? driveFolderUrl(project.mood_folder_id) : null} />
+            ) },
+          ]} />
+        </Card>
+
         <Card className="s8" title={`To-dos · ${open.length} open`}>
           <form action={saveRow} className="quick">
             <input type="hidden" name="_table" value="todos" />
@@ -130,12 +159,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             folderUrl={project.files_folder_id ? driveFolderUrl(project.files_folder_id) : null} />
         </Card>
 
-        <Card className="s12" title="Mood board">
-          <MoodBoard projectId={project.id} initial={(moodRows ?? []) as MoodItem[]} google={!!google}
-            driveUrl={project.mood_folder_id ? driveFolderUrl(project.mood_folder_id) : null} />
-        </Card>
-
-        <Card className={hasMoney ? "s4" : "s6"} title="Schedule + deadlines" actions={
+        <Card className={hasMoney ? "s8" : "s12"} title="Schedule + deadlines" actions={
           <Modal label="+ Event" title={`New event for ${project.title}`} className="btn sm">
             <RowForm table="events" submit="Add event"><EventFields projects={projects} date={t} event={{ project_id: project.id } as never} /></RowForm>
           </Modal>
@@ -174,21 +198,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </Card>
         ) : null}
 
-        <Card className={hasMoney ? "s4" : "s6"} title={`Notebook · ${linkedNotes.length}`} more="/notebook">
-          {linkedNotes.length ? (
-            <div className="list">
-              {linkedNotes.slice(0, 6).map((n) => (
-                <div className="item" key={n.id}>
-                  <div className="grow">
-                    <div className="rowtitle">{n.title}</div>
-                    {n.body ? <div className="small muted" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{n.body}</div> : null}
-                    <div className="meta">{fmtDate(n.noted_on)}{n.tags.map((tag) => <span key={tag} className="chip">{tag}</span>)}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : <p className="small muted">No notes linked to this project. In the Notebook, choose it under “Linked project”.</p>}
-        </Card>
       </div>
     </>
   );
