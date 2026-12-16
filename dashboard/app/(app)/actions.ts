@@ -172,6 +172,25 @@ export async function saveNoteText(id: string, title: string, html: string): Pro
   return {};
 }
 
+/** "+ Note": a note typed straight onto a blank card. Tags, links and the rest are added later with its gear. */
+export async function createNote(title: string, html: string, opts: { projectId?: string | null; tag?: string | null } = {}): Promise<{ id?: string; error?: string }> {
+  const supabase = await guard();
+  const clean = title.trim().slice(0, 500);
+  if (!clean) return { error: "A note needs a title." };
+  const safe = sanitizeNoteHtml(html);
+  const text = noteHtmlToText(safe).slice(0, 100000);
+  const projectId = opts.projectId && /^[0-9a-f-]{36}$/i.test(opts.projectId) ? opts.projectId : null;
+  const tag = String(opts.tag ?? "").trim().slice(0, 60);
+  const { data, error } = await supabase.from("notes").insert({
+    title: clean, body: text || null, body_html: text && hasFormatting(safe) ? safe : null,
+    project_id: projectId, tags: tag ? [tag] : [], noted_on: today(await getTz()),
+  }).select("id").single();
+  if (error) return { error: error.message };
+  notebookSoon();
+  refresh();
+  return { id: data.id };
+}
+
 /** Archive a note (it moves to the list at the bottom of the Notebook) or bring it back. */
 export async function archiveNote(f: FormData) {
   const supabase = await guard();

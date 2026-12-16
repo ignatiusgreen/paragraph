@@ -5,7 +5,8 @@ import { Card, Empty, EventFields, eventWhen, PageHead, ProjectFields, RowForm, 
 import { AutoSelect, Modal, ScrollList, Submit } from "@/components/client";
 import { Gantt } from "@/components/Gantt";
 import { MoodBoard } from "@/components/MoodBoard";
-import { NoteCard, NoteFields } from "@/components/notes";
+import { NoteCard } from "@/components/notes";
+import { NewNoteButton, NoteDraft } from "@/components/NewNote";
 import { Tabs } from "@/components/Tabs";
 import { ProjectLinks } from "@/components/ProjectLinks";
 import { saveRow } from "@/app/(app)/actions";
@@ -74,18 +75,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <div className="grid stretch">
         {/* The project's notebook: its notes and its mood board, both worked on right here. */}
         <Card className="s12" title="Notebook" actions={
-          <Modal label="+ Note" title={`New note for ${project.title}`} className="btn sm">
-            <RowForm table="notes" submit="Save note"><NoteFields projects={projects} date={t} tags={noteTags} projectId={project.id} /></RowForm>
-          </Modal>
+          <NewNoteButton className="btn sm" />
         }>
           <Tabs label="Notebook" initial={currentNotes.length || !moodItems.length ? "notes" : "mood"} tabs={[
             { id: "notes", label: `Notes · ${currentNotes.length}`, node: (
               <>
-                {currentNotes.length ? (
-                  <div className="notes project-notes">
-                    {currentNotes.map((n) => <NoteCard key={n.id} note={n} projects={projects} todos={todos} tags={noteTags} today={t} inProject />)}
-                  </div>
-                ) : <p className="small muted" style={{ margin: 0 }}>No notes for this project yet. Add one with “+ Note”.</p>}
+                <div className="notes project-notes">
+                  <NoteDraft date={fmtDate(t, "weekday")} projectId={project.id} />
+                  {currentNotes.map((n) => <NoteCard key={n.id} note={n} projects={projects} todos={todos} tags={noteTags} today={t} inProject />)}
+                </div>
+                {currentNotes.length ? null : <p className="small muted" style={{ margin: 0 }}>No notes for this project yet. Add one with “+ Note”.</p>}
                 {archivedNotes.length ? <p className="tiny muted" style={{ margin: 0 }}>{archivedNotes.length} archived note{archivedNotes.length === 1 ? "" : "s"} for this project {archivedNotes.length === 1 ? "is" : "are"} in the <Link href="/notebook">Notebook’s archive</Link>.</p> : null}
               </>
             ) },

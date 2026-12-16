@@ -4,6 +4,7 @@ import { Card, Check, Empty, F, PageHead, projectOptions, RowForm, TodoItem } fr
 import { ImageField, LinksField, Modal, Submit, TodoCheck, ProjectPicker } from "@/components/client";
 import { archiveNote, saveRow, syncNotebookNow } from "@/app/(app)/actions";
 import { NoteCard, NoteFields } from "@/components/notes";
+import { NewNoteButton, NoteDraft } from "@/components/NewNote";
 import { getNotes, getProjects, getTodos, getTz } from "@/lib/data";
 import { getGoogle, notebookDocUrl } from "@/lib/google";
 import { fmtDate, today } from "@/lib/format";
@@ -30,7 +31,7 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
       <PageHead section="notebook" title="Notebook" sub={google ? undefined : "Capture ideas here. Connect Google in Settings and they'll also be written to a Google Doc with a tab per tag."}>
         {docUrl ? <a className="btn ghost" href={docUrl} target="_blank" rel="noreferrer">Open Google Doc ↗</a> : null}
         {google ? <form action={syncNotebookNow}><Submit className="btn ghost">Sync doc</Submit></form> : null}
-        <Modal label="+ Note" title="New note"><RowForm table="notes" submit="Save note"><NoteFields projects={projects} date={t} tags={tags} /></RowForm></Modal>
+        <NewNoteButton />
       </PageHead>
 
       <nav className="seg" aria-label="Filter by tag">
@@ -82,11 +83,11 @@ export default async function Notebook({ searchParams }: { searchParams: Promise
           ) : null}
         </aside>
         <div className="notebook-notes">
-      {list.length ? (
-        <div className="notes">
-          {list.map((n) => <NoteCard key={n.id} note={n} projects={projects} todos={todos} tags={tags} today={t} />)}
-        </div>
-      ) : <Card><Empty>{tag ? `No notes tagged “${tag}” ${archived.length ? "outside the archive" : "yet"}.` : archived.length ? "Every note is archived. They are listed on the left." : "No notes yet. Start with “+ Note”."}</Empty></Card>}
+      <div className="notes">
+        <NoteDraft date={fmtDate(t, "weekday")} tag={tag} />
+        {list.map((n) => <NoteCard key={n.id} note={n} projects={projects} todos={todos} tags={tags} today={t} />)}
+      </div>
+      {list.length ? null : <Card><Empty>{tag ? `No notes tagged “${tag}” ${archived.length ? "outside the archive" : "yet"}.` : archived.length ? "Every note is archived. They are listed on the left." : "No notes yet. Start with “+ Note”."}</Empty></Card>}
 
         </div>
       </div>
