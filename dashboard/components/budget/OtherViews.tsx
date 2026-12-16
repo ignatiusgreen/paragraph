@@ -22,14 +22,12 @@ export function OverviewView({ doc, calc, go }: ViewProps) {
   const top = [...doc.accounts].map((a) => ({ a, t: calc.accounts[a.id].total })).filter((x) => x.t > 0).sort((x, y) => y.t - x.t).slice(0, 8);
   const hour = new Date().getHours();
   const editWeeks = s.phases.find((p) => p.global === "EDIT_WEEKS")?.length;
-  const phaseNow = s.phases.filter((p) => nowWeek >= p.start && nowWeek < p.start + p.length).map((p) => p.name);
 
   return (
     <div className="pb-page">
       <div className="pb-head">
         <div>
           <h1>{hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"} <span style={{ fontWeight: 400 }}>· {doc.meta.title || "Untitled"}</span></h1>
-          <p>{doc.meta.subtitle ? `${doc.meta.subtitle} · ` : ""}{doc.chart === "studio" ? "Studio chart of accounts" : "IDA documentary chart of accounts"} · budget dated {doc.meta.budgetDate ? fmtDate(new Date(doc.meta.budgetDate + "T12:00:00")) : "–"}{phaseNow.length ? ` · now in ${phaseNow.join(", ").toLowerCase()}` : ""}</p>
         </div>
       </div>
 
@@ -202,7 +200,6 @@ export function GlobalsView({ doc, calc, update, go }: ViewProps) {
       <div className="pb-head">
         <div>
           <h1>Budget globals</h1>
-          <p>Numbers used across the budget. Enter one once here and every line that names it updates. Schedule globals come from the Schedule page; your own can be a number, a percent or a formula of other globals.</p>
         </div>
       </div>
       <div className="pb-grid pb-g2">
@@ -250,7 +247,7 @@ export function TopsheetView({ doc, calc, update, go }: ViewProps) {
   return (
     <div className="pb-page">
       <div className="pb-head">
-        <div><h1>Top sheet</h1><p>The summary funders read first. Click an account to open it in the detail.</p></div>
+        <div><h1>Top sheet</h1></div>
       </div>
       <div className="pb-grid pb-g21">
         <div className="pb-card">
@@ -355,7 +352,7 @@ export function FinanceView({ doc, calc, update }: ViewProps) {
   );
   return (
     <div className="pb-page">
-      <div className="pb-head"><div><h1>Finance plan</h1><p>Funds secured and pending against the grand total. Producer cash goes under secured; deferments and future in-kind don&apos;t count as funding.</p></div></div>
+      <div className="pb-head"><div><h1>Finance plan</h1></div></div>
       <div className="pb-grid pb-g3">
         <div className="pb-card"><div className="pb-field">Secured</div><div className="pb-stat-big">{money(sec)}</div><div className="muted">{pct(sec)} of budget</div></div>
         <div className="pb-card"><div className="pb-field">Pending</div><div className="pb-stat-big">{money(pen)}</div><div className="muted">{pct(pen)} of budget</div></div>
@@ -392,7 +389,7 @@ const FIELDS: [keyof Meta, string][] = [
 export function InfoView({ doc, update }: ViewProps) {
   return (
     <div className="pb-page">
-      <div className="pb-head"><div><h1>Project info</h1><p>The assumptions at the top of the budget and the PDF: who, what length, which formats, where.</p></div></div>
+      <div className="pb-head"><div><h1>Project info</h1></div></div>
       <div className="pb-card">
         <div className="pb-form">
           {FIELDS.map(([k, label]) => (
@@ -423,7 +420,7 @@ export function VersionsView({ doc, budgetId, replace }: ViewProps & { replace: 
   useEffect(() => { load(); }, [budgetId]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="pb-page">
-      <div className="pb-head"><div><h1>Versions</h1><p>Save a copy when you send a budget out (&ldquo;v.5 submitted to funder&rdquo;), so you can always get back to exactly what they saw. For a different plan (Plan B or C), use Duplicate in the ⋯ menu instead.</p></div></div>
+      <div className="pb-head"><div><h1>Versions</h1></div></div>
       <div className="pb-card">
         <form style={{ display: "flex", gap: 8 }} onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await saveVersion(budgetId, label || `v.${rows.length + 1}`, doc); setMsg(r.ok ? "Saved." : `Couldn't save: ${r.error}`); setLabel(""); load(); }); }}>
           <input className="pb-input" placeholder={`v.${rows.length + 1} SUBMITTED`} value={label} onChange={(e) => setLabel(e.target.value)} />

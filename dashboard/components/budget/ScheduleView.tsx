@@ -86,7 +86,6 @@ export default function ScheduleView({ doc, update, go }: ViewProps) {
       <div className="pb-head">
         <div style={{ flex: 1 }}>
           <h1>Schedule</h1>
-          <p>Build the schedule first: the budget reads its weeks and shoot days from here. Drag bars to move them, drag their ends to resize, click a week to add a shoot day (Alt-click removes one).</p>
         </div>
       </div>
 

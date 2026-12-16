@@ -34,7 +34,6 @@ export default function DetailView({ doc, calc, update, focus, clearFocus }: Vie
       <div className="pb-head">
         <div style={{ flex: 1 }}>
           <h1>Budget detail</h1>
-          <p># × X × Rate = Total. Type a number or a global (like <code>SHOOTINTW_DAYS</code> or <code>EDIT_WEEKS/4.33</code>) in any of the three. Payroll lines marked <span className="pb-fr on" style={{ display: "inline-grid", placeItems: "center", width: 18, height: 18 }}>F</span> feed the account&apos;s fringe line.</p>
         </div>
       </div>
       <div className="pb-card tight pb-toolbar">

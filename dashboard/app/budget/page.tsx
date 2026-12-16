@@ -35,7 +35,6 @@ export default async function BudgetList({ searchParams }: { searchParams: Promi
           <div className="pb-head">
             <div>
               <h1>Production budgets</h1>
-              <p>Schedule first, then budget. Each budget keeps its schedule, globals, top sheet and finance plan together.</p>
             </div>
           </div>
           {sp.error ? <div className="pb-err">{sp.error}</div> : null}
