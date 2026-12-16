@@ -16,7 +16,13 @@ function merge(items: Item[], saved: Slot[] | null): Slot[] {
 }
 
 /** The dashboard grid. In "Arrange" mode widgets can be dragged, nudged with arrows, and resized. */
-export function WidgetGrid({ items, saved }: { items: Item[]; saved: Slot[] | null }) {
+export function WidgetGrid({ items, saved, layoutKey = "dashboard_layout", noun = "widgets" }: {
+  items: Item[]; saved: Slot[] | null;
+  /** Where the arrangement is saved: the dashboard's, or the one shared by every project page. */
+  layoutKey?: "dashboard_layout" | "project_layout";
+  /** What the pieces are called in the buttons and help text. */
+  noun?: string;
+}) {
   const [layout, setLayout] = useState(() => merge(items, saved));
   const [editing, setEditing] = useState(false);
   const [dragging, setDragging] = useState<string | null>(null);
@@ -36,7 +42,7 @@ export function WidgetGrid({ items, saved }: { items: Item[]; saved: Slot[] | nu
   const apply = (next: Slot[], save = true) => {
     latest.current = next;
     setLayout(next);
-    if (save) start(() => saveDashboardLayout(next));
+    if (save) start(() => saveDashboardLayout(next, layoutKey));
   };
   const move = (id: string, to: number, save = true) => {
     const from = latest.current.findIndex((s) => s.id === id);
@@ -71,7 +77,7 @@ export function WidgetGrid({ items, saved }: { items: Item[]; saved: Slot[] | nu
                     // Restyle after the browser has taken its drag image; changing the element sooner can cancel the drag.
                     setTimeout(() => setDragging(slot.id), 0);
                   }}
-                  onDragEnd={() => { drag.current = null; setDragging(null); start(() => saveDashboardLayout(latest.current)); }}
+                  onDragEnd={() => { drag.current = null; setDragging(null); start(() => saveDashboardLayout(latest.current, layoutKey)); }}
                 >
                   <span className="grip" aria-hidden="true">⠿</span>
                   <span className="widget-name">{item.label}</span>
@@ -88,9 +94,9 @@ export function WidgetGrid({ items, saved }: { items: Item[]; saved: Slot[] | nu
         })}
       </div>
       <div className={`row arrange-bar${editing ? " on" : ""}`}>
-        {editing ? <span className="small">Drag a widget by its bar, or use the arrows. Changes save as you go.</span> : null}
+        {editing ? <span className="small">Drag {noun === "widgets" ? "a widget" : "a panel"} by its bar, or use the arrows. Changes save as you go.</span> : null}
         {editing ? <button type="button" className="btn ghost sm" onClick={() => apply(items.map(({ id, span }) => ({ id, span })))}>Reset layout</button> : null}
-        <button type="button" className={`btn sm${editing ? "" : " ghost"}`} aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Done" : "Arrange widgets"}</button>
+        <button type="button" className={`btn sm${editing ? "" : " ghost"}`} aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Done" : `Arrange ${noun}`}</button>
       </div>
     </>
   );

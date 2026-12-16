@@ -8,10 +8,11 @@ import { MoodBoard } from "@/components/MoodBoard";
 import { NoteCard } from "@/components/notes";
 import { NewNoteButton, NoteDraft } from "@/components/NewNote";
 import { Tabs } from "@/components/Tabs";
+import { WidgetGrid } from "@/components/WidgetGrid";
 import { ProjectLinks } from "@/components/ProjectLinks";
 import { saveRow } from "@/app/(app)/actions";
 import { db } from "@/lib/supabase/server";
-import { getClients, getEvents, getNotes, getProjects, getTodos, getTz } from "@/lib/data";
+import { getClients, getEvents, getNotes, getProjects, getSettings, getTodos, getTz } from "@/lib/data";
 import { driveFolderUrl, getGoogle } from "@/lib/google";
 import { addDays, fmtDate, money, relDay, today } from "@/lib/format";
 import { KIND_LABEL, KIND_PATH, NOTE_TAGS, STAGES, stageLabel, type MoodItem, type Project, type ProjectFile, type TimelineItem, type Todo, isClientWork } from "@/lib/types";
@@ -28,13 +29,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const tz = await getTz();
   const t = today(tz);
   const supabase = await db();
-  const [{ data }, { data: timelineRows }, { data: moodRows }, { data: fileRows }, clients, todos, events, notes, projects, google] = await Promise.all([
+  const [{ data }, { data: timelineRows }, { data: moodRows }, { data: fileRows }, clients, todos, events, notes, projects, google, settings] = await Promise.all([
     supabase.from("projects").select("*").eq("id", id).maybeSingle(),
     supabase.from("timeline_items").select("*").eq("project_id", id).order("start_date"),
     supabase.from("mood_items").select("*").eq("project_id", id).order("created_at"),
     supabase.from("project_files").select("*").eq("project_id", id).order("created_at"),
-    getClients(), getTodos(), getEvents(addDays(t, -1), addDays(t, 365)), getNotes(), getProjects(), getGoogle(),
+    getClients(), getTodos(), getEvents(addDays(t, -1), addDays(t, 365)), getNotes(), getProjects(), getGoogle(), getSettings(),
   ]);
+  // One arrangement of panels, shared by every project page.
+  const savedLayout = Array.isArray(settings.project_layout) ? (settings.project_layout as { id: string; span: string }[]) : null;
   const project = data as Project | null;
   if (!project) notFound();
 
@@ -72,9 +75,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </Modal>
       </PageHead>
 
-      <div className="grid stretch">
-        {/* The project's notebook: its notes and its mood board, both worked on right here. */}
-        <Card className="s12" title="Notebook" actions={
+      <WidgetGrid layoutKey="project_layout" noun="panels" saved={savedLayout} items={[
+        // The project's notebook: its notes and its mood board, both worked on right here.
+        { id: "notebook", label: "Notebook", span: "s12", node: (
+        <Card title="Notebook" actions={
           <NewNoteButton className="btn sm" />
         }>
           <Tabs label="Notebook" initial={currentNotes.length || !moodItems.length ? "notes" : "mood"} tabs={[
@@ -94,8 +98,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             ) },
           ]} />
         </Card>
+        ) },
 
-        <Card className="s8" title={`To-dos · ${open.length} open`}>
+        { id: "todos", label: "To-dos", span: "s8", node: (
+        <Card title={`To-dos · ${open.length} open`}>
           <form action={saveRow} className="quick">
             <input type="hidden" name="_table" value="todos" />
             <input type="hidden" name="_bools" value="urgent" />
@@ -120,13 +126,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             </details>
           ) : null}
         </Card>
+        ) },
 
-        <Card className="s4 side-links" title="Links + files">
+        { id: "links", label: "Links + files", span: "s4", node: (
+        <Card className="side-links" title="Links + files">
           <ProjectLinks projectId={project.id} initialLinks={project.links ?? []} initialFiles={(fileRows ?? []) as ProjectFile[]} google={!!google}
             folderUrl={project.files_folder_id ? driveFolderUrl(project.files_folder_id) : null} />
         </Card>
+        ) },
 
-        <Card className="s12" title="Timeline" actions={
+        { id: "timeline", label: "Timeline", span: "s12", node: (
+        <Card title="Timeline" actions={
           <form action={saveRow} className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
             <input type="hidden" name="_table" value="projects" />
             <input type="hidden" name="_id" value={project.id} />
@@ -148,8 +158,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           ) : null}
           {project.notes ? <p style={{ whiteSpace: "pre-wrap" }}>{project.notes}</p> : null}
         </Card>
+        ) },
 
-        <Card className={hasMoney ? "s8" : "s12"} title="Schedule + deadlines" actions={
+        { id: "schedule", label: "Schedule + deadlines", span: hasMoney ? "s8" : "s12", node: (
+        <Card title="Schedule + deadlines" actions={
           <Modal label="+ Event" title={`New event for ${project.title}`} className="btn sm">
             <RowForm table="events" submit="Add event"><EventFields projects={projects} date={t} event={{ project_id: project.id } as never} /></RowForm>
           </Modal>
@@ -171,9 +183,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             </div>
           ) : <Empty>Nothing dated yet. Add an event, or give a to-do a deadline.</Empty>}
         </Card>
+        ) },
 
-        {hasMoney ? (
-          <Card tone="teal" className="s4" title={invest ? "Budget" : "Money"}>
+        ...(hasMoney ? [{ id: "money", label: invest ? "Budget" : "Money", span: "s4", node: (
+          <Card tone="teal" title={invest ? "Budget" : "Money"}>
             <div className="tiles two">
               <div className="tile"><span className="tile-label">{project.kind === "architecture" ? "Estimated budget" : isClientWork(project.kind) ? "Budget" : "Expected revenue"}</span><span className="tile-value">{money(project.budget, { compact: true })}</span></div>
               {invest ? null : (
@@ -186,9 +199,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             </div>
             {project.expected_on && !invest ? <p className="small muted">Money expected by {fmtDate(project.expected_on, "long")}.</p> : null}
           </Card>
-        ) : null}
-
-      </div>
+        ) }] : []),
+      ]} />
     </>
   );
 }
