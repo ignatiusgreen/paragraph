@@ -355,6 +355,24 @@ export async function projectFilesFolder(projectId: string): Promise<string | nu
   return id;
 }
 
+/** New Biz's own Drive folder for its Links + files panel, made on first use next to the project folders. Kept in settings. */
+export async function bizdevFilesFolder(): Promise<string | null> {
+  const auth = await getGoogle();
+  if (!auth) return null;
+  const sb = adminDb();
+  const { data } = await sb.from("settings").select("value").eq("key", "bizdev_files_folder").maybeSingle();
+  const saved = typeof data?.value === "string" ? data.value : null;
+  if (saved && (await stillThere(saved))) return saved;
+  let root = (auth as { files_root_id?: string }).files_root_id;
+  if (!root || !(await stillThere(root))) {
+    root = await createFolder("Paragraph Project Files");
+    await setIntegration("google", { ...(await getIntegration("google")), files_root_id: root });
+  }
+  const id = await createFolder("New Biz", root);
+  await sb.from("settings").upsert({ key: "bizdev_files_folder", value: id, updated_at: new Date().toISOString() });
+  return id;
+}
+
 /**
  * Open an upload into a Drive folder and return the one-time address the browser sends the file's bytes to.
  * The file goes straight from the browser to Google, so its size isn't limited by this app's server.

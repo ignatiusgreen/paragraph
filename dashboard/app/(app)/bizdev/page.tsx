@@ -4,11 +4,13 @@ import { loadPrivacy } from "@/lib/privacy";
 import { Modal, Submit } from "@/components/client";
 import { Spark } from "@/components/charts";
 import { awardLeadNow, importContacts, moveLeadToInvoice, snapshotMetricsNow } from "@/app/(app)/actions";
-import { getProjects, getTodos, getTz, rows } from "@/lib/data";
+import { getProjects, getSettings, getTodos, getTz, rows } from "@/lib/data";
+import { driveFolderUrl, getGoogle } from "@/lib/google";
+import { ProjectLinks } from "@/components/ProjectLinks";
 import { anyMetricsConfigured, instagramConfigured, linkedinConfigured, websiteConfigured } from "@/lib/metrics";
 import { LEAD_ODDS } from "@/lib/finance";
 import { fmtDate, label, money, num, relDay, today } from "@/lib/format";
-import { KIND_LABEL, KINDS, type Contact, type Gift, type Lead, type Metric } from "@/lib/types";
+import { KIND_LABEL, KINDS, type Contact, type Gift, type Lead, type LinkItem, type Metric, type ProjectFile } from "@/lib/types";
 
 const STATUSES = ["lead", "contacted", "meeting", "proposal", "won", "lost"].map((v) => ({ value: v, label: label(v) }));
 const CHANNELS = [
@@ -48,9 +50,14 @@ function GiftFields({ gift, year }: { gift?: Gift; year: number }) {
 
 export default async function BizDev() {
   await loadPrivacy();
-  const [leads, metrics, contacts, gifts, tz, todos, projects] = await Promise.all([
+  const [leads, metrics, contacts, gifts, tz, todos, projects, settings, google] = await Promise.all([
     rows<Lead>("leads"), rows<Metric>("metrics", "recorded_on"), rows<Contact>("contacts", "email"), rows<Gift>("gifts", "recipient"), getTz(), getTodos(), getProjects(),
+    getSettings(), getGoogle(),
   ]);
+  // New Biz's own Links + files: kept in settings, files in a "New Biz" Drive folder.
+  const bizLinks = Array.isArray(settings.bizdev_links) ? (settings.bizdev_links as LinkItem[]) : [];
+  const bizFiles = Array.isArray(settings.bizdev_files) ? (settings.bizdev_files as ProjectFile[]) : [];
+  const bizFolder = typeof settings.bizdev_files_folder === "string" ? settings.bizdev_files_folder : null;
   const onList = new Set(todos.filter((x) => x.lead_id && !x.done).map((x) => x.lead_id));
   const t = today(tz), year = Number(t.slice(0, 4));
   const open = leads.filter((l) => !["won", "lost"].includes(l.status));
@@ -116,6 +123,10 @@ export default async function BizDev() {
             </table>
           </div>
         ) : <Empty>No leads yet. Add the first with “+ Lead”.</Empty>}
+      </Card>
+
+      <Card title="Links + files">
+        <ProjectLinks projectId="bizdev" initialLinks={bizLinks} initialFiles={bizFiles} google={!!google} folderUrl={bizFolder ? driveFolderUrl(bizFolder) : null} />
       </Card>
 
       <div className="row between">
