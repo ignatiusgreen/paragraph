@@ -287,7 +287,7 @@ module.exports = async function handler(req, res) {
         const title = clean(b.title, 140);
         if (!title) return send(res, 400, { error: 'Give the reel a name.' });
         if (!ids.length) return send(res, 400, { error: 'Pick at least one video.' });
-        const row = { title, client: clean(b.client, 140) || null, vimeo_ids: ids, allow_download: b.allow_download !== false, updated_at: new Date().toISOString() };
+        const row = { title, client: clean(b.client, 140) || null, vimeo_ids: ids, allow_download: b.allow_download === true, updated_at: new Date().toISOString() };
         const cols = 'id,token,title,client,vimeo_ids,allow_download,created_at';
         let out;
         if (b.id) {

@@ -182,7 +182,7 @@
   function copy(text,btn){var o=btn.textContent;(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent=o;},1500);}).catch(function(){window.prompt('Copy this:',text);});}
 
   /* ---------- state ---------- */
-  var S={projects:[],reviews:[],view:'all',q:'',notes:{},section:'review',site:[],reels:[],rsel:{id:null,title:'',client:'',ids:[],dl:true},rq:'',rtag:'',menu:false};
+  var S={projects:[],reviews:[],view:'all',q:'',notes:{},section:'review',site:[],reels:[],rsel:{id:null,title:'',client:'',ids:[],dl:false},rq:'',rtag:'',menu:false};
   var side=document.getElementById('side'),main=document.getElementById('main');
   function projOf(id){return S.projects.filter(function(p){return p.id===id;})[0];}
   function inProj(id){return S.reviews.filter(function(r){return r.project_id===id;});}
@@ -367,7 +367,7 @@
   /* ---------- Reel Builder ---------- */
   function reelLink(r){return location.origin+'/reel/'+r.token;}
   function siteById(id){return S.site.filter(function(v){return v.vimeo_id===id;})[0];}
-  function resetReel(){S.rsel={id:null,title:'',client:'',ids:[],dl:true};}
+  function resetReel(){S.rsel={id:null,title:'',client:'',ids:[],dl:false};}
   function drawReels(){
     var R=S.rsel;
     main.appendChild(h('div',{class:'hint',style:'margin-bottom:22px',text:'Make a private page with just the videos you choose, in the order you set, for one client or pitch. Each reel gets its own link. It can offer downloads.'}));
