@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { getVersion, listVersions, saveVersion } from "@/app/budget/actions";
-import { type BudgetDoc, type FinanceRow, type Meta, evalExpr, feeBase, fmtDate, money, num, pctFmt, scheduleGlobals, scheduleSpan, shootTotal, uid, weekDate } from "@/lib/budget/model";
+import { type BudgetDoc, type FinanceRow, type Meta, evalExpr, feeBase, money, num, pctFmt, scheduleGlobals, scheduleSpan, shootTotal, uid, weekDate } from "@/lib/budget/model";
 import { Icon } from "./icons";
 import type { ViewProps } from "./types";
 
