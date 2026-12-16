@@ -50,11 +50,17 @@ export function sanitizeNoteHtml(html: string): string {
 /** Plain text turned into the same markup, for notes written before formatting existed. */
 export const textToNoteHtml = (text: string) => String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>");
 
-/** The plain text of formatted note text: what is searched, sent to the Google Doc and returned by the assistant API. */
+/**
+ * The plain text of formatted note text: what is searched, sent to the Google Doc and returned by the assistant API.
+ * Each block (div or p) is a line of its own, as the browser shows it: "Indonesia<div>Japan</div>" is two lines.
+ */
 export function noteHtmlToText(html: string): string {
+  const EDGE = "\u0001", EMPTY = "\u0002"; // a block's start or end; an empty line's (lack of) text
   return sanitizeNoteHtml(html)
-    .replace(/<(div|p)>(?:<[^>]+>)*<br>(?:<[^>]+>)*<\/(div|p)>/g, "\n") // an empty line is one line, not two
-    .replace(/<br>/g, "\n").replace(/<\/(div|p)>/g, "\n").replace(/<(div|p)>/g, "").replace(/<[^>]+>/g, "")
+    .replace(/<(div|p)>((?:<(?!\/?(?:div|p)>)[^>]+>)*)<br>((?:<\/[^>]+>)*)<\/(div|p)>/g, `<$1>$2${EMPTY}$3</$4>`) // an empty line is one line, not two
+    .replace(/<\/?(div|p)>/g, EDGE).replace(/<br>(?=(?:<(?!br>)[^>]+>)*(\u0001|$))/g, "") // a trailing <br> in a line adds nothing
+    .replace(/<br>/g, "\n").replace(/<[^>]+>/g, "")
+    .replace(/\u0001+/g, EDGE).replace(/^\u0001|\u0001$/g, "").replace(/\u0001/g, "\n").replace(/\u0002/g, "")
     .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, "&")
     .replace(/\n{4,}/g, "\n\n\n").replace(/[ \t]+\n/g, "\n").trim();
 }

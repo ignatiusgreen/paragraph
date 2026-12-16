@@ -37,6 +37,13 @@ test("plain text round trip", () => {
   assert.equal(noteHtmlToText("<div>First</div><div><b>Second</b> line</div><div><br></div><div>Fourth</div>"), "First\nSecond line\n\nFourth");
   assert.equal(noteHtmlToText('<span style="color:#b3261e">Red</span>&nbsp;&amp; &lt;plain&gt;'), "Red & <plain>");
 });
+test("a first line typed before any block still ends where the next line starts", () => {
+  assert.equal(noteHtmlToText("Indonesia<div>Japan</div><div>UK</div><div>China</div><div>India</div>"), "Indonesia\nJapan\nUK\nChina\nIndia");
+  assert.equal(noteHtmlToText("<b>One</b><div>Two</div>Three"), "One\nTwo\nThree");
+  assert.equal(noteHtmlToText("<div>A<br></div><div>B</div>"), "A\nB");
+  assert.equal(noteHtmlToText("<div>A<br><br></div><div>B</div>"), "A\n\nB");
+  assert.equal(noteHtmlToText("A<div><b><br></b></div><div>B</div>"), "A\n\nB");
+});
 test("knows whether anything is formatted", () => {
   assert.equal(hasFormatting(sanitizeNoteHtml("just<br>text")), false);
   assert.equal(hasFormatting(sanitizeNoteHtml("<div>a</div>")), false);
