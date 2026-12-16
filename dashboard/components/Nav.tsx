@@ -20,19 +20,75 @@ export const SECTIONS = [
   { key: "notebook", href: "/notebook", label: "Notebook" },
 ] as const;
 
-export function NavLinks({ counts = {} }: { counts?: Record<string, number> }) {
+/** A project in a section's menu. */
+export type NavProject = { id: string; title: string; kind: string };
+/** The sections that hold projects, and the kind of project each holds. */
+const SECTION_KIND: Record<string, string> = { clients: "client", documentary: "documentary", narrative: "narrative", architecture: "architecture", ventures: "venture" };
+
+export function NavLinks({ counts = {}, projects = [] }: { counts?: Record<string, number>; projects?: NavProject[] }) {
   const path = usePathname();
   return (
     <>
-      {SECTIONS.map((s, i) =>
-        "sep" in s ? <div key={i} className="nav-sep" /> : (
+      {SECTIONS.map((s, i) => {
+        if ("sep" in s) return <div key={i} className="nav-sep" />;
+        const link = (
           <Link key={s.href} href={s.href} className="navlink" aria-current={path.startsWith(s.href) ? "page" : undefined}>
             {s.label}
             {counts[s.key] ? <span className="count">{counts[s.key]}</span> : null}
           </Link>
-        ),
-      )}
+        );
+        const kind = SECTION_KIND[s.key];
+        if (!kind) return link;
+        return <SectionMenu key={s.href} link={link} label={s.label} href={s.href} projects={projects.filter((p) => p.kind === kind)} />;
+      })}
     </>
+  );
+}
+
+/**
+ * A project section's tab with a menu of its projects. The menu opens on hover or with the small arrow (for touch and
+ * keyboards); the tab itself still goes to the section. The nav row scrolls sideways, which would clip a menu inside it,
+ * so the menu is placed on the page under the tab instead.
+ */
+function SectionMenu({ link, label, href, projects }: { link: React.ReactNode; label: string; href: string; projects: NavProject[] }) {
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const path = usePathname();
+  const id = `navmenu-${href.slice(1)}`;
+  const show = () => {
+    clearTimeout(timer.current);
+    const r = box.current?.getBoundingClientRect();
+    if (r) setAt({ left: Math.max(8, Math.min(r.left, window.innerWidth - 268)), top: r.bottom });
+  };
+  const hide = (wait = 160) => { clearTimeout(timer.current); timer.current = setTimeout(() => setAt(null), wait); };
+  useEffect(() => setAt(null), [path]);
+  useEffect(() => {
+    if (!at) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setAt(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setAt(null); box.current?.querySelector<HTMLElement>(".navmenu-caret")?.focus(); } };
+    const close = () => setAt(null);
+    document.addEventListener("pointerdown", away); document.addEventListener("keydown", esc);
+    window.addEventListener("scroll", close, true); window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc);
+      window.removeEventListener("scroll", close, true); window.removeEventListener("resize", close);
+    };
+  }, [at]);
+  return (
+    <div className="navmenu" ref={box} onPointerEnter={(e) => { if (e.pointerType === "mouse") show(); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") hide(); }}>
+      {link}
+      <button type="button" className="navmenu-caret" aria-label={`${label} projects`} aria-haspopup="true" aria-expanded={!!at} aria-controls={id}
+        onClick={() => (at ? setAt(null) : show())}>▾</button>
+      {at ? (
+        <div className="navmenu-list" id={id} style={{ left: at.left, top: at.top }} onMouseEnter={() => clearTimeout(timer.current)}>
+          <Link href={href} className="navmenu-all" onClick={() => setAt(null)}>All {label} →</Link>
+          {projects.length ? projects.map((p) => (
+            <Link key={p.id} href={`/projects/${p.id}`} aria-current={path === `/projects/${p.id}` ? "page" : undefined} onClick={() => setAt(null)}>{p.title}</Link>
+          )) : <span className="navmenu-none">No active projects</span>}
+        </div>
+      ) : null}
+    </div>
   );
 }
 

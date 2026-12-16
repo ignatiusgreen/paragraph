@@ -937,3 +937,15 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 /* Project page: Links + files in the narrow column beside the to-dos */
 .side-links .plinks-list li { flex-basis: 100%; max-width: none; }
 .side-links .plinks-add input:not([type="file"]) { flex-basis: 100%; }
+
+/* ---------- Project sections in the top nav: a menu of their projects ---------- */
+.navmenu { display: flex; align-items: stretch; flex: none; }
+.navmenu > .navlink { padding-right: 2px; }
+.navmenu-caret { background: none; border: 0; color: rgba(227, 234, 234, 0.6); font-size: 10px; padding: 0 8px 0 3px; cursor: pointer; }
+.navmenu-caret:hover, .navmenu-caret[aria-expanded="true"] { color: #fff; }
+.navmenu-list { position: fixed; z-index: 60; width: 260px; max-height: min(70vh, 520px); overflow-y: auto; background: #fff; color: var(--dusk); box-shadow: 0 10px 30px rgba(4, 27, 33, 0.28); display: flex; flex-direction: column; padding: 6px 0; }
+.navmenu-list a { display: block; padding: 9px 16px; font-size: 14px; font-weight: 500; color: var(--dusk); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.navmenu-list a:hover, .navmenu-list a:focus-visible { background: var(--mint); }
+.navmenu-list a[aria-current="page"] { font-weight: 700; }
+.navmenu-list .navmenu-all { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--teal); border-bottom: 1px solid rgba(4, 27, 33, 0.12); margin-bottom: 4px; }
+.navmenu-none { padding: 9px 16px; font-size: 13px; color: var(--muted); }
