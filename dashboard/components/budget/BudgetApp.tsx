@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PortalMenu } from "@/components/PortalMenu";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { produce } from "immer";
 import { archiveBudget, duplicateBudget, saveBudget } from "@/app/budget/actions";
@@ -120,7 +121,7 @@ export default function BudgetApp({ id, initial, savedAt, archived }: { id: stri
   return (
     <div className="pb">
       <aside className="pb-rail" aria-label="Sections">
-        <Link href="/budget" className="pb-logo" aria-label="All budgets">P+</Link>
+        <PortalMenu current="budgets" className="pb-pm" />
         <span className="pb-rail-label">Menu</span>
         {VIEWS.slice(0, 6).map((v) => (
           <a key={v.id} href={`?view=${v.id}`} aria-current={view === v.id ? "page" : undefined} onClick={(e) => { e.preventDefault(); go(v.id); }}>

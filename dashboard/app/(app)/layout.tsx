@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { MobileMenu, NavLinks, UserMenu } from "@/components/Nav";
 import { Flash } from "@/components/Flash";
+import { PortalMenu } from "@/components/PortalMenu";
 import { PrivacyToggle, TzCookie } from "@/components/client";
 import { getMe, getProjects, getTodos, getTz } from "@/lib/data";
 
@@ -14,10 +15,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Each project section's tab has a menu of its active projects, A to Z.
   const navProjects = projects.map(({ id, title, kind }) => ({ id, title, kind })).sort((a, b) => a.title.localeCompare(b.title));
   const logo = (
-    <Link href="/" aria-label="Paragraph — Dashboard">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-plus.png" alt="Paragraph +" width={162} height={40} />
-    </Link>
+    <>
+      <PortalMenu current="dashboard" />
+      <Link href="/" className="home-tri" aria-label="Dashboard home" title="Dashboard home" />
+    </>
   );
   return (
     <div className="shell">

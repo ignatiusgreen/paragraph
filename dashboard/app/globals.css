@@ -1009,3 +1009,29 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .plinks-edit { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; }
 .plinks-edit input { font: inherit; font-size: 14px; font-weight: 600; padding: 3px 6px; border: 1px solid var(--line-strong); min-width: 0; }
 .plinks-edit span { font-size: 12px; color: var(--teal); }
+
+/* ---------- Portal switcher: teal ¶ square + menu (dashboard, videos, budgets) ---------- */
+.pm { position: relative; flex: none; z-index: 80; }
+.pm-sq { width: 92px; height: 92px; display: grid; place-items: center; background: var(--teal); color: #fff; border: 0; border-radius: 0; cursor: pointer; padding: 0; }
+.pm-sq:hover { background: #0a7279; }
+.pm-sq img { height: 46px; width: auto; display: block; }
+.pm-menu { position: absolute; left: 0; top: 100%; background: var(--dusk); padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 180px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
+.pm-menu a { display: block; padding: 10px 16px; background: #10353b; color: #4f9aa1; font: 600 18px/1.1 "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0.01em; text-transform: uppercase; text-decoration: none; border-radius: 6px; }
+.pm-menu a:hover { background: #154249; color: #fff; }
+.pm-menu a.on { color: #fff; }
+.home-tri { flex: none; display: grid; place-items: center; width: 36px; height: 40px; color: var(--teal); }
+.home-tri::before { content: ""; border-style: solid; border-width: 14px 18px 14px 0; border-color: transparent currentColor transparent transparent; }
+.home-tri:hover { color: #0a8b93; }
+.topbar-in { padding-left: 0; }
+.topbar-row { display: flex; align-items: center; gap: 14px; }
+@media (max-width: 1379px) {
+  .topbar-in { padding-left: 0; }
+  .topbar-row { padding: 0 !important; }
+  .pm-sq { width: 72px; height: 72px; }
+  .pm-sq img { height: 36px; }
+  .topbar-user, .eye { align-self: center; }
+}
+@media (max-width: 640px) {
+  .pm-sq { width: 60px; height: 60px; }
+  .pm-sq img { height: 30px; }
+}

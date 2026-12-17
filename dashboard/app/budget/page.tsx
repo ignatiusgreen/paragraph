@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PortalMenu } from "@/components/PortalMenu";
 import { db } from "@/lib/supabase/server";
 import { money } from "@/lib/budget/model";
 import { Icon } from "@/components/budget/icons";
@@ -21,7 +22,7 @@ export default async function BudgetList({ searchParams }: { searchParams: Promi
   return (
     <div className="pb">
       <aside className="pb-rail" aria-label="Sections">
-        <Link href="/budget" className="pb-logo" aria-label="All budgets">P+</Link>
+        <PortalMenu current="budgets" className="pb-pm" />
         <Link href="/budget" aria-current="page"><Icon name="home" /><span className="pb-tip">All budgets</span></Link>
         <div className="pb-rail-spacer" />
       </aside>

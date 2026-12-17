@@ -253,3 +253,12 @@ textarea.pb-cell { resize: none; overflow: hidden; display: block; line-height: 
   .pb-top .pb-top-spacer { display: none; }
   .pb h1 { font-size: 22px; }
 }
+
+/* Portal switcher square fills the top of the rail */
+.pb-pm { margin: -18px 0 14px; }
+.pb-pm .pm-sq { width: 76px; height: 76px; border-radius: 24px 24px 0 0; }
+.pb-pm .pm-sq img { height: 38px; }
+.pb-pm .pm-menu { left: 0; border-radius: 0 0 14px 14px; }
+.pb-rail .pm-menu a { box-shadow: none; width: auto; height: auto; display: block; place-items: initial; border-radius: 6px; padding: 10px 16px; background: #10353b; color: #4f9aa1; }
+.pb-rail .pm-menu a:hover { background: #154249; color: #fff; }
+.pb-rail .pm-menu a.on { color: #fff; }
