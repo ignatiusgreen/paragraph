@@ -650,7 +650,7 @@ button.btn:hover{background:#172b36}
 </head>
 <body>
 <main class="box">
-  <a href="${SITE}" aria-label="Paragraph home"><img src="/logo-plus.png" alt="Paragraph +" width="243" height="60"></a>
+  <a href="https://www.paragraphfilms.com/" aria-label="Paragraph home"><img src="/logo-plus.png" alt="Paragraph +" width="243" height="60"></a>
   <form method="post">
     <h1>Archive sign-in</h1>
     ${wrong ? '<div class="warn" role="alert">That password isn’t right. Please try again.</div>' : ''}
@@ -665,7 +665,7 @@ button.btn:hover{background:#172b36}
       </div>
     </div>
     <button class="btn" type="submit">Sign in</button>
-    <a class="back" href="${SITE}">Back to Paragraph</a>
+    <a class="back" href="https://www.paragraphfilms.com/">Back to Paragraph</a>
   </form>
 </main>
 <script>(function(){var b=document.querySelector('.eye'),i=document.getElementById('password');
