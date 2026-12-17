@@ -6,7 +6,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <main className="login">
       <div className="login-box">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-white.png" alt="Paragraph" width={220} height={66} />
+        <img src="/logo-plus.png" alt="Paragraph +" width={243} height={60} />
         <div className="card stack">
           <h1 className="card-title">Dashboard sign-in</h1>
           {error ? <div className="notice warn" role="alert">{error}</div> : null}
