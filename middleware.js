@@ -580,9 +580,9 @@ async function signInOr(request, url, password, fullToken) {
     let given = '';
     try { given = String((await request.formData()).get('password') || ''); } catch (e) {}
     if (given === password) return redirect(url.pathname + url.search, [cookie(FULL, fullToken, THIRTY_DAYS)]);
-    return page(signInBody(true), 401);
+    return signInPage(true);
   }
-  return page(signInBody(false), 401);
+  return signInPage(false);
 }
 
 function redirect(location, cookies = []) {
@@ -617,26 +617,62 @@ function page(body, status, cookies = []) {
   return new Response(html, { status, headers });
 }
 
-function signInBody(wrong) {
-  return `<form class="card" method="post">
-    <div class="rule" aria-hidden="true"></div>
-    <div class="label">Archive</div>
-    <h1>This collection is <em>private.</em><br>Enter the password to continue.</h1>
-    <label class="sr" for="password">Password</label>
+// Sign-in screen, styled like the Paragraph+ dashboard login
+function signInPage(wrong) {
+  const html = `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign in — Paragraph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:#041b21;color:#041b21;font:400 15px/1.45 "Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:28px;align-items:center}
+.box>a img{display:block;width:243px;height:auto}
+form{width:100%;background:#fff;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0 0 2px;font-size:15px;font-weight:600;letter-spacing:.01em;text-transform:uppercase}
+.field{display:flex;flex-direction:column;gap:5px}
+label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#55676b}
+.wrap{position:relative}
+input{width:100%;border:1px solid rgba(4,27,33,.28);background:#fff;color:#041b21;padding:9px 44px 9px 10px;border-radius:0;min-height:40px;font:inherit}
+input:focus{outline:2px solid #04656b;outline-offset:-1px}
+.eye{position:absolute;right:0;top:0;width:40px;height:40px;display:grid;place-items:center;background:none;border:0;color:#55676b;cursor:pointer}
+.eye:hover{color:#041b21}.eye svg{width:18px;height:18px}
+.eye .off{display:none}.eye[aria-pressed="true"] .on{display:none}.eye[aria-pressed="true"] .off{display:block}
+.warn{padding:12px 14px;background:#ff9932;font-size:14px}
+button.btn{display:flex;align-items:center;justify-content:center;background:#041b21;color:#fff;border:1px solid #041b21;padding:9px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border-radius:0;min-height:40px}
+button.btn:hover{background:#172b36}
+.back{font-size:13px;color:#55676b;text-decoration:none;text-align:center}
+.back:hover{color:#041b21;text-decoration:underline}
+</style>
+</head>
+<body>
+<main class="box">
+  <a href="${SITE}" aria-label="Paragraph home"><img src="/logo-plus.png" alt="Paragraph +" width="243" height="60"></a>
+  <form method="post">
+    <h1>Archive sign-in</h1>
+    ${wrong ? '<div class="warn" role="alert">That password isn’t right. Please try again.</div>' : ''}
     <div class="field">
-      <input id="password" name="password" type="password" placeholder="Password" autocomplete="current-password" autofocus required>
-      <button type="button" class="eye" aria-label="Show password" aria-pressed="false" aria-controls="password">
-        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-        <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.9 9.9 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
-      </button>
+      <label for="password">Password</label>
+      <div class="wrap">
+        <input id="password" name="password" type="password" autocomplete="current-password" autofocus required>
+        <button type="button" class="eye" aria-label="Show password" aria-pressed="false" aria-controls="password">
+          <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.9 9.9 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="error" role="alert">${wrong ? 'That password isn’t right. Please try again.' : ''}</div>
-    <button type="submit" class="enter">Enter</button>
-    <div><a class="back" href="${SITE}">← Back to Paragraph</a></div>
+    <button class="btn" type="submit">Sign in</button>
+    <a class="back" href="${SITE}">Back to Paragraph</a>
   </form>
-  <script>(function(){var b=document.querySelector('.eye'),i=document.getElementById('password');
-   b.addEventListener('click',function(){var s=i.type==='password';i.type=s?'text':'password';
-    b.setAttribute('aria-pressed',s?'true':'false');b.setAttribute('aria-label',s?'Hide password':'Show password');i.focus();});})();</script>`;
+</main>
+<script>(function(){var b=document.querySelector('.eye'),i=document.getElementById('password');
+ b.addEventListener('click',function(){var s=i.type==='password';i.type=s?'text':'password';
+  b.setAttribute('aria-pressed',s?'true':'false');b.setAttribute('aria-label',s?'Hide password':'Show password');i.focus();});})();</script>
+</body></html>`;
+  return new Response(html, { status: 401, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
 function messageBody(title, text) {
