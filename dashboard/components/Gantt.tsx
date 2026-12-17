@@ -88,14 +88,21 @@ export function Gantt({ owner, items, todos, events, today, phaseHints, addEvent
   }
   const inRange = (d: string) => d >= start && d <= end;
 
-  // Each milestone sits as a small diamond on its phase: the phase it was filed under, or else the phase running
-  // on its date (the latest one to have started by then).
-  const phaseStart = (ph: string) => tasks.filter((t) => (t.group_name?.trim() || "General") === ph).map((t) => t.start_date).sort()[0];
+  // Each milestone sits as a small diamond on a phase: the phase running on its date (the latest-starting one if
+  // several are), else the phase it was filed under, else the latest phase to have started by then.
+  const spanOf = (ph: string) => {
+    const r = tasks.filter((t) => (t.group_name?.trim() || "General") === ph);
+    return { from: r.map((t) => t.start_date).sort()[0], to: r.map((t) => t.end).sort().at(-1)! };
+  };
+  const byStart = (list: string[]) => [...list].sort((x, y) => spanOf(x).from.localeCompare(spanOf(y).from));
   const phaseOf = (m: TimelineItem) => {
+    const d = m.start_date;
+    const running = phaseNames.filter((ph) => spanOf(ph).from <= d && d <= spanOf(ph).to);
+    if (running.length) return byStart(running).at(-1)!;
     const g = m.group_name?.trim();
     if (g && phaseNames.includes(g)) return g;
-    const started = phaseNames.filter((ph) => phaseStart(ph) <= m.start_date);
-    return started.length ? started.sort((x, y) => phaseStart(x).localeCompare(phaseStart(y))).at(-1)! : phaseNames[0];
+    const started = phaseNames.filter((ph) => spanOf(ph).from <= d);
+    return started.length ? byStart(started).at(-1)! : byStart(phaseNames)[0];
   };
   const milesIn = (ph: string | undefined) => milestones.filter((m) => phaseOf(m) === ph);
   const diamonds = (list: TimelineItem[]) => list.length ? (
