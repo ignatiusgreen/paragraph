@@ -7,12 +7,24 @@ const PUBLIC_EXACT = ["/privacy", "/terms"];
 
 // prodbudget.paragraphfilms.com serves the production budget portal (app/budget) from this same app.
 const BUDGET_HOST = /^prodbudg(et)?\./i;
+// The dashboard moved from dashboard.paragraphfilms.com to dash.paragraphfilms.com.
+const OLD_HOST = /^dashboard\.paragraphfilms\.com$/i;
 const PASS = ["/budget", "/login", "/auth", "/api", "/_next", "/privacy", "/terms"];
 
 export async function middleware(request: NextRequest) {
   const host = request.headers.get("host") ?? "";
   const budgetHost = BUDGET_HOST.test(host);
   const p0 = request.nextUrl.pathname;
+  // Old address: once NEXT_PUBLIC_APP_URL names dash.paragraphfilms.com, pages on dashboard.* move there. API calls
+  // (cron, MCP, OAuth callbacks) are left alone so nothing set up against the old address breaks.
+  if (OLD_HOST.test(host) && !p0.startsWith("/api/")) {
+    const target = process.env.NEXT_PUBLIC_APP_URL ? new URL(process.env.NEXT_PUBLIC_APP_URL) : null;
+    if (target && target.host !== host && /^dash\./i.test(target.host)) {
+      const to = request.nextUrl.clone();
+      to.protocol = target.protocol; to.host = target.host; to.port = "";
+      return NextResponse.redirect(to, 308);
+    }
+  }
   let rewriteTo: URL | null = null;
   if (budgetHost && !PASS.some((x) => p0 === x || p0.startsWith(x + "/"))) {
     // "/" and anything else on the budget host lands in the portal; the dashboard's own pages stay on the dashboard host.

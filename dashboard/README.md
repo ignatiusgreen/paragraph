@@ -1,6 +1,6 @@
 # Paragraph dashboard
 
-The studio dashboard for Paragraph Films, served at dashboard.paragraphfilms.com. It lives in this folder of the site repo but deploys as its own Vercel project; the public site in the repo root is untouched by it.
+The studio dashboard for Paragraph Films, served at dash.paragraphfilms.com. It lives in this folder of the site repo but deploys as its own Vercel project; the public site in the repo root is untouched by it.
 
 | Section | What it holds |
 |---|---|

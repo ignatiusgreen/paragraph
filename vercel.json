@@ -4,12 +4,12 @@
   "redirects": [
     {
       "source": "/dashboard",
-      "destination": "https://dashboard.paragraphfilms.com/",
+      "destination": "https://dash.paragraphfilms.com/",
       "permanent": false
     },
     {
       "source": "/dashboard/:path*",
-      "destination": "https://dashboard.paragraphfilms.com/",
+      "destination": "https://dash.paragraphfilms.com/",
       "permanent": false
     },
     {

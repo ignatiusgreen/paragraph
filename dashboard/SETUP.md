@@ -14,10 +14,10 @@ The database already exists: Supabase project **PARAGRAPH** (`dujhgnnphqmcskfpbm
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://dujhgnnphqmcskfpbmll.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `sb_publishable_G-EWUU_c0ttpQC59P4VhfA_EBlJkORu` |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys → **secret** key (`sb_secret_…`) |
-| `NEXT_PUBLIC_APP_URL` | `https://dashboard.paragraphfilms.com` |
+| `NEXT_PUBLIC_APP_URL` | `https://dash.paragraphfilms.com` |
 | `CRON_SECRET` | any long random string |
 
-4. In the new project: **Settings → Domains → Add** `dashboard.paragraphfilms.com`, and add the CNAME record Vercel shows wherever the paragraphfilms.com DNS is managed.
+4. In the new project: **Settings → Domains → Add** `dash.paragraphfilms.com`, and add the CNAME record Vercel shows wherever the paragraphfilms.com DNS is managed.
 5. Optional, on the *site* project: **Settings → Git → Ignored Build Step** → `git diff --quiet HEAD^ HEAD -- . ':!dashboard'` so dashboard-only changes don't redeploy the public site.
 
 `paragraphfilms.com/dashboard` redirects to the subdomain (see the root `vercel.json`).
@@ -34,7 +34,7 @@ Sign-in is per host: signing in on the dashboard doesn't sign you in on prodbudg
 
 ## 2. Sign-in
 
-1. Supabase → **Authentication → URL Configuration**: set **Site URL** to `https://dashboard.paragraphfilms.com` and add `https://dashboard.paragraphfilms.com/**` under Redirect URLs.
+1. Supabase → **Authentication → URL Configuration**: set **Site URL** to `https://dash.paragraphfilms.com` and add `https://dash.paragraphfilms.com/**` under Redirect URLs.
 2. Supabase → **Authentication → Users → Add user**: `jg@paragraphfilms.com` with a password, **Auto Confirm User** checked.
    (Or skip the password and use **Email me a code instead** on the sign-in page; to show the 6-digit code in that email, add `{{ .Token }}` to the Magic Link template under Authentication → Emails.)
 
@@ -45,7 +45,7 @@ Only emails in the `members` table can get in. To add someone: `insert into memb
 1. console.cloud.google.com → new project → **APIs & Services → Library**: enable **Google Calendar API** and **Google Docs API**.
 2. **OAuth consent screen**: User type **Internal** (paragraphfilms.com Workspace), so no Google review is needed.
 3. **Credentials → Create credentials → OAuth client ID → Web application**.
-   Authorized redirect URI: `https://dashboard.paragraphfilms.com/api/google/callback`
+   Authorized redirect URI: `https://dash.paragraphfilms.com/api/google/callback`
 4. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Vercel, redeploy.
 5. Dashboard → **Settings → Connect Google**, signing in as jg@paragraphfilms.com.
 
@@ -54,7 +54,7 @@ After that: to-dos with a deadline and everything on Schedule are pushed to the 
 ## 4. QuickBooks
 
 1. developer.intuit.com → **Create an app** → QuickBooks Online and Payments → scope **Accounting**.
-2. Under **Production → Keys & credentials**, add the redirect URI `https://dashboard.paragraphfilms.com/api/qbo/callback` and copy the Client ID and secret. (Intuit asks a short questionnaire before issuing production keys.)
+2. Under **Production → Keys & credentials**, add the redirect URI `https://dash.paragraphfilms.com/api/qbo/callback` and copy the Client ID and secret. (Intuit asks a short questionnaire before issuing production keys.)
 3. Add `QBO_CLIENT_ID` and `QBO_CLIENT_SECRET` in Vercel, redeploy.
 4. Dashboard → **Settings → Connect QuickBooks**.
 
@@ -64,7 +64,7 @@ The dashboard only reads: customers (the client list), bank and credit-card acco
 
 Dashboard → **Settings → AI access → Create access token**. Give the assistant:
 
-- MCP server URL `https://dashboard.paragraphfilms.com/api/mcp` with header `Authorization: Bearer <token>`, or
+- MCP server URL `https://dash.paragraphfilms.com/api/mcp` with header `Authorization: Bearer <token>`, or
 - REST: `GET /api/agent` lists the tools; `POST /api/agent/<tool>` runs one with a JSON body.
 
 The tool list is self-describing: `GET /api/agent` (or MCP `tools/list`) returns every tool with its inputs, plus instructions for the assistant. The 79 tools cover what you can do in the app:
