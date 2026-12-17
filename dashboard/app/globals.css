@@ -111,7 +111,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 1180px) { .s3 { grid-column: span 6; } .s4, .s5 { grid-column: span 6; } .s7, .s8, .s9 { grid-column: span 12; } }
 @media (max-width: 720px) { .s3, .s4, .s5, .s6 { grid-column: span 12; } }
 
-.card, .hero, .col, .note, .notice { color: var(--ink); --muted: #55676b; --line: rgba(4, 27, 33, 0.13); --line-strong: rgba(4, 27, 33, 0.28); }
+.card, .hero, .col, .note, .notice, .keyinfo, .role-ask { color: var(--ink); --muted: #55676b; --line: rgba(4, 27, 33, 0.13); --line-strong: rgba(4, 27, 33, 0.28); }
 .card { background: var(--white); padding: 22px 24px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .card.pearl { background: var(--pearl-light); }
 .card.dark { background: var(--dusk); color: #fff; }
@@ -1000,3 +1000,8 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .keyinfo-value { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
 .keyinfo-note { font-size: 11px; color: var(--muted); }
 .keyinfo-edit { align-self: center; margin: 0 14px; }
+@media (max-width: 640px) {
+  .keyinfo-cell { flex: 1 1 45%; border-bottom: 1px solid var(--line); padding: 12px 14px; }
+  .keyinfo-value { font-size: 15px; }
+  .keyinfo-edit { margin: 10px 14px; }
+}
