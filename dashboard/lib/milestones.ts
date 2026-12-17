@@ -75,3 +75,33 @@ export function phaseItems(phase: string, start: string) {
   }
   return rows;
 }
+
+/** The weekdays from `from` to `to` (YYYY-MM-DD), both included. */
+export function weekdaysBetween(from: string, to: string) {
+  const out: string[] = [];
+  for (let t = Date.parse(`${from}T00:00:00Z`), end = Date.parse(`${to}T00:00:00Z`); t <= end; t += DAY) {
+    if (![0, 6].includes(new Date(t).getUTCDay())) out.push(iso(t));
+  }
+  return out;
+}
+
+/**
+ * Spread a phase's timeline between its start and end dates, in the order given. Each task keeps its share of the time
+ * in proportion to how many weekdays it ran before (at least one), each milestone takes one weekday, nothing lands on a
+ * weekend, the first item starts on the first weekday and a closing milestone lands on the last one.
+ */
+export function spreadDates(items: { kind: "task" | "milestone"; start: string; end?: string | null }[], from: string, to: string) {
+  const days = weekdaysBetween(from, to);
+  if (!items.length || !days.length) return [];
+  const weight = items.map((i) => (i.kind === "task" ? Math.max(1, weekdaysBetween(i.start, i.end && i.end >= i.start ? i.end : i.start).length) : 1));
+  const total = weight.reduce((a, b) => a + b, 0);
+  let before = 0;
+  return items.map((it, n) => {
+    const a = Math.min(days.length - 1, Math.floor((before / total) * days.length));
+    before += weight[n];
+    const b = Math.max(a, Math.min(days.length - 1, Math.floor((before / total) * days.length) - 1));
+    const last = n === items.length - 1;
+    if (it.kind === "milestone") return { start: last ? days[days.length - 1] : days[a], end: null };
+    return { start: days[a], end: last ? days[days.length - 1] : days[b] };
+  });
+}

@@ -358,3 +358,28 @@ export async function createProjectFromTodos(f: FormData) {
   }
   refresh();
 }
+
+/**
+ * The timeline's "Edit dates" window: new dates for many milestones and tasks at once. The form carries `d:<id>` (date or
+ * start) and, for tasks, `e:<id>` (end) for each row it lists.
+ */
+export async function saveTimelineDates(f: FormData): Promise<{ error?: string }> {
+  const supabase = await guard();
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  const ids = [...f.keys()].filter((k) => k.startsWith("d:")).map((k) => k.slice(2)).filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+  for (const id of ids) {
+    const start = String(f.get(`d:${id}`) ?? "");
+    if (!day.test(start)) continue;
+    const endRaw = f.get(`e:${id}`);
+    const row: { start_date: string; end_date?: string } = { start_date: start };
+    if (endRaw != null) {
+      const end = String(endRaw);
+      if (!day.test(end)) continue;
+      row.end_date = end < start ? start : end;
+    }
+    const { error } = await supabase.from("timeline_items").update(row).eq("id", id);
+    if (error) return { error: error.message };
+  }
+  refresh();
+  return {};
+}

@@ -1,4 +1,5 @@
 import { Modal } from "./client";
+import { MilestoneDates } from "./MilestoneDates";
 import { F, RowForm } from "./ui";
 import { addDays, fmtDate, weekday } from "@/lib/format";
 import type { Event, TimelineItem, Todo } from "@/lib/types";
@@ -83,6 +84,21 @@ export function Gantt({ owner, items, todos, events, today, phaseHints }: {
   }
   const inRange = (d: string) => d >= start && d <= end;
 
+  // Milestone labels are stacked in as many lanes as it takes for none to overlap another. Widths are estimated for
+  // the narrowest the chart gets (780px of track), so on a wider screen they only have more room.
+  const LANE = 22, TRACK_PX = 780;
+  const laneEnds: number[] = [];
+  const flags = milestones.map((m) => {
+    const at = pct(addDays(m.start_date, 1));
+    const flip = at > 76;
+    const w = ((m.title.length * 7 + fmtDate(m.start_date).length * 6.2 + 30) / TRACK_PX) * 100;
+    const [from, to] = flip ? [at - w, at] : [at, at + w];
+    let lane = laneEnds.findIndex((e) => e <= from);
+    if (lane < 0) { lane = laneEnds.length; laneEnds.push(to); } else laneEnds[lane] = to;
+    return { m, at, flip, lane };
+  });
+  const milesHeight = Math.max(2, laneEnds.length) * LANE + 24;
+
   return (
     <div className="gantt-scroll">
       <div className="gantt" role="group" aria-label="Project timeline">
@@ -112,12 +128,12 @@ export function Gantt({ owner, items, todos, events, today, phaseHints }: {
         ) : null}
 
         <div className="g-row g-miles">
-          <div className="g-label">Milestones</div>
-          <div className="g-track">
+          <div className="g-label">Milestones{milestones.length ? <MilestoneDates items={items} /> : null}</div>
+          <div className="g-track" style={{ height: milesHeight }}>
             {inRange(today) ? <span className="g-todaytag" style={{ left: `${pct(today) + 50 / total}%` }}>Today</span> : null}
-            {milestones.map((m, i) => (
-              <Modal key={m.id} className={`g-flag${i % 2 ? " low" : ""}${pct(m.start_date) > 76 ? " flip" : ""}`} title="Edit milestone" ariaLabel={`Milestone: ${m.title}, ${fmtDate(m.start_date, "long")}`}
-                label={<span style={{ left: `${pct(addDays(m.start_date, 1))}%` }}><i aria-hidden="true">◆</i> {m.title} <small>{fmtDate(m.start_date)}</small></span>}>
+            {flags.map(({ m, at, flip, lane }) => (
+              <Modal key={m.id} className={`g-flag${flip ? " flip" : ""}`} title="Edit milestone" ariaLabel={`Milestone: ${m.title}, ${fmtDate(m.start_date, "long")}`}
+                label={<span style={{ left: `${at}%`, top: 5 + lane * LANE }}><i aria-hidden="true">◆</i> {m.title} <small>{fmtDate(m.start_date)}</small></span>}>
                 <RowForm table="timeline_items" id={m.id} what="this milestone"><TimelineFields item={m} kind="milestone" phases={knownPhases} today={today} /></RowForm>
               </Modal>
             ))}

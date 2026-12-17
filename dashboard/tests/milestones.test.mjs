@@ -1,7 +1,7 @@
 // Unit tests for the Branded phase milestones. Run with: npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PHASE_MILESTONES, phaseItems, phaseTitles } from "../lib/milestones.ts";
+import { PHASE_MILESTONES, phaseItems, phaseTitles, spreadDates } from "../lib/milestones.ts";
 
 test("every phase on the Branded page has a list", () => {
   assert.deepEqual(Object.keys(PHASE_MILESTONES), ["Creative Development", "Production", "Post Production"]);
@@ -32,4 +32,23 @@ test("an unknown phase gives nothing", () => {
 test("no title appears in two phases, so each phase is filled in on its own", () => {
   const all = Object.keys(PHASE_MILESTONES).flatMap((p) => phaseTitles(p));
   assert.equal(new Set(all).size, all.length);
+});
+
+test("spreading a phase between two dates keeps everything on weekdays, in order, inside the range", () => {
+  const items = phaseItems("Creative Development", "2026-12-17").map((r) => ({ kind: r.kind, start: r.start_date, end: r.end_date }));
+  const out = spreadDates(items, "2027-01-04", "2027-02-26");
+  assert.equal(out.length, items.length);
+  assert.equal(out[0].start, "2027-01-04");
+  assert.equal(out.at(-1).start, "2027-02-26");
+  let prev = "";
+  for (const d of out) {
+    for (const x of [d.start, d.end].filter(Boolean)) assert.ok(![0, 6].includes(new Date(`${x}T00:00:00Z`).getUTCDay()), `${x} is a weekend`);
+    assert.ok(d.start >= prev && d.start >= "2027-01-04" && (d.end ?? d.start) <= "2027-02-26");
+    prev = d.start;
+  }
+});
+
+test("a range shorter than the list still fits: items share days rather than spilling over", () => {
+  const out = spreadDates([{ kind: "milestone", start: "2027-01-01" }, { kind: "task", start: "2027-01-01", end: "2027-01-05" }, { kind: "milestone", start: "2027-01-09" }], "2027-01-08", "2027-01-11");
+  assert.deepEqual(out.map((d) => d.start), ["2027-01-08", "2027-01-08", "2027-01-11"]);
 });
