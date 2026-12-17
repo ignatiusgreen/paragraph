@@ -7,7 +7,10 @@
 // Social Machines pitch (/social-machines) is private too, with its own sign-in.
 // Its password is SOCIAL_MACHINES_PASSWORD in Vercel; until that is set it uses ARCHIVE_PASSWORD.
 // Password for /social-machines is OFF for now. To turn it back on, add '/social-machines', '/social-machines/(.*)' to the matcher.
-export const config = { matcher: ['/archive(.*)', '/videos', '/review/admin', '/review/admin/(.*)', '/api/review-admin'] };
+//
+// Video portal: www.paragraphfilms.com/videos, and vids.paragraphfilms.com (its home page is the portal).
+// '/' is in the matcher only for vids.*; on every other host the home page passes straight through.
+export const config = { matcher: ['/', '/archive(.*)', '/videos', '/review/admin', '/review/admin/(.*)', '/api/review-admin'] };
 
 const FULL = 'pg_archive';      // cookie: signed in with the password
 const GRANT = 'pg_share';       // cookie: projects opened from shared links
@@ -480,8 +483,16 @@ async function adminVideo(request, url) {
   return new Response(up.body, { status: up.status === 206 ? 206 : up.ok ? 200 : up.status, headers: out });
 }
 
+// vids.paragraphfilms.com is the video portal's own address
+const isVidsHost = (request) => /^vids\./i.test(request.headers.get('host') || new URL(request.url).hostname);
+
+// Serve another page of this site at the same address (the visitor's URL doesn't change)
+const rewriteTo = (request, path) => new Response(null, { headers: { 'x-middleware-rewrite': new URL(path, request.url).toString() } });
+
 export default async function middleware(request) {
   const where = new URL(request.url).pathname;
+  const vids = isVidsHost(request);
+  if (where === '/' && !vids) return;   // the public home page
   if (where === '/social-machines' || where.startsWith('/social-machines/')) return pitchGate(request);
 
   // The sign-in page needs its stylesheet before anyone is signed in
@@ -496,8 +507,9 @@ export default async function middleware(request) {
   const isFull = readCookie(request, FULL) === fullToken;
 
   // Review Portal owner side: needs the same password as the archive. (Reviewers use /review/r/<token>, which is not gated here.)
-  if (path === '/videos' || path === '/review/admin' || path.startsWith('/review/admin/') || path === '/api/review-admin') {
+  if ((vids && path === '/') || path === '/videos' || path === '/review/admin' || path.startsWith('/review/admin/') || path === '/api/review-admin') {
     if (isFull && path === '/review/admin/video') return adminVideo(request, url);
+    if (isFull && path === '/') return rewriteTo(request, '/review-admin');
     if (isFull) return;
     if (path === '/api/review-admin') return new Response(JSON.stringify({ error: 'Please sign in again.' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     return signInOr(request, url, password, fullToken);

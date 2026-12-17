@@ -191,7 +191,9 @@
   var COLORS=['#f4e45e','#9ad7c5','#f2a98f','#a8b6f0','#e6a8d6','#b8dc8a'];
   function avatar(name){var s=0;for(var i=0;i<name.length;i++)s=(s*31+name.charCodeAt(i))|0;var a=h('div',{class:'av',text:(name.trim()[0]||'?').toUpperCase()});a.style.background=COLORS[Math.abs(s)%COLORS.length];return a;}
   function call(method,body,q){return fetch('/api/review-admin'+(q||''),{method:method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong.');return j;});});}
-  function linkFor(r){return location.origin+'/review/r/'+r.token;}
+  // Links for clients always use the main site, even when the portal is opened at vids.paragraphfilms.com
+  var PUB=/^vids\./i.test(location.hostname)?'https://www.paragraphfilms.com':location.origin;
+  function linkFor(r){return PUB+'/review/r/'+r.token;}
   // Dark, on-brand stand-ins for the browser's confirm / prompt / alert boxes. Each returns a promise.
   function dlg(msg,o){return new Promise(function(done){
     var box=h('div',{class:'dlg',role:'dialog','aria-modal':'true'}),wrap=h('div',{class:'dlg-wrap'},[box]),inp=null;
@@ -394,7 +396,7 @@
   }
 
   /* ---------- Reel Builder ---------- */
-  function reelLink(r){return location.origin+'/reel/'+r.token;}
+  function reelLink(r){return PUB+'/reel/'+r.token;}
   function siteById(id){return S.site.filter(function(v){return v.vimeo_id===id;})[0];}
   function resetReel(){S.rsel={id:null,title:'',nick:'',client:'',ids:[],dl:false};}
   function drawReels(){
@@ -570,7 +572,7 @@
       h('label',{style:'display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer'},[cb,h('span',{text:'Show the “Video Feedback Mode” button on this page'})]),
       h('label',{style:'display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer'},[dl,h('span',{text:'Allow viewers to download the video'})]),h('div',{class:'lbl',text:'EXPIRES (OPTIONAL)'}),ex]),
       h('div',{class:'btns'},[h('button',{class:'btn pri',type:'button',text:'Create & copy link',onclick:function(){m.textContent='Creating…';m.className='msg';
-        call('POST',{action:'duplicate',id:r.id,recipient:nm.value,allow_feedback:cb.checked,allow_download:dl.checked,expires_at:endOfDay(ex.value)}).then(function(j){try{navigator.clipboard.writeText(location.origin+'/review/r/'+j.link.token);}catch(e){}closeModal();done();}).catch(function(e){m.textContent=e.message;m.className='msg err';});}}),
+        call('POST',{action:'duplicate',id:r.id,recipient:nm.value,allow_feedback:cb.checked,allow_download:dl.checked,expires_at:endOfDay(ex.value)}).then(function(j){try{navigator.clipboard.writeText(PUB+'/review/r/'+j.link.token);}catch(e){}closeModal();done();}).catch(function(e){m.textContent=e.message;m.className='msg err';});}}),
         h('button',{class:'btn ghost',type:'button',text:'Cancel',onclick:function(){closeModal();done();}}),m])]);
   }
   function linksSection(r){
@@ -581,7 +583,7 @@
     box.appendChild(head);box.appendChild(h('div',{class:'hint',style:'margin-top:6px',text:'Give each person or company their own link and each one is counted separately (all time).'}));box.appendChild(list);
     list.appendChild(h('div',{class:'msg',text:'Loading…'}));
     function load2(){call('GET',null,'?links='+r.id).then(function(j){list.innerHTML='';
-      j.links.forEach(function(l){var main=!l.source_id;var url=location.origin+'/review/r/'+l.token;
+      j.links.forEach(function(l){var main=!l.source_id;var url=PUB+'/review/r/'+l.token;
         var name=l.recipient||(main?'Main link':'Unnamed link');var active=l.status==='open'&&!(l.expires_at&&new Date(l.expires_at)<=new Date());
         var stats=l.views+' view'+(l.views===1?'':'s')+' · '+l.plays+' play'+(l.plays===1?'':'s')+' · '+l.downloads+' download'+(l.downloads===1?'':'s')+(l.last?' · last viewed '+ago(l.last):'')+(l.expires_at?(new Date(l.expires_at)<=new Date()?' · expired '+niceDay(l.expires_at):' · expires '+niceDay(l.expires_at)):'');
         var cp=h('button',{class:'btn sm',type:'button',text:'Copy link'});cp.addEventListener('click',function(){copy(url,cp);});
@@ -660,7 +662,7 @@
   }
 
   try{var sn=JSON.parse(localStorage.getItem('pg_admin_nav')||'null');if(sn&&(sn.s==='site'||sn.s==='review')){S.section=sn.s;S.view=(sn.s==='site'?/^site:/:/^all$/).test(sn.v)?sn.v:(sn.s==='site'?'site:all':'all');}}catch(e){}
-  if(location.pathname==='/videos'&&S.section!=='site'){S.section='site';S.view='site:all';}   // paragraphfilms.com/videos opens Web Videos
+  if((location.pathname==='/videos'||/^vids\./i.test(location.hostname))&&S.section!=='site'){S.section='site';S.view='site:all';}   // paragraphfilms.com/videos and vids.paragraphfilms.com open Web Videos
   load();
 })();
 </script>
