@@ -40,6 +40,16 @@ export async function saveRow(f: FormData) {
   const id = (f.get("_id") as string) || null;
   if (!TABLES[table]) throw new Error("Unknown table");
   const row = readForm(table, f);
+  // "+ New client…" in a project's Client menu: create the client, then point the project at it.
+  if (table === "projects" && row.client_id === "__new") {
+    const name = String(f.get("new_client_name") ?? "").trim();
+    if (!name) row.client_id = null;
+    else {
+      const { data: existing } = await supabase.from("clients").select("id").ilike("name", name).maybeSingle();
+      const made = existing ?? (await supabase.from("clients").insert({ name }).select("id").single()).data;
+      row.client_id = made?.id ?? null;
+    }
+  }
   // A note's text rewritten in a plain form replaces any formatted version of it.
   if (table === "notes" && "body" in row) row.body_html = null;
   const tz = await getTz();

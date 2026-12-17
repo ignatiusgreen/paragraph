@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ClientPicker } from "./ClientPicker";
 import { ColorField, Delete, ImageField, Modal, ProjectPicker, StageBoard, Submit, TodoCheck } from "./client";
 import { deleteRow, saveRow, saveSection } from "@/app/(app)/actions";
 import { getSection, getTodoBars } from "@/lib/data";
@@ -231,7 +232,7 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
   return (
     <div className="fgrid">
       <F label="Title" name="title" defaultValue={project?.title} required full={!isClientWork(kind)} />
-      {isClientWork(kind) ? <F label="Client" name="client_id" options={clients.map((c) => ({ value: c.id, label: c.name }))} blank="Choose a client" defaultValue={project?.client_id} /> : null}
+      {isClientWork(kind) ? <ClientPicker clients={clients} defaultValue={project?.client_id} /> : null}
       <F label="Stage" name="stage" options={STAGES[kind]} defaultValue={project?.stage ?? stage ?? firstStage(kind)} required />
       {kind === "client" ? <F label="Our role" name="our_role" options={ROLE_OPTIONS} blank="Not decided yet" defaultValue={project?.our_role} /> : null}
       {kind === "client" ? <F label="Workback sheet (Google Sheets or Excel link in Drive; the timeline follows it)" name="workback_url" type="url" defaultValue={project?.workback_url} placeholder="https://docs.google.com/spreadsheets/d/…" full /> : null}
@@ -260,7 +261,7 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
 export function JobFields({ project, clients }: { project: Project; clients: Client[] }) {
   return (
     <div className="fgrid">
-      {isClientWork(project.kind) ? <F label="Client" name="client_id" options={clients.map((c) => ({ value: c.id, label: c.name }))} blank="Choose a client" defaultValue={project.client_id} /> : null}
+      {isClientWork(project.kind) ? <ClientPicker clients={clients} defaultValue={project.client_id} /> : null}
       <F label="Job name" name="job_name" defaultValue={project.job_name} placeholder={project.title} />
       <F label="Job number" name="job_number" defaultValue={project.job_number} placeholder="e.g. LC.2601" />
       <F label="Start date" name="start_on" type="date" defaultValue={project.start_on} />
