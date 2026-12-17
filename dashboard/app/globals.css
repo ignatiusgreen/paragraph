@@ -524,8 +524,8 @@ a.pcard { text-decoration: none; color: inherit; }
 .g-label { padding: 0 10px; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: #fff; border-right: 1px solid var(--line); }
 .g-track { position: relative; height: 34px; }
 .g-months .g-track { height: 30px; background: var(--dusk); }
-.g-months .g-label { background: var(--dusk); border-right-color: rgba(255, 255, 255, 0.2); padding: 0 8px; }
-.g-months .g-label .btn { padding: 3px 8px; font-size: 11px; background: #fff; color: var(--dusk); border-color: #fff; }
+.g-months .g-label { background: var(--dusk); border-right-color: rgba(255, 255, 255, 0.2); padding: 0 6px; gap: 4px; }
+.g-months .g-label .btn { padding: 3px 7px; font-size: 11px; background: #fff; color: var(--dusk); border-color: #fff; }
 .g-months .g-label .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
 .g-month { position: absolute; top: 0; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; border-left: 1px solid rgba(255, 255, 255, 0.22); overflow: hidden; white-space: nowrap; }
 .g-weeks .g-track { height: 22px; background: var(--pearl); }

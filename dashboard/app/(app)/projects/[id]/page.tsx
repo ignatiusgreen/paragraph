@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadPrivacy } from "@/lib/privacy";
-import { Card, Empty, EventFields, eventWhen, PageHead, ProjectFields, RowForm, TodoItem } from "@/components/ui";
+import { Card, Empty, EventFields, PageHead, ProjectFields, RowForm, TodoItem } from "@/components/ui";
 import { AutoSelect, Modal, ScrollList, Submit } from "@/components/client";
 import { Gantt } from "@/components/Gantt";
 import { MoodBoard } from "@/components/MoodBoard";
@@ -14,7 +14,7 @@ import { saveRow } from "@/app/(app)/actions";
 import { db } from "@/lib/supabase/server";
 import { getClients, getEvents, getNotes, getProjects, getSettings, getTodos, getTz } from "@/lib/data";
 import { driveFolderUrl, getGoogle } from "@/lib/google";
-import { addDays, fmtDate, money, relDay, today } from "@/lib/format";
+import { addDays, fmtDate, money, today } from "@/lib/format";
 import { KIND_LABEL, KIND_PATH, NOTE_TAGS, STAGES, stageLabel, type MoodItem, type Project, type ProjectFile, type TimelineItem, type Todo, isClientWork } from "@/lib/types";
 
 const SECTION = { client: "clients", documentary: "documentary", narrative: "narrative", architecture: "architecture", venture: "ventures" } as const;
@@ -54,13 +54,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const moodItems = (moodRows ?? []) as MoodItem[];
   const invest = project.kind === "architecture"; // an investment, not client work: one figure, the estimated budget
   const hasMoney = project.kind !== "narrative" && (invest ? project.budget != null : project.budget != null || project.hard_costs != null || project.invoiced != null);
-
-  // Everything with a date, in one line of sight: scheduled events, to-do deadlines, and when money is expected.
-  const dates = [
-    ...schedule.map((e) => ({ key: `e${e.id}`, date: e.date, kind: "Event", tone: "sky", title: e.title, detail: [eventWhen(e), e.location].filter(Boolean).join(" · ") })),
-    ...open.filter((x) => x.due_date).map((x) => ({ key: `t${x.id}`, date: x.due_date!, kind: "Deadline", tone: "urgent", title: x.title, detail: x.urgent ? "Urgent to-do" : "To-do" })),
-    ...(project.expected_on && project.kind !== "narrative" && !invest ? [{ key: "money", date: project.expected_on, kind: "Money", tone: "leaf", title: "Money expected", detail: project.budget != null ? money(project.budget) : "" }] : []),
-  ].sort((a, b) => a.date.localeCompare(b.date));
 
   return (
     <>
@@ -146,7 +139,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             </AutoSelect>
           </form>
         }>
-          <Gantt owner={{ project_id: project.id }} items={timeline} todos={mine} events={schedule} today={t} phaseHints={stages.map((s) => s.label)} />
+          <Gantt owner={{ project_id: project.id }} items={timeline} todos={mine} events={schedule} today={t} phaseHints={stages.map((s) => s.label)}
+            addEvent={
+              <Modal label="+ Event" title={`New event for ${project.title}`} className="btn ghost sm">
+                <RowForm table="events" submit="Add event"><EventFields projects={projects} date={t} event={{ project_id: project.id } as never} /></RowForm>
+              </Modal>
+            } />
           {timeline.length ? (
             <div className="legend">
               <span><i style={{ background: "var(--saffron)" }} />Today</span>
@@ -160,32 +158,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </Card>
         ) },
 
-        { id: "schedule", label: "Schedule + deadlines", span: hasMoney ? "s8" : "s12", node: (
-        <Card title="Schedule + deadlines" actions={
-          <Modal label="+ Event" title={`New event for ${project.title}`} className="btn sm">
-            <RowForm table="events" submit="Add event"><EventFields projects={projects} date={t} event={{ project_id: project.id } as never} /></RowForm>
-          </Modal>
-        }>
-          {dates.length ? (
-            <div className="list">
-              {dates.map((d) => (
-                <div className="item" key={d.key}>
-                  <div className="grow">
-                    <div className="rowtitle">{d.title}</div>
-                    <div className="meta">
-                      <span className={`chip ${d.tone}`}>{d.kind}</span>
-                      <span className={`chip${d.date < t ? " late" : ""}`}>{d.date < t ? "Overdue · " : ""}{relDay(d.date, t)}</span>
-                      {d.detail ? <span>{d.detail}</span> : null}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : <Empty>Nothing dated yet. Add an event, or give a to-do a deadline.</Empty>}
-        </Card>
-        ) },
-
-        ...(hasMoney ? [{ id: "money", label: invest ? "Budget" : "Money", span: "s4", node: (
+        ...(hasMoney ? [{ id: "money", label: invest ? "Budget" : "Money", span: "s12", node: (
           <Card tone="teal" title={invest ? "Budget" : "Money"}>
             <div className="tiles two">
               <div className="tile"><span className="tile-label">{project.kind === "architecture" ? "Estimated budget" : isClientWork(project.kind) ? "Budget" : "Expected revenue"}</span><span className="tile-value">{money(project.budget, { compact: true })}</span></div>

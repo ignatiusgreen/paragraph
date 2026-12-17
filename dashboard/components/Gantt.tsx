@@ -37,9 +37,11 @@ export function TimelineFields({ item, kind, phases, today }: { item?: TimelineI
  * A project timeline: tasks as bars grouped and coloured by phase, milestones as vertical markers, a line for
  * today, and a row of dots for the project's to-do deadlines and scheduled events.
  */
-export function Gantt({ owner, items, todos, events, today, phaseHints }: {
+export function Gantt({ owner, items, todos, events, today, phaseHints, addEvent }: {
   /** Who the timeline belongs to: a project ({ project_id }) or a named scope ({ scope: "ops" }). */
   owner: Record<string, string>; items: TimelineItem[]; todos: Todo[]; events: Event[]; today: string; phaseHints: string[];
+  /** An optional "+ Event" button, shown beside + Task and + Milestone. */
+  addEvent?: React.ReactNode;
 }) {
   const tasks = items.filter((i) => i.kind === "task").map((i) => ({ ...i, end: i.end_date && i.end_date >= i.start_date ? i.end_date : i.start_date }));
   const milestones = items.filter((i) => i.kind === "milestone").sort((a, b) => a.start_date.localeCompare(b.start_date));
@@ -61,7 +63,7 @@ export function Gantt({ owner, items, todos, events, today, phaseHints }: {
     return (
       <div className="gantt-empty">
         <p>No timeline yet. Add tasks with start and end dates, grouped into phases, and milestones for the key dates.</p>
-        <div className="row">{add("task", "+ Task", "btn")}{add("milestone", "+ Milestone", "btn ghost")}</div>
+        <div className="row">{add("task", "+ Task", "btn")}{add("milestone", "+ Milestone", "btn ghost")}{addEvent}</div>
       </div>
     );
   }
@@ -111,7 +113,7 @@ export function Gantt({ owner, items, todos, events, today, phaseHints }: {
         </div>
 
         <div className="g-row g-months">
-          <div className="g-label">{add("task", "+ Task")}{add("milestone", "+ Milestone", "btn ghost sm")}</div>
+          <div className="g-label">{add("task", "+ Task")}{add("milestone", "+ Milestone", "btn ghost sm")}{addEvent}</div>
           <div className="g-track">
             {months.map((m) => (
               <span key={m.key} className="g-month" style={{ left: `${pct(m.from)}%`, width: `${pct(addDays(m.to, 1)) - pct(m.from)}%` }}>
