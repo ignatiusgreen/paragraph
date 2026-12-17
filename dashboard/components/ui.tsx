@@ -85,8 +85,8 @@ export function Card({ title, tone = "", more, actions, children, className = ""
 }
 
 /** Form that creates or edits one row of a table through the generic save action. */
-export function RowForm({ table, id, bools, hidden, children, submit = "Save", what }: {
-  table: string; id?: string; bools?: string[]; hidden?: Record<string, string>; children: React.ReactNode; submit?: string; what?: string;
+export function RowForm({ table, id, bools, hidden, children, submit = "Save", what, noDelete }: {
+  table: string; id?: string; bools?: string[]; hidden?: Record<string, string>; children: React.ReactNode; submit?: string; what?: string; noDelete?: boolean;
 }) {
   return (
     <form action={saveRow} className="stack">
@@ -96,7 +96,7 @@ export function RowForm({ table, id, bools, hidden, children, submit = "Save", w
       {Object.entries(hidden ?? {}).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
       <div className="form-foot">
-        {id ? <Delete action={deleteRow} what={what} /> : <span />}
+        {id && !noDelete ? <Delete action={deleteRow} what={what} /> : <span />}
         <Submit>{submit}</Submit>
       </div>
     </form>
@@ -252,6 +252,20 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
       <div className="full"><ImageField name="image_url" label={isClientWork(kind) ? "Thumbnail" : "Key art / thumbnail"} defaultValue={project?.image_url} folder="projects" /></div>
       <F label="Notes" name="notes" type="textarea" defaultValue={project?.notes} full rows={3} />
       {project ? <Check label="Archive (hide from boards)" name="archived" defaultChecked={project.archived} /> : null}
+    </div>
+  );
+}
+
+/** The project's key info as contracted: the fields behind the panel at the top of its page. */
+export function JobFields({ project, clients }: { project: Project; clients: Client[] }) {
+  return (
+    <div className="fgrid">
+      {isClientWork(project.kind) ? <F label="Client" name="client_id" options={clients.map((c) => ({ value: c.id, label: c.name }))} blank="Choose a client" defaultValue={project.client_id} /> : null}
+      <F label="Job name" name="job_name" defaultValue={project.job_name} placeholder={project.title} />
+      <F label="Job number" name="job_number" defaultValue={project.job_number} placeholder="e.g. LC.2601" />
+      <F label="Start date" name="start_on" type="date" defaultValue={project.start_on} />
+      <F label="Finish date" name="finish_on" type="date" defaultValue={project.finish_on} />
+      <F label="Budget" name="budget" type="number" defaultValue={project.budget} placeholder="0" />
     </div>
   );
 }

@@ -12,6 +12,8 @@ export type Project = {
   our_role?: "producing" | "directing" | null;
   /** The agency's workback sheet (Drive link) the timeline follows, and the last sync. */
   workback_url?: string | null; workback_checked_at?: string | null; workback_status?: string | null;
+  /** The job as contracted: name and number on the SOW, and its start and finish. */
+  job_name?: string | null; job_number?: string | null; start_on?: string | null; finish_on?: string | null;
 };
 export type Todo = {
   id: string; title: string; notes: string | null; project_id: string | null; note_id: string | null; urgent: boolean; category: TodoCategory | null; lead_id: string | null;

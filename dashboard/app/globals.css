@@ -993,3 +993,10 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .role-ask .grow { display: flex; flex-direction: column; gap: 2px; min-width: 260px; flex: 1; }
 .role-ask span { font-size: 13px; color: var(--muted); }
 .workback-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+/* Project page: key info strip under the header */
+.keyinfo { display: flex; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); margin-bottom: 18px; align-items: stretch; }
+.keyinfo-cell { flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-right: 1px solid var(--line); min-width: 0; }
+.keyinfo-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.keyinfo-value { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.keyinfo-note { font-size: 11px; color: var(--muted); }
+.keyinfo-edit { align-self: center; margin: 0 14px; }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadPrivacy } from "@/lib/privacy";
-import { Card, Empty, EventFields, PageHead, ProjectFields, RowForm, TodoItem } from "@/components/ui";
+import { Card, Empty, EventFields, JobFields, PageHead, ProjectFields, RowForm, TodoItem } from "@/components/ui";
 import { AutoSelect, Modal, ScrollList, Submit } from "@/components/client";
 import { Gantt } from "@/components/Gantt";
 import { MoodBoard } from "@/components/MoodBoard";
@@ -80,6 +80,32 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </RowForm>
         </Modal>
       </PageHead>
+
+      {/* Key info, as on the contract: always at the top. Start and finish fall back to the timeline's first and last dates. */}
+      <section className="keyinfo" aria-label="Key info">
+        {(() => {
+          const dates = timeline.flatMap((i) => [i.start_date, i.end_date ?? i.start_date]).sort();
+          const start = project.start_on ?? dates[0] ?? null, finish = project.finish_on ?? dates[dates.length - 1] ?? null;
+          const cells: [string, React.ReactNode, boolean?][] = [
+            ...(isClientWork(project.kind) ? [["Client", client?.name ?? "—"] as [string, React.ReactNode]] : []),
+            ["Job name", project.job_name || project.title],
+            ["Job number", project.job_number || "—"],
+            ["Start", start ? fmtDate(start, "long") : "—", !project.start_on && !!start],
+            ["Finish", finish ? fmtDate(finish, "long") : "—", !project.finish_on && !!finish],
+            ["Budget", project.budget != null ? money(project.budget) : "—"],
+          ];
+          return cells.map(([label, value, fromTimeline]) => (
+            <div key={label} className="keyinfo-cell">
+              <span className="keyinfo-label">{label}</span>
+              <span className="keyinfo-value">{value}</span>
+              {fromTimeline ? <span className="keyinfo-note">from timeline</span> : null}
+            </div>
+          ));
+        })()}
+        <Modal label="Edit" title={`Key info · ${project.title}`} className="btn ghost sm keyinfo-edit">
+          <RowForm table="projects" id={project.id} noDelete><JobFields project={project} clients={clients} /></RowForm>
+        </Modal>
+      </section>
 
       {askRole ? (
         <div className="role-ask">
