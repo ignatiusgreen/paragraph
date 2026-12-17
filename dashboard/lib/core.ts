@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deleteGcal, driveTrash, pushEvent, pushTodo } from "./google";
+import { phaseItems, phaseTitles } from "./milestones";
 import { firstStage, STAGES, type Event, type ExpectedPayment, type Kind, type Lead, type Project, type Todo } from "./types";
 
 type Result<T> = { row: T | null; error?: string; warning?: string };
@@ -131,7 +132,25 @@ export async function createProject(sb: SupabaseClient, row: Partial<Project> & 
   const { data: pinned } = await sb.from("settings").select("value").eq("key", "todo_board_projects").maybeSingle();
   const ids = [...(Array.isArray(pinned?.value) ? (pinned.value as string[]) : []), data.id].slice(-50);
   await sb.from("settings").upsert({ key: "todo_board_projects", value: ids, updated_at: new Date().toISOString() });
+  await seedPhaseMilestones(sb, data.id);
   return { row: data as Project };
+}
+
+/**
+ * A Branded project in a phase gets that phase's milestones on its timeline, dated from today as a first draft.
+ * Runs when a project is created or changes stage; a phase whose milestones are already there (any of them) is left alone.
+ */
+export async function seedPhaseMilestones(sb: SupabaseClient, projectId: string, today?: string) {
+  const { data: p } = await sb.from("projects").select("id,kind,stage").eq("id", projectId).maybeSingle();
+  if (!p || p.kind !== "client") return;
+  const phase = STAGES.client.find((s) => s.value === p.stage)?.group;
+  if (!phase || p.stage === "delivered") return;
+  const titles = phaseTitles(phase);
+  if (!titles.length) return;
+  const { data: have } = await sb.from("timeline_items").select("id").eq("project_id", projectId).in("title", titles).limit(1);
+  if (have?.length) return;
+  const start = today ?? new Date().toISOString().slice(0, 10);
+  await sb.from("timeline_items").insert(phaseItems(phase, start).map((r) => ({ ...r, project_id: projectId })));
 }
 
 /** Delete a lead, taking its open next-step to-do with it. */
