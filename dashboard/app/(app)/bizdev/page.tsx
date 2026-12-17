@@ -8,6 +8,7 @@ import { getProjects, getSettings, getTodos, getTz, rows } from "@/lib/data";
 import { driveFolderUrl, getGoogle } from "@/lib/google";
 import { ProjectLinks } from "@/components/ProjectLinks";
 import { WidgetGrid } from "@/components/WidgetGrid";
+import { AwardFields } from "@/components/AwardFields";
 import { anyMetricsConfigured, instagramConfigured, linkedinConfigured, websiteConfigured } from "@/lib/metrics";
 import { LEAD_ODDS } from "@/lib/finance";
 import { fmtDate, label, money, num, relDay, today } from "@/lib/format";
@@ -85,22 +86,12 @@ export default async function BizDev() {
                       <Modal label={<span className="rowtitle"><strong>{l.name}</strong></span>} title={l.name} className="rowbtn" ariaLabel={`Edit ${l.name}`}>
                         <RowForm table="leads" id={l.id} what="this lead"><LeadFields lead={l} /></RowForm>
                       </Modal>
-                      {l.project_id ? <Link className="chip leaf" href={`/projects/${l.project_id}`} style={{ marginTop: 4 }}>Awarded · open project</Link> : ["won", "lost"].includes(l.status) ? null : l.kind ? (
-                        // Tagged with a category: one click makes the project there.
-                        <form action={awardLeadNow} className="lead-award">
-                          <input type="hidden" name="lead_id" value={l.id} />
-                          <Submit className="lead-award-cta">Mark awarded</Submit>
-                          <span className="tiny muted">becomes a {KIND_LABEL[l.kind]} project</span>
-                        </form>
-                      ) : (
+                      {l.project_id ? <Link className="chip leaf" href={`/projects/${l.project_id}`} style={{ marginTop: 4 }}>Awarded · open project</Link> : ["won", "lost"].includes(l.status) ? null : (
                         <Modal label="Mark awarded" title={`${l.name}: awarded`} className="lead-award-cta lead-award-btn" ariaLabel={`Mark ${l.name} as awarded`}>
                           <form action={awardLeadNow} className="stack">
                             <input type="hidden" name="lead_id" value={l.id} />
-                            <p className="small muted">This lead has no category yet. Choose where the project belongs; the lead is then marked won and becomes a project there.</p>
-                            <div className="fgrid">
-                              <F label="Category" name="kind" options={KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))} required defaultValue="client" />
-                              <F label="Project name" name="title" defaultValue={l.company || l.name} required />
-                            </div>
+                            <p className="small muted">The lead is marked won and becomes a project in this section, starting at the phase and stage you choose.</p>
+                            <AwardFields kind={l.kind ?? null} name={l.name} />
                             <div className="form-foot"><span /><Submit>Create project</Submit></div>
                           </form>
                         </Modal>
@@ -136,7 +127,7 @@ export default async function BizDev() {
                 const p = projects.find((x) => x.id === l.project_id);
                 return (
                   <li key={l.id}>
-                    <Link href={`/projects/${l.project_id}`} className="rowtitle">{p?.title ?? l.company ?? l.name}</Link>
+                    <Link href={`/projects/${l.project_id}`} className="rowtitle">{p?.title ?? l.name}</Link>
                     <span className="tiny muted">{[l.name, l.kind ? KIND_LABEL[l.kind] : null, l.est_value ? money(l.est_value) : null, p ? null : "project archived"].filter(Boolean).join(" · ")}</span>
                     <Modal label="Details" title={l.name} className="linklike tiny" ariaLabel={`Details of ${l.name}`}>
                       <RowForm table="leads" id={l.id} what="this lead"><LeadFields lead={l} /></RowForm>

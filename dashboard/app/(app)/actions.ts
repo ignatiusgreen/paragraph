@@ -102,7 +102,7 @@ export async function saveRow(f: FormData) {
 /** "Awarded" on a lead: it becomes a project in the section it is tagged for, and the lead is marked won. */
 export async function awardLeadNow(f: FormData) {
   const supabase = await guard();
-  const r = await awardLead(supabase, String(f.get("lead_id")), { kind: (String(f.get("kind") ?? "") || null) as Kind | null, title: String(f.get("title") ?? ""), today: today(await getTz()) });
+  const r = await awardLead(supabase, String(f.get("lead_id")), { kind: (String(f.get("kind") ?? "") || null) as Kind | null, title: String(f.get("title") ?? ""), stage: String(f.get("stage") ?? "") || null, today: today(await getTz()) });
   if (!r.project) { await flash(`Couldn't award the lead: ${r.error}`); return refresh(); }
   await flash(r.warning ?? `${r.project.title} is now a ${KIND_LABEL[r.project.kind]} project.${r.payments?.length ? " Its money is listed under Not yet invoiced in Finance." : ""}`);
   refresh();

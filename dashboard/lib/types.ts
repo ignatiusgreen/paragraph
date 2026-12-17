@@ -118,6 +118,8 @@ export const STAGES: Record<Kind, Stage[]> = {
 /** The stage a new project starts in. Research is there to choose, but new projects begin where they always have. */
 const FIRST_STAGE: Record<Kind, string> = { client: "bidding", documentary: "concept_dev", narrative: "ideation", architecture: "research", venture: "ideation" };
 export const firstStage = (kind: Kind) => FIRST_STAGE[kind];
+/** Where an awarded New Biz lead's project starts unless another stage is chosen: the work has been won. */
+export const awardStage = (kind: Kind) => (kind === "client" ? "pr_kickoff" : kind === "architecture" ? "construction" : FIRST_STAGE[kind]);
 export const stageLabel = (kind: Kind, stage: string) => STAGES[kind].find((s) => s.value === stage)?.label ?? stage;
 export const KIND_PATH: Record<Kind, string> = { client: "/clients", documentary: "/documentary", narrative: "/narrative", architecture: "/architecture", venture: "/ventures" };
 export const KIND_LABEL: Record<Kind, string> = { client: "Branded", documentary: "Documentary", narrative: "Narrative", architecture: "Architecture", venture: "Ventures" };

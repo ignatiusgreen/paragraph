@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deleteGcal, driveTrash, pushEvent, pushTodo } from "./google";
 import { phaseItems, phaseTitles } from "./milestones";
-import { firstStage, STAGES, type Event, type ExpectedPayment, type Kind, type Lead, type Project, type Todo } from "./types";
+import { awardStage, firstStage, STAGES, type Event, type ExpectedPayment, type Kind, type Lead, type Project, type Todo } from "./types";
 
 type Result<T> = { row: T | null; error?: string; warning?: string };
 
@@ -207,7 +207,7 @@ export async function leadToPayment(
  * so it stays in the cash flow projection as confirmed.
  */
 export async function awardLead(
-  sb: SupabaseClient, leadId: string, opts: { kind?: Kind | null; title?: string | null; today: string },
+  sb: SupabaseClient, leadId: string, opts: { kind?: Kind | null; title?: string | null; stage?: string | null; today: string },
 ): Promise<{ project: Project | null; payments?: ExpectedPayment[]; lead?: Lead; error?: string; warning?: string }> {
   const { data } = await sb.from("leads").select("*").eq("id", leadId).maybeSingle();
   const lead = data as Lead | null;
@@ -215,8 +215,9 @@ export async function awardLead(
   if (lead.project_id) return { project: null, error: "That lead has already been awarded and has a project." };
   const kind = (opts.kind || lead.kind) as Kind | undefined;
   if (!kind || !STAGES[kind]) return { project: null, error: "Choose which section the project belongs in (Branded, Documentary, Narrative…)." };
-  const title = (opts.title ?? "").trim() || lead.company || lead.name;
-  const stage = kind === "client" ? "pr_kickoff" : kind === "architecture" ? "construction" : firstStage(kind);
+  const title = (opts.title ?? "").trim() || lead.name;
+  const stage = opts.stage || awardStage(kind);
+  if (!STAGES[kind].some((s) => s.value === stage)) return { project: null, error: `"${stage}" isn't a stage in that section.` };
   const notes = [lead.notes, `From New Biz lead: ${[lead.name, lead.company, lead.email].filter(Boolean).join(", ")}${lead.source ? ` (${lead.source})` : ""}`].filter(Boolean).join("\n\n");
   const made = await createProject(sb, { title, kind, stage, notes, ...(kind === "client" && lead.est_value != null ? { budget: Number(lead.est_value) } : {}) });
   if (!made.row) return { project: null, error: made.error };

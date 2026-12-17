@@ -265,7 +265,7 @@ export function LeadToInvoice({ lead, projects, action }: { lead: Lead; projects
         <F label="Amount" name="amount" type="number" min={0} defaultValue={lead.est_value} required />
         <F label="Payment one, expected by" name="expected_on" type="date" defaultValue={lead.paid_on ?? lead.paid_on_2 ?? lead.project_end} required />
         <F label="Payment two, expected by (optional)" name="expected_on_2" type="date" defaultValue={lead.paid_on ? lead.paid_on_2 : null} />
-        <ProjectPicker options={projectOptions(projects)} defaultValue="__new" newName={lead.company || lead.name} newKind="client" />
+        <ProjectPicker options={projectOptions(projects)} defaultValue="__new" newName={lead.name} newKind="client" />
       </div>
       <div className="form-foot"><span /><Submit>Move to Not yet invoiced</Submit></div>
     </form>

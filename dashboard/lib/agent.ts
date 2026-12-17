@@ -849,9 +849,9 @@ const TOOL_DEFS: ToolDef[] = [
   {
     name: "award_lead",
     description: "A lead has been awarded: create a project for it in the section it is tagged for (its category), mark the lead won and link the two. If the lead has a value and a payment date, the money is also listed under not-yet-invoiced against the new project. Pass kind when the lead has no category.",
-    fields: { id: idOf("lead"), kind: choice(KIND_NAMES, "Section for the project, when the lead has no category or to override it"), title: text("Project name (default: the lead's company, or its name)", { maxLength: 300 }) },
+    fields: { id: idOf("lead"), kind: choice(KIND_NAMES, "Section for the project, when the lead has no category or to override it"), title: text("Project name (default: the lead's name)", { maxLength: 300 }), stage: text(`Stage the project starts in (default: Branded at Production kickoff, architecture at construction, others at their first stage). ${STAGE_HELP}`, { maxLength: 40 }) },
     run: async (a) => {
-      const r = await awardLead(adminDb(), a.id, { kind: a.kind ? (asKind(a.kind) as Kind) : null, title: a.title, today: today(await tz()) });
+      const r = await awardLead(adminDb(), a.id, { kind: a.kind ? (asKind(a.kind) as Kind) : null, title: a.title, stage: a.stage, today: today(await tz()) });
       return r.project ? { project: r.project, lead: r.lead, not_yet_invoiced: r.payments ?? [], ...(r.warning ? { warning: r.warning } : {}) } : fail(r.error ?? "Couldn't award the lead.");
     },
   },
