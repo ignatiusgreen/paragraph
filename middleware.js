@@ -580,9 +580,9 @@ async function signInOr(request, url, password, fullToken) {
     let given = '';
     try { given = String((await request.formData()).get('password') || ''); } catch (e) {}
     if (given === password) return redirect(url.pathname + url.search, [cookie(FULL, fullToken, THIRTY_DAYS)]);
-    return signInPage(true);
+    return signInPage(true, url.pathname);
   }
-  return signInPage(false);
+  return signInPage(false, url.pathname);
 }
 
 function redirect(location, cookies = []) {
@@ -618,12 +618,14 @@ function page(body, status, cookies = []) {
 }
 
 // Sign-in screen, styled like the Paragraph+ dashboard login
-function signInPage(wrong) {
+function signInPage(wrong, path = '') {
+  const portal = !path.startsWith('/archive');
+  const name = portal ? 'Video Portal' : 'Archive';
   const html = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Sign in — Paragraph</title>
+<title>${name} — Paragraph</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -652,7 +654,7 @@ button.btn:hover{background:#172b36}
 <main class="box">
   <a href="https://www.paragraphfilms.com/" aria-label="Paragraph home"><img src="/logo-plus.png" alt="Paragraph +" width="243" height="60"></a>
   <form method="post">
-    <h1>Archive sign-in</h1>
+    <h1>${name}</h1>
     ${wrong ? '<div class="warn" role="alert">That password isn’t right. Please try again.</div>' : ''}
     <div class="field">
       <label for="password">Password</label>
