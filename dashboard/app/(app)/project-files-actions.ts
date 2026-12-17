@@ -7,7 +7,7 @@ import { getMe } from "@/lib/data";
 import { sameOrigin } from "@/lib/csrf";
 import { removeProjectFile } from "@/lib/core";
 import { bizdevFilesFolder, driveFileInfo, driveTrash, driveUploadSession, getGoogle, projectFilesFolder } from "@/lib/google";
-import { addBizLink, removeBizLink } from "@/lib/bizdev-links";
+import { addBizLink, removeBizLink, updateBizLink } from "@/lib/bizdev-links";
 import type { LinkItem, ProjectFile } from "@/lib/types";
 
 async function guard() {
@@ -61,6 +61,21 @@ export async function removeProjectLink(projectId: string, url: string): Promise
   const links = await readLinks(supabase, projectId);
   if (!links) return { error: "Project not found." };
   const next = links.filter((l) => l.url !== url);
+  const { error } = await writeLinks(supabase, projectId, next);
+  if (error) return { error: error.message };
+  refresh(projectId);
+  return { links: next };
+}
+
+/** Rename a link (the pen on it in Links + Files). An empty name shows the link's address instead. */
+export async function renameProjectLink(projectId: string, url: string, label: string): Promise<{ links?: LinkItem[]; error?: string }> {
+  const supabase = await guard();
+  const name = label.trim().slice(0, 200);
+  if (projectId === BIZDEV) { const r = await updateBizLink(supabase, url, { label: name }); if (r.links) refresh(projectId); return { links: r.links, error: r.error }; }
+  const links = await readLinks(supabase, projectId);
+  if (!links) return { error: "Project not found." };
+  if (!links.some((l) => l.url === url)) return { error: "That link isn't on the list any more." };
+  const next = links.map((l) => (l.url === url ? { ...l, label: name } : l));
   const { error } = await writeLinks(supabase, projectId, next);
   if (error) return { error: error.message };
   refresh(projectId);

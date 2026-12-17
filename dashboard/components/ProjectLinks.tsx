@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { addProjectLink, deleteProjectFile, finishProjectUpload, removeProjectLink, startProjectUpload } from "@/app/(app)/project-files-actions";
+import { addProjectLink, deleteProjectFile, finishProjectUpload, removeProjectLink, renameProjectLink, startProjectUpload } from "@/app/(app)/project-files-actions";
 import type { LinkItem, ProjectFile } from "@/lib/types";
 
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
@@ -37,6 +37,8 @@ export function ProjectLinks({ projectId, initialLinks, initialFiles, google, fo
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
   const picker = useRef<HTMLInputElement>(null);
 
   const add = async (address: string, name = "") => {
@@ -50,6 +52,12 @@ export function ProjectLinks({ projectId, initialLinks, initialFiles, google, fo
     if (!confirm(`Remove the link "${l.label || host(l.url)}"?`)) return;
     const res = await removeProjectLink(projectId, l.url).catch((e) => ({ error: (e as Error).message, links: undefined }));
     if (res.links) setLinks(res.links); else setMsg(res.error ?? "Couldn't remove the link.");
+  };
+  const rename = async (l: LinkItem) => {
+    setEditing(null);
+    if (draft.trim() === (l.label ?? "").trim()) return;
+    const res = await renameProjectLink(projectId, l.url, draft).catch((e) => ({ error: (e as Error).message, links: undefined }));
+    if (res.links) setLinks(res.links); else setMsg(res.error ?? "Couldn't rename the link.");
   };
   const removeFile = async (f: ProjectFile) => {
     if (!confirm(`Delete "${f.name}"? It will be moved to the trash in Google Drive.`)) return;
@@ -102,7 +110,19 @@ export function ProjectLinks({ projectId, initialLinks, initialFiles, google, fo
           {links.map((l) => (
             <li key={l.url}>
               <span className="plinks-kind link" aria-hidden="true">Link</span>
-              <a href={l.url} target="_blank" rel="noreferrer"><strong>{l.label || host(l.url)}</strong><span>{host(l.url)}</span></a>
+              {editing === l.url ? (
+                <form className="plinks-edit" onSubmit={(e) => { e.preventDefault(); rename(l); }}>
+                  <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={() => rename(l)}
+                    onKeyDown={(e) => { if (e.key === "Escape") setEditing(null); }} placeholder={host(l.url)} aria-label="Link name" maxLength={200} />
+                  <span>{host(l.url)}</span>
+                </form>
+              ) : (
+                <a href={l.url} target="_blank" rel="noreferrer"><strong>{l.label || host(l.url)}</strong><span>{host(l.url)}</span></a>
+              )}
+              <button type="button" className="plinks-pen" onMouseDown={(e) => e.preventDefault()} onClick={() => { if (editing === l.url) return rename(l); setDraft(l.label ?? ""); setEditing(l.url); }}
+                aria-label={`Rename the link ${l.label || host(l.url)}`} title="Rename">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M14 6l4 4" stroke="currentColor" strokeWidth="1.8" /></svg>
+              </button>
               <button type="button" onClick={() => removeLink(l)} aria-label={`Remove the link ${l.label || host(l.url)}`} title="Remove">×</button>
             </li>
           ))}
