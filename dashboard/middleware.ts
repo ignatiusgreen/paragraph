@@ -9,8 +9,17 @@ const PUBLIC_EXACT = ["/privacy", "/terms"];
 const BUDGET_HOST = /^prodbudg(et)?\./i;
 const PASS = ["/budget", "/login", "/auth", "/api", "/_next", "/privacy", "/terms"];
 
+// vids.paragraphfilms.com is the video portal. The portal itself lives on the main website
+// (paragraphfilms.com/videos, with the archive password), so this host just passes every request through to it.
+const VIDS_HOST = /^vids\./i;
+const SITE = "https://www.paragraphfilms.com";
+
 export async function middleware(request: NextRequest) {
   const host = request.headers.get("host") ?? "";
+  if (VIDS_HOST.test(host)) {
+    const p = request.nextUrl.pathname;
+    return NextResponse.rewrite(new URL((p === "/" ? "/videos" : p) + request.nextUrl.search, SITE));
+  }
   const budgetHost = BUDGET_HOST.test(host);
   const p0 = request.nextUrl.pathname;
   let rewriteTo: URL | null = null;
