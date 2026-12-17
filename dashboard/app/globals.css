@@ -524,8 +524,8 @@ a.pcard { text-decoration: none; color: inherit; }
 .g-label { padding: 0 10px; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: #fff; border-right: 1px solid var(--line); }
 .g-track { position: relative; height: 34px; }
 .g-months .g-track { height: 30px; background: var(--dusk); }
-.g-months .g-label { background: var(--dusk); border-right-color: rgba(255, 255, 255, 0.2); padding: 0 8px; }
-.g-months .g-label .btn { padding: 3px 8px; font-size: 11px; background: #fff; color: var(--dusk); border-color: #fff; }
+.g-months .g-label { background: var(--dusk); border-right-color: rgba(255, 255, 255, 0.2); padding: 0 6px; gap: 4px; }
+.g-months .g-label .btn { padding: 3px 7px; font-size: 11px; background: #fff; color: var(--dusk); border-color: #fff; }
 .g-months .g-label .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
 .g-month { position: absolute; top: 0; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; border-left: 1px solid rgba(255, 255, 255, 0.22); overflow: hidden; white-space: nowrap; }
 .g-weeks .g-track { height: 22px; background: var(--pearl); }
@@ -534,9 +534,8 @@ a.pcard { text-decoration: none; color: inherit; }
 .g-miles { border-bottom: 1px solid var(--line); }
 .g-miles .g-track { height: 50px; }
 .g-flag, .g-bar-btn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; position: static; text-align: left; }
-.g-flag > span { position: absolute; top: 5px; padding-left: 6px; white-space: nowrap; font-size: 12px; font-weight: 600; z-index: 4; }
-.g-flag.low > span { top: 27px; }
-.g-flag.flip > span { transform: translateX(-100%); padding: 0 6px 0 0; }
+.g-flag > span { position: absolute; top: 5px; height: 19px; line-height: 19px; padding: 0 5px 0 6px; white-space: nowrap; font-size: 12px; font-weight: 600; z-index: 4; background: rgba(255, 255, 255, 0.92); border-radius: 3px; }
+.g-flag.flip > span { transform: translateX(-100%); padding: 0 6px 0 5px; }
 .g-flag i { font-style: normal; font-size: 10px; }
 .g-flag small { font-weight: 500; color: var(--muted); margin-left: 3px; }
 .g-flag:hover > span, .g-flag:focus-visible > span { text-decoration: underline; }
@@ -978,3 +977,19 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .col-over { display: block; font-size: 10px; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 2px; }
 .col.col-sub { background: color-mix(in srgb, var(--phase, #888) 7%, transparent); }
 @media (max-width: 720px) { .phase { padding: 16px; } .phase-title { font-size: 19px; } .phase-dot { width: 22px; height: 22px; } }
+/* Timeline "Edit dates" window */
+.g-miles .g-label { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
+.g-dates-btn { text-transform: none; letter-spacing: 0; font-weight: 600; padding: 2px 8px; font-size: 11px; }
+.dates-dialog { width: min(640px, 94vw); }
+.dates-spread { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.dates-spread .field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 600; }
+.dates-list { display: flex; flex-direction: column; max-height: 50vh; overflow-y: auto; border-top: 1px solid var(--line); }
+.dates-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.dates-row.milestone .dates-title { font-weight: 600; }
+.dates-row i { font-style: normal; font-size: 10px; }
+.dates-row input.weekend { border-color: #c0392b; background: #fdf0ee; }
+/* Branded project page: producing or directing? */
+.role-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--saffron); padding: 14px 16px; margin-bottom: 18px; }
+.role-ask .grow { display: flex; flex-direction: column; gap: 2px; min-width: 260px; flex: 1; }
+.role-ask span { font-size: 13px; color: var(--muted); }
+.workback-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }

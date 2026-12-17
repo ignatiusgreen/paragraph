@@ -8,6 +8,10 @@ export type Project = {
   id: string; kind: Kind; title: string; client_id: string | null; stage: string; logline: string | null; notes: string | null;
   image_url: string | null; links: LinkItem[]; budget: number | null; hard_costs: number | null; invoiced: number | null;
   probability: number | null; expected_on: string | null; archived: boolean; created_at: string; mood_folder_id?: string | null; files_folder_id?: string | null;
+  /** Branded: is Paragraph producing, or is jG only directing? Null until asked. */
+  our_role?: "producing" | "directing" | null;
+  /** The agency's workback sheet (Drive link) the timeline follows, and the last sync. */
+  workback_url?: string | null; workback_checked_at?: string | null; workback_status?: string | null;
 };
 export type Todo = {
   id: string; title: string; notes: string | null; project_id: string | null; note_id: string | null; urgent: boolean; category: TodoCategory | null; lead_id: string | null;
@@ -118,6 +122,8 @@ export const STAGES: Record<Kind, Stage[]> = {
 /** The stage a new project starts in. Research is there to choose, but new projects begin where they always have. */
 const FIRST_STAGE: Record<Kind, string> = { client: "bidding", documentary: "concept_dev", narrative: "ideation", architecture: "research", venture: "ideation" };
 export const firstStage = (kind: Kind) => FIRST_STAGE[kind];
+/** Where an awarded New Biz lead's project starts unless another stage is chosen: the work has been won. */
+export const awardStage = (kind: Kind) => (kind === "client" ? "pr_kickoff" : kind === "architecture" ? "construction" : FIRST_STAGE[kind]);
 export const stageLabel = (kind: Kind, stage: string) => STAGES[kind].find((s) => s.value === stage)?.label ?? stage;
 export const KIND_PATH: Record<Kind, string> = { client: "/clients", documentary: "/documentary", narrative: "/narrative", architecture: "/architecture", venture: "/ventures" };
 export const KIND_LABEL: Record<Kind, string> = { client: "Branded", documentary: "Documentary", narrative: "Narrative", architecture: "Architecture", venture: "Ventures" };

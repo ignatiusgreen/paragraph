@@ -1,8 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deleteGcal, driveTrash, pushEvent, pushTodo } from "./google";
-import { phaseItems, phaseTitles } from "./milestones";
-import { firstStage, STAGES, type Event, type ExpectedPayment, type Kind, type Lead, type Project, type Todo } from "./types";
+import { phaseItems, phaseTitles, roleMatters } from "./milestones";
+import { awardStage, firstStage, STAGES, type Event, type ExpectedPayment, type Kind, type Lead, type Project, type Todo } from "./types";
 
 type Result<T> = { row: T | null; error?: string; warning?: string };
 
@@ -141,16 +141,19 @@ export async function createProject(sb: SupabaseClient, row: Partial<Project> & 
  * Runs when a project is created or changes stage; a phase whose milestones are already there (any of them) is left alone.
  */
 export async function seedPhaseMilestones(sb: SupabaseClient, projectId: string, today?: string) {
-  const { data: p } = await sb.from("projects").select("id,kind,stage").eq("id", projectId).maybeSingle();
+  const { data: p } = await sb.from("projects").select("id,kind,stage,our_role").eq("id", projectId).maybeSingle();
   if (!p || p.kind !== "client") return;
   const phase = STAGES.client.find((s) => s.value === p.stage)?.group;
   if (!phase || p.stage === "delivered") return;
+  // Production and Post differ when jG is only directing: until that's answered (the project page asks), wait.
+  if (roleMatters(phase) && !p.our_role) return;
   const titles = phaseTitles(phase);
   if (!titles.length) return;
   const { data: have } = await sb.from("timeline_items").select("id").eq("project_id", projectId).in("title", titles).limit(1);
   if (have?.length) return;
   const start = today ?? new Date().toISOString().slice(0, 10);
-  await sb.from("timeline_items").insert(phaseItems(phase, start).map((r) => ({ ...r, project_id: projectId })));
+  const { error } = await sb.from("timeline_items").insert(phaseItems(phase, start, p.our_role).map((r) => ({ ...r, project_id: projectId })));
+  if (error) console.error(`Phase milestones for project ${projectId} (${phase}) were not added: ${error.message}`);
 }
 
 /** Delete a lead, taking its open next-step to-do with it. */
@@ -207,7 +210,7 @@ export async function leadToPayment(
  * so it stays in the cash flow projection as confirmed.
  */
 export async function awardLead(
-  sb: SupabaseClient, leadId: string, opts: { kind?: Kind | null; title?: string | null; today: string },
+  sb: SupabaseClient, leadId: string, opts: { kind?: Kind | null; title?: string | null; stage?: string | null; role?: string | null; today: string },
 ): Promise<{ project: Project | null; payments?: ExpectedPayment[]; lead?: Lead; error?: string; warning?: string }> {
   const { data } = await sb.from("leads").select("*").eq("id", leadId).maybeSingle();
   const lead = data as Lead | null;
@@ -215,10 +218,12 @@ export async function awardLead(
   if (lead.project_id) return { project: null, error: "That lead has already been awarded and has a project." };
   const kind = (opts.kind || lead.kind) as Kind | undefined;
   if (!kind || !STAGES[kind]) return { project: null, error: "Choose which section the project belongs in (Branded, Documentary, Narrative…)." };
-  const title = (opts.title ?? "").trim() || lead.company || lead.name;
-  const stage = kind === "client" ? "pr_kickoff" : kind === "architecture" ? "construction" : firstStage(kind);
+  const title = (opts.title ?? "").trim() || lead.name;
+  const stage = opts.stage || awardStage(kind);
+  if (!STAGES[kind].some((s) => s.value === stage)) return { project: null, error: `"${stage}" isn't a stage in that section.` };
   const notes = [lead.notes, `From New Biz lead: ${[lead.name, lead.company, lead.email].filter(Boolean).join(", ")}${lead.source ? ` (${lead.source})` : ""}`].filter(Boolean).join("\n\n");
-  const made = await createProject(sb, { title, kind, stage, notes, ...(kind === "client" && lead.est_value != null ? { budget: Number(lead.est_value) } : {}) });
+  const role = kind === "client" && (opts.role === "producing" || opts.role === "directing") ? opts.role : null;
+  const made = await createProject(sb, { title, kind, stage, notes, ...(role ? { our_role: role } : {}), ...(kind === "client" && lead.est_value != null ? { budget: Number(lead.est_value) } : {}) });
   if (!made.row) return { project: null, error: made.error };
   let payments: ExpectedPayment[] | undefined, warning: string | undefined;
   if (lead.est_value != null && Number(lead.est_value) > 0 && (lead.paid_on || lead.paid_on_2 || lead.project_end)) {

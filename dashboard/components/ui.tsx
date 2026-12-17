@@ -233,6 +233,8 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
       <F label="Title" name="title" defaultValue={project?.title} required full={!isClientWork(kind)} />
       {isClientWork(kind) ? <F label="Client" name="client_id" options={clients.map((c) => ({ value: c.id, label: c.name }))} blank="Choose a client" defaultValue={project?.client_id} /> : null}
       <F label="Stage" name="stage" options={STAGES[kind]} defaultValue={project?.stage ?? stage ?? firstStage(kind)} required />
+      {kind === "client" ? <F label="Our role" name="our_role" options={ROLE_OPTIONS} blank="Not decided yet" defaultValue={project?.our_role} /> : null}
+      {kind === "client" ? <F label="Workback sheet (Google Sheets or Excel link in Drive; the timeline follows it)" name="workback_url" type="url" defaultValue={project?.workback_url} placeholder="https://docs.google.com/spreadsheets/d/…" full /> : null}
       {/* Money fields: always for Branded; for documentary and ventures only under Edit project; never for narrative.
           Architecture projects are investments, not client work: they carry one figure, the estimated budget. */}
       {kind === "architecture" ? (
@@ -254,6 +256,12 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
   );
 }
 
+/** Branded projects: who is doing what. Decides the Production and Post milestones. */
+export const ROLE_OPTIONS = [
+  { value: "producing", label: "Paragraph is producing" },
+  { value: "directing", label: "jG is directing only" },
+];
+
 /** "We got it": move a New Biz lead's money to Finance's not-yet-invoiced list, optionally starting a project for it. */
 export function LeadToInvoice({ lead, projects, action }: { lead: Lead; projects: Project[]; action: (f: FormData) => void }) {
   return (
@@ -265,7 +273,7 @@ export function LeadToInvoice({ lead, projects, action }: { lead: Lead; projects
         <F label="Amount" name="amount" type="number" min={0} defaultValue={lead.est_value} required />
         <F label="Payment one, expected by" name="expected_on" type="date" defaultValue={lead.paid_on ?? lead.paid_on_2 ?? lead.project_end} required />
         <F label="Payment two, expected by (optional)" name="expected_on_2" type="date" defaultValue={lead.paid_on ? lead.paid_on_2 : null} />
-        <ProjectPicker options={projectOptions(projects)} defaultValue="__new" newName={lead.company || lead.name} newKind="client" />
+        <ProjectPicker options={projectOptions(projects)} defaultValue="__new" newName={lead.name} newKind="client" />
       </div>
       <div className="form-foot"><span /><Submit>Move to Not yet invoiced</Submit></div>
     </form>

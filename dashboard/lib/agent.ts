@@ -210,6 +210,8 @@ const projectFields: Fields = {
   hard_costs: num("Estimated hard costs"),
   invoiced: num("Invoiced so far"),
   probability: { type: "int", description: "Odds of landing, in percent, if not booked", min: 0, max: 100 },
+  our_role: choice(["producing", "directing"], "Branded only: producing (Paragraph produces) or directing (jG only directs; another company produces). Decides the Production and Post milestones"),
+  workback_url: url("Link to the agency's workback sheet in Google Drive; the project's timeline follows it"),
   expected_on: date("When the money is expected"),
 };
 const noteFields: Fields = {
@@ -433,7 +435,7 @@ const TOOL_DEFS: ToolDef[] = [
       await checkProject(row, before);
       const { data, error } = await adminDb().from("projects").update(row).eq("id", a.id).select();
       db(error, "save the project");
-      if (row.stage) await seedPhaseMilestones(adminDb(), a.id, today(await tz()));
+      if (row.stage || row.our_role) await seedPhaseMilestones(adminDb(), a.id, today(await tz()));
       return data?.[0];
     },
   },
@@ -849,9 +851,9 @@ const TOOL_DEFS: ToolDef[] = [
   {
     name: "award_lead",
     description: "A lead has been awarded: create a project for it in the section it is tagged for (its category), mark the lead won and link the two. If the lead has a value and a payment date, the money is also listed under not-yet-invoiced against the new project. Pass kind when the lead has no category.",
-    fields: { id: idOf("lead"), kind: choice(KIND_NAMES, "Section for the project, when the lead has no category or to override it"), title: text("Project name (default: the lead's company, or its name)", { maxLength: 300 }) },
+    fields: { id: idOf("lead"), kind: choice(KIND_NAMES, "Section for the project, when the lead has no category or to override it"), title: text("Project name (default: the lead's name)", { maxLength: 300 }), stage: text(`Stage the project starts in (default: Branded at Production kickoff, architecture at construction, others at their first stage). ${STAGE_HELP}`, { maxLength: 40 }), our_role: choice(["producing", "directing"], "Branded only: producing (Paragraph produces) or directing (jG only directs)") },
     run: async (a) => {
-      const r = await awardLead(adminDb(), a.id, { kind: a.kind ? (asKind(a.kind) as Kind) : null, title: a.title, today: today(await tz()) });
+      const r = await awardLead(adminDb(), a.id, { kind: a.kind ? (asKind(a.kind) as Kind) : null, title: a.title, stage: a.stage, role: a.our_role, today: today(await tz()) });
       return r.project ? { project: r.project, lead: r.lead, not_yet_invoiced: r.payments ?? [], ...(r.warning ? { warning: r.warning } : {}) } : fail(r.error ?? "Couldn't award the lead.");
     },
   },

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadPrivacy } from "@/lib/privacy";
-import { Card, Empty, EventFields, eventWhen, PageHead, ProjectFields, RowForm, TodoItem } from "@/components/ui";
+import { Card, Empty, EventFields, PageHead, ProjectFields, RowForm, TodoItem } from "@/components/ui";
 import { AutoSelect, Modal, ScrollList, Submit } from "@/components/client";
 import { Gantt } from "@/components/Gantt";
 import { MoodBoard } from "@/components/MoodBoard";
@@ -10,11 +10,15 @@ import { NewNoteButton, NoteDraft } from "@/components/NewNote";
 import { Tabs } from "@/components/Tabs";
 import { WidgetGrid } from "@/components/WidgetGrid";
 import { ProjectLinks } from "@/components/ProjectLinks";
-import { saveRow } from "@/app/(app)/actions";
+import { saveRow, setProjectRole, syncWorkbackNow } from "@/app/(app)/actions";
+import { after } from "next/server";
+import { adminDb } from "@/lib/supabase/admin";
+import { syncWorkback, WORKBACK_CHECK_MS } from "@/lib/workback";
+import { roleMatters } from "@/lib/milestones";
 import { db } from "@/lib/supabase/server";
 import { getClients, getEvents, getNotes, getProjects, getSettings, getTodos, getTz } from "@/lib/data";
 import { driveFolderUrl, getGoogle } from "@/lib/google";
-import { addDays, fmtDate, money, relDay, today } from "@/lib/format";
+import { addDays, fmtDate, money, today } from "@/lib/format";
 import { KIND_LABEL, KIND_PATH, NOTE_TAGS, STAGES, stageLabel, type MoodItem, type Project, type ProjectFile, type TimelineItem, type Todo, isClientWork } from "@/lib/types";
 
 const SECTION = { client: "clients", documentary: "documentary", narrative: "narrative", architecture: "architecture", venture: "ventures" } as const;
@@ -55,12 +59,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const invest = project.kind === "architecture"; // an investment, not client work: one figure, the estimated budget
   const hasMoney = project.kind !== "narrative" && (invest ? project.budget != null : project.budget != null || project.hard_costs != null || project.invoiced != null);
 
-  // Everything with a date, in one line of sight: scheduled events, to-do deadlines, and when money is expected.
-  const dates = [
-    ...schedule.map((e) => ({ key: `e${e.id}`, date: e.date, kind: "Event", tone: "sky", title: e.title, detail: [eventWhen(e), e.location].filter(Boolean).join(" · ") })),
-    ...open.filter((x) => x.due_date).map((x) => ({ key: `t${x.id}`, date: x.due_date!, kind: "Deadline", tone: "urgent", title: x.title, detail: x.urgent ? "Urgent to-do" : "To-do" })),
-    ...(project.expected_on && project.kind !== "narrative" && !invest ? [{ key: "money", date: project.expected_on, kind: "Money", tone: "leaf", title: "Money expected", detail: project.budget != null ? money(project.budget) : "" }] : []),
-  ].sort((a, b) => a.date.localeCompare(b.date));
+  // A Branded project in Production or Post needs to know who is doing what before its milestones go on the timeline.
+  const phase = project.kind === "client" ? stages.find((s) => s.value === project.stage)?.group : undefined;
+  const askRole = !!phase && roleMatters(phase) && project.stage !== "delivered" && !project.our_role;
+
+  // A linked workback sheet is looked at again (in the background) when the page is opened, at most every ten minutes.
+  if (project.workback_url && (!project.workback_checked_at || Date.now() - Date.parse(project.workback_checked_at) > WORKBACK_CHECK_MS)) {
+    after(() => syncWorkback(adminDb(), project.id, { today: t }).then(() => undefined));
+  }
 
   return (
     <>
@@ -74,6 +80,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </RowForm>
         </Modal>
       </PageHead>
+
+      {askRole ? (
+        <div className="role-ask">
+          <div className="grow">
+            <strong>Is Paragraph producing {project.title}, or is jG directing only?</strong>
+            <span>The {phase} milestones go on the timeline once you answer. Directing only leaves out what the production company handles.</span>
+          </div>
+          {[["producing", "Paragraph is producing", "btn"], ["directing", "jG is directing only", "btn ghost"]].map(([value, label, cls]) => (
+            <form key={value} action={setProjectRole}>
+              <input type="hidden" name="id" value={project.id} />
+              <input type="hidden" name="our_role" value={value} />
+              <Submit className={cls}>{label}</Submit>
+            </form>
+          ))}
+        </div>
+      ) : null}
 
       <WidgetGrid layoutKey="project_layout" noun="panels" saved={savedLayout} items={[
         // The project's notebook: its notes and its mood board, both worked on right here.
@@ -146,7 +168,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             </AutoSelect>
           </form>
         }>
-          <Gantt owner={{ project_id: project.id }} items={timeline} todos={mine} events={schedule} today={t} phaseHints={stages.map((s) => s.label)} />
+          <Gantt owner={{ project_id: project.id }} items={timeline} todos={mine} events={schedule} today={t} phaseHints={stages.map((s) => s.label)}
+            addEvent={
+              <Modal label="+ Event" title={`New event for ${project.title}`} className="btn ghost sm">
+                <RowForm table="events" submit="Add event"><EventFields projects={projects} date={t} event={{ project_id: project.id } as never} /></RowForm>
+              </Modal>
+            } />
           {timeline.length ? (
             <div className="legend">
               <span><i style={{ background: "var(--saffron)" }} />Today</span>
@@ -156,36 +183,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               <span className="muted">Click a bar or milestone to edit it.</span>
             </div>
           ) : null}
+          {project.workback_url ? (
+            <form action={syncWorkbackNow} className="workback-line small muted">
+              <input type="hidden" name="id" value={project.id} />
+              <span>Follows the <a href={project.workback_url} target="_blank" rel="noreferrer">workback sheet</a>{project.workback_checked_at ? ` · checked ${fmtDate(project.workback_checked_at.slice(0, 10))}` : ""}{project.workback_status ? ` · ${project.workback_status}` : ""}</span>
+              <Submit className="btn ghost sm">Sync now</Submit>
+            </form>
+          ) : null}
           {project.notes ? <p style={{ whiteSpace: "pre-wrap" }}>{project.notes}</p> : null}
         </Card>
         ) },
 
-        { id: "schedule", label: "Schedule + deadlines", span: hasMoney ? "s8" : "s12", node: (
-        <Card title="Schedule + deadlines" actions={
-          <Modal label="+ Event" title={`New event for ${project.title}`} className="btn sm">
-            <RowForm table="events" submit="Add event"><EventFields projects={projects} date={t} event={{ project_id: project.id } as never} /></RowForm>
-          </Modal>
-        }>
-          {dates.length ? (
-            <div className="list">
-              {dates.map((d) => (
-                <div className="item" key={d.key}>
-                  <div className="grow">
-                    <div className="rowtitle">{d.title}</div>
-                    <div className="meta">
-                      <span className={`chip ${d.tone}`}>{d.kind}</span>
-                      <span className={`chip${d.date < t ? " late" : ""}`}>{d.date < t ? "Overdue · " : ""}{relDay(d.date, t)}</span>
-                      {d.detail ? <span>{d.detail}</span> : null}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : <Empty>Nothing dated yet. Add an event, or give a to-do a deadline.</Empty>}
-        </Card>
-        ) },
-
-        ...(hasMoney ? [{ id: "money", label: invest ? "Budget" : "Money", span: "s4", node: (
+        ...(hasMoney ? [{ id: "money", label: invest ? "Budget" : "Money", span: "s12", node: (
           <Card tone="teal" title={invest ? "Budget" : "Money"}>
             <div className="tiles two">
               <div className="tile"><span className="tile-label">{project.kind === "architecture" ? "Estimated budget" : isClientWork(project.kind) ? "Budget" : "Expected revenue"}</span><span className="tile-value">{money(project.budget, { compact: true })}</span></div>
