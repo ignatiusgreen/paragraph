@@ -20,14 +20,13 @@ export function OverviewView({ doc, calc, go }: ViewProps) {
   const upcoming = ms.filter((m) => m.week >= Math.floor(nowWeek)).slice(0, 4);
   const shown = upcoming.length ? upcoming : ms.slice(-4);
   const top = [...doc.accounts].map((a) => ({ a, t: calc.accounts[a.id].total })).filter((x) => x.t > 0).sort((x, y) => y.t - x.t).slice(0, 8);
-  const hour = new Date().getHours();
   const editWeeks = s.phases.find((p) => p.global === "EDIT_WEEKS")?.length;
 
   return (
     <div className="pb-page">
       <div className="pb-head">
         <div>
-          <h1>{hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"} <span style={{ fontWeight: 400 }}>· {doc.meta.title || "Untitled"}</span></h1>
+          <h1>{doc.meta.title || "Untitled"}</h1>
         </div>
       </div>
 
