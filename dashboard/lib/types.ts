@@ -55,14 +55,33 @@ export type Pin = { id: string; image_url: string; caption: string | null; sourc
 export const GLOBAL_SECTION = "_global";
 export type Section = { key: string; header_url: string | null; background_url: string | null; background_color: string | null };
 
-export const STAGES: Record<Kind, { group?: string; value: string; label: string }[]> = {
+/** A stage. `group` is the phase it belongs to; `sub` and `short` mark a step inside a stage (Branded's Prep), shown as
+ * `short` under a `sub` heading on the board and as the full `label` in pickers. */
+export type Stage = { group?: string; value: string; label: string; sub?: string; short?: string };
+const prep = (value: string, short: string): Stage => ({ group: "Production", value, label: `Prep · ${short}`, sub: "Prep", short });
+export const STAGES: Record<Kind, Stage[]> = {
+  // Branded runs through three phases, each shown as its own process map on the Branded page.
   client: [
-    { value: "research", label: "Research" },
-    { value: "bidding", label: "Bidding" },
-    { value: "in_production", label: "In production" },
-    { value: "post_production", label: "Post production" },
-    { value: "finishing", label: "Finishing" },
-    { value: "delivered", label: "Delivered" },
+    { group: "Creative Development", value: "cd_kickoff", label: "Kickoff" },
+    { group: "Creative Development", value: "research", label: "Research" },
+    { group: "Creative Development", value: "concept_dev", label: "Concept dev" },
+    { group: "Creative Development", value: "script_dev", label: "Script dev" },
+    { group: "Creative Development", value: "dir_treatment", label: "Dir treatment" },
+    { group: "Creative Development", value: "bidding", label: "Bidding" },
+    { group: "Production", value: "pr_kickoff", label: "Kickoff" },
+    prep("prep_crew_hire", "Crew hire"), prep("prep_location_scout", "Location scout"), prep("prep_director_scout", "Director scout"),
+    prep("prep_dept_heads", "Dept head meetings"), prep("prep_prepro", "Pre pro meeting"),
+    { group: "Production", value: "shooting", label: "Shooting" },
+    { group: "Production", value: "wrap", label: "Wrap" },
+    { group: "Post Production", value: "post_kickoff", label: "Kickoff" },
+    { group: "Post Production", value: "rough_cut", label: "Rough cut" },
+    { group: "Post Production", value: "fine_cut", label: "Fine cut" },
+    { group: "Post Production", value: "picture_lock", label: "Picture lock" },
+    { group: "Post Production", value: "vfx", label: "Visual effects" },
+    { group: "Post Production", value: "music_sound", label: "Music and sound" },
+    { group: "Post Production", value: "color", label: "Color" },
+    { group: "Post Production", value: "output", label: "Output" },
+    { group: "Post Production", value: "delivered", label: "Delivered" },
   ],
   documentary: [
     { group: "In development", value: "research", label: "Research" },

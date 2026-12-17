@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "./supabase/admin";
 import { hasServiceKey } from "./integrations";
-import { awardLead, createProject, leadToPayment, removeEvent, removeLead, removeProjectFile, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar } from "./core";
+import { awardLead, createProject, leadToPayment, removeEvent, removeLead, removeProjectFile, removeTodo, saveEvent, saveTodo, seedPhaseMilestones, syncLeadTodo, syncTodoBar } from "./core";
 import { pullCalendar, syncNotebook, driveFolderUrl } from "./google";
 import { syncQbo } from "./qbo";
 import { snapshotMetrics } from "./metrics";
@@ -433,6 +433,7 @@ const TOOL_DEFS: ToolDef[] = [
       await checkProject(row, before);
       const { data, error } = await adminDb().from("projects").update(row).eq("id", a.id).select();
       db(error, "save the project");
+      if (row.stage) await seedPhaseMilestones(adminDb(), a.id, today(await tz()));
       return data?.[0];
     },
   },
@@ -445,6 +446,7 @@ const TOOL_DEFS: ToolDef[] = [
       await checkProject({ stage: a.stage }, before);
       const { data, error } = await adminDb().from("projects").update({ stage: a.stage }).eq("id", a.id).select("id,kind,title,stage");
       db(error, "save the project");
+      await seedPhaseMilestones(adminDb(), a.id, today(await tz()));
       return data?.[0];
     },
   },

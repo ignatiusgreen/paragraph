@@ -8,7 +8,7 @@ import { db } from "@/lib/supabase/server";
 import { adminDb } from "@/lib/supabase/admin";
 import { getMe, getTz } from "@/lib/data";
 import { readForm, TABLES } from "@/lib/schema";
-import { removeEvent, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar, createProject as createProjectRow, removeLead, leadToPayment, awardLead } from "@/lib/core";
+import { removeEvent, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar, createProject as createProjectRow, removeLead, leadToPayment, awardLead, seedPhaseMilestones } from "@/lib/core";
 import { today } from "@/lib/format";
 import { pullCalendar, syncNotebook } from "@/lib/google";
 import { disconnectMessage, disconnectQbo, syncQbo } from "@/lib/qbo";
@@ -75,6 +75,9 @@ export async function saveRow(f: FormData) {
     const { data, error: e } = await q.select("id").maybeSingle();
     error = e?.message; savedId = data?.id ?? id;
   }
+
+  // A Branded project that is new or has changed stage gets its phase's milestones.
+  if (!error && table === "projects" && savedId && (!id || "stage" in row)) await seedPhaseMilestones(supabase, savedId, today(tz));
 
   // A lead's next step is kept on the to-do list, under New Biz.
   if (!error && table === "leads" && savedId) warning = (await syncLeadTodo(supabase, savedId, tz)).warning;
@@ -153,6 +156,7 @@ export async function moveProjectStage(id: string, stage: string): Promise<{ err
   if (!STAGES[project.kind as Kind]?.some((s) => s.value === stage)) return { error: "That stage doesn't belong to this kind of project." };
   const { error } = await supabase.from("projects").update({ stage }).eq("id", id);
   if (error) return { error: error.message };
+  await seedPhaseMilestones(supabase, id, today(await getTz()));
   refresh();
   return {};
 }

@@ -9,7 +9,12 @@ export type Pipeline = { project: Project; booked: boolean; net: number; remaini
 
 /** Default odds for work that isn't booked yet. */
 const DEFAULT_ODDS: Record<string, number> = { bidding: 50, pitching_finance: 25, pitch_dev: 10 };
-const BOOKED = new Set(["in_production", "post_production", "finishing", "delivered", "prep", "shooting", "post", "construction", "finishes"]);
+// Work that is booked (it pays): Branded from Production kickoff on, documentary from prep, architecture from construction.
+const BOOKED = new Set([
+  "pr_kickoff", "prep_crew_hire", "prep_location_scout", "prep_director_scout", "prep_dept_heads", "prep_prepro", "shooting", "wrap",
+  "post_kickoff", "rough_cut", "fine_cut", "picture_lock", "vfx", "music_sound", "color", "output", "delivered",
+  "prep", "post", "construction", "finishes",
+]);
 
 /** What each project with a budget is still expected to bring in, net of hard costs. */
 export function pipeline(projects: Project[]): Pipeline[] {

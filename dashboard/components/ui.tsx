@@ -305,14 +305,14 @@ export function ProjectCard({ project, clients, todos, list }: { project: Projec
   );
 }
 
-export function Board({ kind, stages, projects, clients, todos, list }: { kind: Kind; stages: { value: string; label: string }[]; projects: Project[]; clients: Client[]; todos: Todo[]; list?: boolean }) {
+export function Board({ kind, stages, projects, clients, todos, list }: { kind: Kind; stages: { value: string; label: string; sub?: string; short?: string }[]; projects: Project[]; clients: Client[]; todos: Todo[]; list?: boolean }) {
   return (
     <StageBoard kind={kind} className={`board${list ? " listed" : ""}`} style={{ gridAutoColumns: `minmax(${stages.length > 4 ? 190 : 230}px, ${stages.length <= 2 && !list ? "420px" : "1fr"})` }}>
       {stages.map((s) => {
         const items = projects.filter((p) => p.kind === kind && p.stage === s.value);
         return (
-          <div className="col" key={s.value} data-stage={s.value} data-stage-label={s.label}>
-            <div className="col-head"><span>{s.label}</span><span>{items.length}</span></div>
+          <div className={`col${s.sub ? " col-sub" : ""}`} key={s.value} data-stage={s.value} data-stage-label={s.label}>
+            <div className="col-head"><span>{s.sub ? <small className="col-over">{s.sub}</small> : null}{s.short ?? s.label}</span><span>{items.length}</span></div>
             {items.map((p) => <ProjectCard key={p.id} project={p} clients={clients} todos={todos} list={list} />)}
             {!items.length ? <span className="tiny muted">Nothing here yet.</span> : null}
           </div>
