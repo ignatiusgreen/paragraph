@@ -10,6 +10,8 @@ export type Project = {
   probability: number | null; expected_on: string | null; archived: boolean; created_at: string; mood_folder_id?: string | null; files_folder_id?: string | null;
   /** Branded: is Paragraph producing, or is jG only directing? Null until asked. */
   our_role?: "producing" | "directing" | null;
+  /** The agency's workback sheet (Drive link) the timeline follows, and the last sync. */
+  workback_url?: string | null; workback_checked_at?: string | null; workback_status?: string | null;
 };
 export type Todo = {
   id: string; title: string; notes: string | null; project_id: string | null; note_id: string | null; urgent: boolean; category: TodoCategory | null; lead_id: string | null;

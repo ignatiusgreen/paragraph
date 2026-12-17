@@ -5,7 +5,7 @@ export const TABLES: Record<string, Record<string, FieldType>> = {
   clients: { name: "text", email: "text", phone: "text", notes: "text" },
   projects: {
     kind: "text", title: "text", client_id: "text", stage: "text", logline: "text", notes: "text", image_url: "text", links: "json",
-    budget: "num", hard_costs: "num", invoiced: "num", probability: "int", expected_on: "date", archived: "bool", our_role: "text",
+    budget: "num", hard_costs: "num", invoiced: "num", probability: "int", expected_on: "date", archived: "bool", our_role: "text", workback_url: "text",
   },
   notes: { title: "text", body: "text", tags: "tags", links: "json", image_url: "text", project_id: "text", noted_on: "date" },
   todos: {

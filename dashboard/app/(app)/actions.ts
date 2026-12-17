@@ -11,6 +11,7 @@ import { readForm, TABLES } from "@/lib/schema";
 import { removeEvent, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar, createProject as createProjectRow, removeLead, leadToPayment, awardLead, seedPhaseMilestones } from "@/lib/core";
 import { today } from "@/lib/format";
 import { pullCalendar, syncNotebook } from "@/lib/google";
+import { syncWorkback } from "@/lib/workback";
 import { disconnectMessage, disconnectQbo, syncQbo } from "@/lib/qbo";
 import { sameOrigin } from "@/lib/csrf";
 import { snapshotMetrics } from "@/lib/metrics";
@@ -78,6 +79,8 @@ export async function saveRow(f: FormData) {
 
   // A Branded project that is new or has changed stage gets its phase's milestones.
   if (!error && table === "projects" && savedId && (!id || "stage" in row)) await seedPhaseMilestones(supabase, savedId, today(tz));
+  // A linked workback sheet: read it (in the background) so the timeline follows it.
+  if (!error && table === "projects" && savedId && row.workback_url) { const pid = savedId; after(() => syncWorkback(adminDb(), pid, { today: today(tz) }).then(() => undefined)); }
 
   // A lead's next step is kept on the to-do list, under New Biz.
   if (!error && table === "leads" && savedId) warning = (await syncLeadTodo(supabase, savedId, tz)).warning;
@@ -392,5 +395,15 @@ export async function setProjectRole(f: FormData) {
   const { error } = await supabase.from("projects").update({ our_role: role }).eq("id", id);
   if (error) { await flash(`Couldn't save that: ${error.message}`); return refresh(); }
   await seedPhaseMilestones(supabase, id, today(await getTz()));
+  refresh();
+}
+
+/** "Sync now" under a project's timeline: reread its workback sheet even if it looks unchanged. */
+export async function syncWorkbackNow(f: FormData) {
+  await guard();
+  const id = String(f.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  const r = await syncWorkback(adminDb(), id, { force: true, today: today(await getTz()) });
+  if (r.status) await flash(r.status);
   refresh();
 }

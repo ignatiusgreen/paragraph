@@ -10,7 +10,10 @@ import { NewNoteButton, NoteDraft } from "@/components/NewNote";
 import { Tabs } from "@/components/Tabs";
 import { WidgetGrid } from "@/components/WidgetGrid";
 import { ProjectLinks } from "@/components/ProjectLinks";
-import { saveRow, setProjectRole } from "@/app/(app)/actions";
+import { saveRow, setProjectRole, syncWorkbackNow } from "@/app/(app)/actions";
+import { after } from "next/server";
+import { adminDb } from "@/lib/supabase/admin";
+import { syncWorkback, WORKBACK_CHECK_MS } from "@/lib/workback";
 import { roleMatters } from "@/lib/milestones";
 import { db } from "@/lib/supabase/server";
 import { getClients, getEvents, getNotes, getProjects, getSettings, getTodos, getTz } from "@/lib/data";
@@ -59,6 +62,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   // A Branded project in Production or Post needs to know who is doing what before its milestones go on the timeline.
   const phase = project.kind === "client" ? stages.find((s) => s.value === project.stage)?.group : undefined;
   const askRole = !!phase && roleMatters(phase) && project.stage !== "delivered" && !project.our_role;
+
+  // A linked workback sheet is looked at again (in the background) when the page is opened, at most every ten minutes.
+  if (project.workback_url && (!project.workback_checked_at || Date.now() - Date.parse(project.workback_checked_at) > WORKBACK_CHECK_MS)) {
+    after(() => syncWorkback(adminDb(), project.id, { today: t }).then(() => undefined));
+  }
 
   return (
     <>
@@ -174,6 +182,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               <span><i style={{ background: "#4f7bc4", borderRadius: "50%" }} />Scheduled event</span>
               <span className="muted">Click a bar or milestone to edit it.</span>
             </div>
+          ) : null}
+          {project.workback_url ? (
+            <form action={syncWorkbackNow} className="workback-line small muted">
+              <input type="hidden" name="id" value={project.id} />
+              <span>Follows the <a href={project.workback_url} target="_blank" rel="noreferrer">workback sheet</a>{project.workback_checked_at ? ` · checked ${fmtDate(project.workback_checked_at.slice(0, 10))}` : ""}{project.workback_status ? ` · ${project.workback_status}` : ""}</span>
+              <Submit className="btn ghost sm">Sync now</Submit>
+            </form>
           ) : null}
           {project.notes ? <p style={{ whiteSpace: "pre-wrap" }}>{project.notes}</p> : null}
         </Card>

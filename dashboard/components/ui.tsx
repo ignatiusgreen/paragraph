@@ -234,6 +234,7 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
       {isClientWork(kind) ? <F label="Client" name="client_id" options={clients.map((c) => ({ value: c.id, label: c.name }))} blank="Choose a client" defaultValue={project?.client_id} /> : null}
       <F label="Stage" name="stage" options={STAGES[kind]} defaultValue={project?.stage ?? stage ?? firstStage(kind)} required />
       {kind === "client" ? <F label="Our role" name="our_role" options={ROLE_OPTIONS} blank="Not decided yet" defaultValue={project?.our_role} /> : null}
+      {kind === "client" ? <F label="Workback sheet (Google Sheets or Excel link in Drive; the timeline follows it)" name="workback_url" type="url" defaultValue={project?.workback_url} placeholder="https://docs.google.com/spreadsheets/d/…" full /> : null}
       {/* Money fields: always for Branded; for documentary and ventures only under Edit project; never for narrative.
           Architecture projects are investments, not client work: they carry one figure, the estimated budget. */}
       {kind === "architecture" ? (

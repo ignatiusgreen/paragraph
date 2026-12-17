@@ -5,7 +5,8 @@ import { addDays, addMinutes, today } from "./format";
 import type { Event, Note, Todo } from "./types";
 
 // Calendar events on the primary calendar, plus Docs the app itself creates (the notebook).
-const SCOPES = ["https://www.googleapis.com/auth/calendar.events", "https://www.googleapis.com/auth/drive.file", "email"];
+// drive.readonly lets a project read a workback sheet someone else owns (the agency's), when it's shared with this account.
+const SCOPES = ["https://www.googleapis.com/auth/calendar.events", "https://www.googleapis.com/auth/drive.file", "https://www.googleapis.com/auth/drive.readonly", "email"];
 const CAL = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
 const DOCS = "https://docs.googleapis.com/v1/documents";
 
@@ -398,3 +399,27 @@ export async function driveUploadSession(folderId: string, name: string, mime: s
 
 /** What Drive knows about a file this app created. */
 export const driveFileInfo = (id: string) => g<DriveFile>(`${DRIVE}/${encodeURIComponent(id)}?fields=id,name,mimeType,size,webViewLink,parents,trashed`);
+
+// ---------------- Workback sheets ----------------
+export type DriveFileMeta = { id: string; name: string; mimeType: string; modifiedTime: string };
+
+/** A Drive file's name, type and last change, from any drive this account can see. */
+export async function driveFileMeta(fileId: string): Promise<DriveFileMeta> {
+  return g<DriveFileMeta>(`${DRIVE}/${encodeURIComponent(fileId)}?fields=id,name,mimeType,modifiedTime&supportsAllDrives=true`);
+}
+
+/** A spreadsheet's bytes as .xlsx: a Google Sheet is exported, an uploaded Excel file is downloaded as it is. */
+export async function driveSpreadsheetBytes(meta: DriveFileMeta): Promise<Buffer> {
+  const token = await accessToken();
+  if (!token) throw new Error("Google isn't connected");
+  const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  const url = meta.mimeType === "application/vnd.google-apps.spreadsheet"
+    ? `${DRIVE}/${encodeURIComponent(meta.id)}/export?mimeType=${encodeURIComponent(XLSX)}`
+    : `${DRIVE}/${encodeURIComponent(meta.id)}?alt=media&supportsAllDrives=true`;
+  const res = await fetch(url, { headers: { authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(30000) });
+  if (!res.ok) {
+    const json = await res.json().catch(() => ({}));
+    throw Object.assign(new Error(json?.error?.message ?? `Google Drive ${res.status}`), { status: res.status });
+  }
+  return Buffer.from(await res.arrayBuffer());
+}

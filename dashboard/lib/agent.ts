@@ -211,6 +211,7 @@ const projectFields: Fields = {
   invoiced: num("Invoiced so far"),
   probability: { type: "int", description: "Odds of landing, in percent, if not booked", min: 0, max: 100 },
   our_role: choice(["producing", "directing"], "Branded only: producing (Paragraph produces) or directing (jG only directs; another company produces). Decides the Production and Post milestones"),
+  workback_url: url("Link to the agency's workback sheet in Google Drive; the project's timeline follows it"),
   expected_on: date("When the money is expected"),
 };
 const noteFields: Fields = {

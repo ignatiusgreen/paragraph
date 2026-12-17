@@ -992,3 +992,4 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .role-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--saffron); padding: 14px 16px; margin-bottom: 18px; }
 .role-ask .grow { display: flex; flex-direction: column; gap: 2px; min-width: 260px; flex: 1; }
 .role-ask span { font-size: 13px; color: var(--muted); }
+.workback-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
