@@ -102,7 +102,7 @@ export async function saveRow(f: FormData) {
 /** "Awarded" on a lead: it becomes a project in the section it is tagged for, and the lead is marked won. */
 export async function awardLeadNow(f: FormData) {
   const supabase = await guard();
-  const r = await awardLead(supabase, String(f.get("lead_id")), { kind: (String(f.get("kind") ?? "") || null) as Kind | null, title: String(f.get("title") ?? ""), stage: String(f.get("stage") ?? "") || null, today: today(await getTz()) });
+  const r = await awardLead(supabase, String(f.get("lead_id")), { kind: (String(f.get("kind") ?? "") || null) as Kind | null, title: String(f.get("title") ?? ""), stage: String(f.get("stage") ?? "") || null, role: String(f.get("our_role") ?? "") || null, today: today(await getTz()) });
   if (!r.project) { await flash(`Couldn't award the lead: ${r.error}`); return refresh(); }
   await flash(r.warning ?? `${r.project.title} is now a ${KIND_LABEL[r.project.kind]} project.${r.payments?.length ? " Its money is listed under Not yet invoiced in Finance." : ""}`);
   refresh();
@@ -382,4 +382,15 @@ export async function saveTimelineDates(f: FormData): Promise<{ error?: string }
   }
   refresh();
   return {};
+}
+
+/** The project page's question for a Branded project entering Production: is Paragraph producing, or is jG only directing? */
+export async function setProjectRole(f: FormData) {
+  const supabase = await guard();
+  const id = String(f.get("id") ?? ""), role = String(f.get("our_role") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !["producing", "directing"].includes(role)) return;
+  const { error } = await supabase.from("projects").update({ our_role: role }).eq("id", id);
+  if (error) { await flash(`Couldn't save that: ${error.message}`); return refresh(); }
+  await seedPhaseMilestones(supabase, id, today(await getTz()));
+  refresh();
 }

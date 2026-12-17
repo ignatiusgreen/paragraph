@@ -24,6 +24,16 @@ export function AwardFields({ kind: initial, name }: { kind: Kind | null; name: 
           })}
         </select>
       </div>
+      {kind === "client" ? (
+        <div className="field full">
+          <label htmlFor="award-role">Our role</label>
+          <select id="award-role" name="our_role" defaultValue="">
+            <option value="">Ask me later</option>
+            <option value="producing">Paragraph is producing</option>
+            <option value="directing">jG is directing only</option>
+          </select>
+        </div>
+      ) : null}
       <div className="field full">
         <label htmlFor="award-title">Project name</label>
         <input id="award-title" name="title" defaultValue={name} required maxLength={300} />

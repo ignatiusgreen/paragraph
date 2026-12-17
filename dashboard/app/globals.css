@@ -988,3 +988,7 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .dates-row.milestone .dates-title { font-weight: 600; }
 .dates-row i { font-style: normal; font-size: 10px; }
 .dates-row input.weekend { border-color: #c0392b; background: #fdf0ee; }
+/* Branded project page: producing or directing? */
+.role-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--saffron); padding: 14px 16px; margin-bottom: 18px; }
+.role-ask .grow { display: flex; flex-direction: column; gap: 2px; min-width: 260px; flex: 1; }
+.role-ask span { font-size: 13px; color: var(--muted); }

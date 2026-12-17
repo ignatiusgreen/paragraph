@@ -233,6 +233,7 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
       <F label="Title" name="title" defaultValue={project?.title} required full={!isClientWork(kind)} />
       {isClientWork(kind) ? <F label="Client" name="client_id" options={clients.map((c) => ({ value: c.id, label: c.name }))} blank="Choose a client" defaultValue={project?.client_id} /> : null}
       <F label="Stage" name="stage" options={STAGES[kind]} defaultValue={project?.stage ?? stage ?? firstStage(kind)} required />
+      {kind === "client" ? <F label="Our role" name="our_role" options={ROLE_OPTIONS} blank="Not decided yet" defaultValue={project?.our_role} /> : null}
       {/* Money fields: always for Branded; for documentary and ventures only under Edit project; never for narrative.
           Architecture projects are investments, not client work: they carry one figure, the estimated budget. */}
       {kind === "architecture" ? (
@@ -253,6 +254,12 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
     </div>
   );
 }
+
+/** Branded projects: who is doing what. Decides the Production and Post milestones. */
+export const ROLE_OPTIONS = [
+  { value: "producing", label: "Paragraph is producing" },
+  { value: "directing", label: "jG is directing only" },
+];
 
 /** "We got it": move a New Biz lead's money to Finance's not-yet-invoiced list, optionally starting a project for it. */
 export function LeadToInvoice({ lead, projects, action }: { lead: Lead; projects: Project[]; action: (f: FormData) => void }) {

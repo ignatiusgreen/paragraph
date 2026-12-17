@@ -10,7 +10,8 @@ import { NewNoteButton, NoteDraft } from "@/components/NewNote";
 import { Tabs } from "@/components/Tabs";
 import { WidgetGrid } from "@/components/WidgetGrid";
 import { ProjectLinks } from "@/components/ProjectLinks";
-import { saveRow } from "@/app/(app)/actions";
+import { saveRow, setProjectRole } from "@/app/(app)/actions";
+import { roleMatters } from "@/lib/milestones";
 import { db } from "@/lib/supabase/server";
 import { getClients, getEvents, getNotes, getProjects, getSettings, getTodos, getTz } from "@/lib/data";
 import { driveFolderUrl, getGoogle } from "@/lib/google";
@@ -55,6 +56,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const invest = project.kind === "architecture"; // an investment, not client work: one figure, the estimated budget
   const hasMoney = project.kind !== "narrative" && (invest ? project.budget != null : project.budget != null || project.hard_costs != null || project.invoiced != null);
 
+  // A Branded project in Production or Post needs to know who is doing what before its milestones go on the timeline.
+  const phase = project.kind === "client" ? stages.find((s) => s.value === project.stage)?.group : undefined;
+  const askRole = !!phase && roleMatters(phase) && project.stage !== "delivered" && !project.our_role;
+
   return (
     <>
       <PageHead section={SECTION[project.kind]} image={project.image_url} title={project.title}
@@ -67,6 +72,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </RowForm>
         </Modal>
       </PageHead>
+
+      {askRole ? (
+        <div className="role-ask">
+          <div className="grow">
+            <strong>Is Paragraph producing {project.title}, or is jG directing only?</strong>
+            <span>The {phase} milestones go on the timeline once you answer. Directing only leaves out what the production company handles.</span>
+          </div>
+          {[["producing", "Paragraph is producing", "btn"], ["directing", "jG is directing only", "btn ghost"]].map(([value, label, cls]) => (
+            <form key={value} action={setProjectRole}>
+              <input type="hidden" name="id" value={project.id} />
+              <input type="hidden" name="our_role" value={value} />
+              <Submit className={cls}>{label}</Submit>
+            </form>
+          ))}
+        </div>
+      ) : null}
 
       <WidgetGrid layoutKey="project_layout" noun="panels" saved={savedLayout} items={[
         // The project's notebook: its notes and its mood board, both worked on right here.
