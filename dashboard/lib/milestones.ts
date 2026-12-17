@@ -19,18 +19,29 @@ export const PHASE_MILESTONES: Record<string, Entry[]> = {
     ms("Lock Script"),
     { heading: "Production Bid for Creative", steps: [task("Production Bid"), ms("Present Bid to Client")] },
   ],
-  // A first draft for these two, following the phase's stages: replace with your own lists.
+  // Following the Branded page's stages, filled out with the usual commercial prep: casting, locations and permits,
+  // art, wardrobe and props, insurance, schedule. A suggested list: edit freely.
   Production: [
-    ms("Production Kickoff"),
-    { heading: "Prep", steps: [task("Crew Hire"), task("Location Scout"), task("Director Scout"), task("Dept Head Meetings"), ms("Pre Pro Meeting")] },
-    { heading: "Shoot", steps: [task("Shooting")] },
-    ms("Wrap"),
+    { heading: "Production Kickoff", steps: [ms("Award and Kickoff Call"), task("Lock Budget and Production Schedule"), task("Production Insurance and COIs")] },
+    { heading: "Crew Hire", steps: [task("Book Key Crew (DP, PD, Stylist, 1st AD)"), task("Book Full Crew and Equipment")] },
+    { heading: "Casting", steps: [task("Casting Sessions"), task("Callbacks"), ms("Client Casting Approval"), task("Talent Bookings and Contracts")] },
+    { heading: "Locations and Permits", steps: [task("Location Scout"), ms("Client Location Approval"), task("Permits and Location Agreements")] },
+    { heading: "Art, Wardrobe and Props", steps: [task("Set Design and Build Plans"), task("Props and Set Dressing"), task("Wardrobe Pulls and Fittings"), ms("Client Wardrobe and Props Approval")] },
+    { heading: "Director Scout", steps: [task("Director and Tech Scout"), task("Shot List and Storyboards")] },
+    { heading: "Dept Head Meetings", steps: [task("Dept Head Meetings"), task("Shooting Schedule and Call Sheets")] },
+    { heading: "Pre Pro Meeting", steps: [task("PPM Book"), ms("Pre Pro Meeting (PPM)")] },
+    { heading: "Shooting", steps: [task("Load In and Pre-Light"), task("Shoot Days")] },
+    { heading: "Wrap", steps: [task("Wrap and Returns"), task("Footage Backup and Hand Off to Post"), ms("Wrap Book and Actuals")] },
   ],
   "Post Production": [
-    ms("Post Kickoff"),
-    { heading: "Edit", steps: [task("Rough Cut"), ms("Rough Cut to Client"), task("Fine Cut"), ms("Fine Cut to Client"), ms("Picture Lock")] },
-    { heading: "Finishing", steps: [task("Visual Effects"), task("Music and Sound"), task("Color"), task("Output")] },
-    ms("Delivery"),
+    { heading: "Post Kickoff", steps: [ms("Post Kickoff"), task("Ingest, Sync and Selects")] },
+    { heading: "Rough Cut", steps: [task("Editor's Cut"), task("Director's Cut"), ms("Rough Cut to Client"), task("Rough Cut Revisions")] },
+    { heading: "Fine Cut", steps: [task("Fine Cut"), ms("Fine Cut to Client")] },
+    { heading: "Picture Lock", steps: [ms("Picture Lock")] },
+    { heading: "Visual Effects", steps: [task("VFX, Graphics and Titles"), ms("VFX Review")] },
+    { heading: "Music and Sound", steps: [task("Music (Score or License)"), task("VO Record"), task("Sound Design and Mix"), ms("Mix Review")] },
+    { heading: "Color", steps: [task("Conform and Online"), task("Color Grade"), ms("Color Review")] },
+    { heading: "Output", steps: [task("Legal and Clearance Review"), task("Versions and Cutdowns"), task("Captions and Final QC"), ms("Final Delivery")] },
   ],
 };
 

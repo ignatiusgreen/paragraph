@@ -28,3 +28,8 @@ test("dates run forward on weekdays only; tasks span two days, milestones one", 
 test("an unknown phase gives nothing", () => {
   assert.deepEqual(phaseItems("Nope", "2026-12-17"), []);
 });
+
+test("no title appears in two phases, so each phase is filled in on its own", () => {
+  const all = Object.keys(PHASE_MILESTONES).flatMap((p) => phaseTitles(p));
+  assert.equal(new Set(all).size, all.length);
+});

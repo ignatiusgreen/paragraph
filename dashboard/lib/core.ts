@@ -150,7 +150,8 @@ export async function seedPhaseMilestones(sb: SupabaseClient, projectId: string,
   const { data: have } = await sb.from("timeline_items").select("id").eq("project_id", projectId).in("title", titles).limit(1);
   if (have?.length) return;
   const start = today ?? new Date().toISOString().slice(0, 10);
-  await sb.from("timeline_items").insert(phaseItems(phase, start).map((r) => ({ ...r, project_id: projectId })));
+  const { error } = await sb.from("timeline_items").insert(phaseItems(phase, start).map((r) => ({ ...r, project_id: projectId })));
+  if (error) console.error(`Phase milestones for project ${projectId} (${phase}) were not added: ${error.message}`);
 }
 
 /** Delete a lead, taking its open next-step to-do with it. */
