@@ -75,7 +75,7 @@ module.exports = async function handler(req, res) {
         return send(res, 200, body);
       }
       if (url.searchParams.get('reels')) {   // saved custom reels
-        const reels = await db('GET', 'reels?select=id,token,title,client,vimeo_ids,allow_download,created_at&order=created_at.desc&limit=300');
+        const reels = await db('GET', 'reels?select=id,token,title,nickname,client,vimeo_ids,allow_download,created_at&order=created_at.desc&limit=300');
         return send(res, 200, { reels });
       }
       if (url.searchParams.get('site')) {   // Website Videos section: every video on paragraphfilms.com
@@ -287,8 +287,8 @@ module.exports = async function handler(req, res) {
         const title = clean(b.title, 140);
         if (!title) return send(res, 400, { error: 'Give the reel a name.' });
         if (!ids.length) return send(res, 400, { error: 'Pick at least one video.' });
-        const row = { title, client: clean(b.client, 140) || null, vimeo_ids: ids, allow_download: b.allow_download === true, updated_at: new Date().toISOString() };
-        const cols = 'id,token,title,client,vimeo_ids,allow_download,created_at';
+        const row = { title, nickname: clean(b.nickname, 60) || null, client: clean(b.client, 140) || null, vimeo_ids: ids, allow_download: b.allow_download === true, updated_at: new Date().toISOString() };
+        const cols = 'id,token,title,nickname,client,vimeo_ids,allow_download,created_at';
         let out;
         if (b.id) {
           if (!isId(b.id)) return send(res, 400, { error: 'Bad id' });

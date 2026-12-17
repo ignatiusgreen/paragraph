@@ -9,3 +9,4 @@ create table if not exists public.reels (
   updated_at timestamptz not null default now()
 );
 alter table public.reels enable row level security;
+alter table reels add column if not exists nickname text;  -- short name shown in the Reel Builder's sidebar
