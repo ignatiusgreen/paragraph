@@ -203,10 +203,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           {timeline.length ? (
             <div className="legend">
               <span><i style={{ background: "var(--saffron)" }} />Today</span>
-              <span><i style={{ background: "var(--dusk)" }} />Milestone</span>
+              <span><i style={{ background: "var(--dusk)", transform: "rotate(45deg) scale(0.8)" }} />Milestone</span>
               <span><i style={{ background: "var(--saffron)", borderRadius: "50%" }} />To-do deadline</span>
               <span><i style={{ background: "#4f7bc4", borderRadius: "50%" }} />Scheduled event</span>
-              <span className="muted">Click a bar or milestone to edit it.</span>
+              <span className="muted">Hover a diamond to see the milestone, click it to change the date, complete or delete it.</span>
             </div>
           ) : null}
           {project.workback_url ? (

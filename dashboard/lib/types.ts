@@ -50,7 +50,7 @@ export type Gear = {
   priority: string | null; image_url: string | null; notes: string | null;
 };
 export type IndustryEvent = { id: string; title: string; org: string | null; kind: "deadline" | "event"; date: string | null; end_date: string | null; url: string | null; notes: string | null };
-export type TimelineItem = { id: string; project_id: string | null; scope: string | null; todo_id: string | null; kind: "task" | "milestone"; title: string; group_name: string | null; start_date: string; end_date: string | null };
+export type TimelineItem = { id: string; project_id: string | null; scope: string | null; todo_id: string | null; kind: "task" | "milestone"; title: string; group_name: string | null; start_date: string; end_date: string | null; done?: boolean | null };
 export type MoodItem = {
   id: string; project_id: string; kind: "image" | "link"; image_url: string | null; source_url: string | null; title: string | null;
   x: number; y: number; w: number; z: number; drive_file_id: string | null;

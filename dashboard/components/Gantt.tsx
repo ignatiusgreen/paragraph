@@ -1,5 +1,7 @@
 import { Modal } from "./client";
 import { MilestoneDates } from "./MilestoneDates";
+import { Submit } from "./client";
+import { setMilestoneDone } from "@/app/(app)/actions";
 import { F, RowForm } from "./ui";
 import { addDays, fmtDate, weekday } from "@/lib/format";
 import type { Event, TimelineItem, Todo } from "@/lib/types";
@@ -86,20 +88,35 @@ export function Gantt({ owner, items, todos, events, today, phaseHints, addEvent
   }
   const inRange = (d: string) => d >= start && d <= end;
 
-  // Milestone labels are stacked in as many lanes as it takes for none to overlap another. Widths are estimated for
-  // the narrowest the chart gets (780px of track), so on a wider screen they only have more room.
-  const LANE = 22, TRACK_PX = 780;
-  const laneEnds: number[] = [];
-  const flags = milestones.map((m) => {
-    const at = pct(addDays(m.start_date, 1));
-    const flip = at > 76;
-    const w = ((m.title.length * 7 + fmtDate(m.start_date).length * 6.2 + 30) / TRACK_PX) * 100;
-    const [from, to] = flip ? [at - w, at] : [at, at + w];
-    let lane = laneEnds.findIndex((e) => e <= from);
-    if (lane < 0) { lane = laneEnds.length; laneEnds.push(to); } else laneEnds[lane] = to;
-    return { m, at, flip, lane };
-  });
-  const milesHeight = Math.max(2, laneEnds.length) * LANE + 24;
+  // Each milestone sits as a small diamond on its phase: the phase it was filed under, or else the phase running
+  // on its date (the latest one to have started by then).
+  const phaseStart = (ph: string) => tasks.filter((t) => (t.group_name?.trim() || "General") === ph).map((t) => t.start_date).sort()[0];
+  const phaseOf = (m: TimelineItem) => {
+    const g = m.group_name?.trim();
+    if (g && phaseNames.includes(g)) return g;
+    const started = phaseNames.filter((ph) => phaseStart(ph) <= m.start_date);
+    return started.length ? started.sort((x, y) => phaseStart(x).localeCompare(phaseStart(y))).at(-1)! : phaseNames[0];
+  };
+  const milesIn = (ph: string | undefined) => milestones.filter((m) => phaseOf(m) === ph);
+  const diamonds = (list: TimelineItem[]) => list.length ? (
+    <div className="g-track g-diamonds">
+      {list.map((m) => {
+        const at = pct(m.start_date) + 50 / total;
+        return (
+          <Modal key={m.id} className={`g-dia${m.done ? " done" : ""}${at > 78 ? " flip" : ""}`} title="Milestone" ariaLabel={`Milestone: ${m.title}, ${fmtDate(m.start_date, "long")}${m.done ? ", completed" : ""}`}
+            label={<span style={{ left: `${at}%` }}><i aria-hidden="true" /><em role="tooltip">{m.done ? "✓ " : ""}{m.title}<small>{fmtDate(m.start_date, "long")}{m.done ? " · completed" : ""}</small></em></span>}>
+            <form action={setMilestoneDone} className="g-done-form">
+              <input type="hidden" name="id" value={m.id} />
+              <input type="hidden" name="done" value={m.done ? "0" : "1"} />
+              <Submit className={m.done ? "btn ghost" : "btn"}>{m.done ? "Mark not completed" : "✓ Completed"}</Submit>
+              {m.done ? <span className="muted small">Completed</span> : null}
+            </form>
+            <RowForm table="timeline_items" id={m.id} what="this milestone"><TimelineFields item={m} kind="milestone" phases={knownPhases} today={today} /></RowForm>
+          </Modal>
+        );
+      })}
+    </div>
+  ) : null;
 
   return (
     <div className="gantt-scroll">
@@ -108,7 +125,6 @@ export function Gantt({ owner, items, todos, events, today, phaseHints, addEvent
         <div className="gantt-guides" aria-hidden="true">
           {months.map((m, i) => i % 2 ? <span key={m.key} className="g-band" style={{ left: `${pct(m.from)}%`, width: `${pct(addDays(m.to, 1)) - pct(m.from)}%` }} /> : null)}
           {(showWeeks ? weeks : months.map((m) => m.from)).map((w) => <span key={w} className="g-week" style={{ left: `${pct(w)}%` }} />)}
-          {milestones.map((m) => <span key={m.id} className="g-mile" style={{ left: `${pct(addDays(m.start_date, 1))}%` }} />)}
           {inRange(today) ? <span className="g-today" style={{ left: `${pct(today) + 50 / total}%` }} /> : null}
         </div>
 
@@ -122,25 +138,20 @@ export function Gantt({ owner, items, todos, events, today, phaseHints, addEvent
             ))}
           </div>
         </div>
-        {showWeeks ? (
-          <div className="g-row g-weeks" aria-hidden="true">
-            <div className="g-label">Week of</div>
-            <div className="g-track">{weeks.map((w) => <span key={w} className="g-weeknum" style={{ left: `${pct(w)}%`, width: `${700 / total}%` }}>{Number(w.slice(8))}</span>)}</div>
-          </div>
-        ) : null}
-
-        <div className="g-row g-miles">
-          <div className="g-label">Milestones{milestones.length ? <MilestoneDates items={items} /> : null}</div>
-          <div className="g-track" style={{ height: milesHeight }}>
+        <div className="g-row g-weeks">
+          <div className="g-label">{showWeeks ? "Week of" : ""}{milestones.length ? <MilestoneDates items={items} /> : null}</div>
+          <div className="g-track">
+            {showWeeks ? weeks.map((w) => <span key={w} className="g-weeknum" aria-hidden="true" style={{ left: `${pct(w)}%`, width: `${700 / total}%` }}>{Number(w.slice(8))}</span>) : null}
             {inRange(today) ? <span className="g-todaytag" style={{ left: `${pct(today) + 50 / total}%` }}>Today</span> : null}
-            {flags.map(({ m, at, flip, lane }) => (
-              <Modal key={m.id} className={`g-flag${flip ? " flip" : ""}`} title="Edit milestone" ariaLabel={`Milestone: ${m.title}, ${fmtDate(m.start_date, "long")}`}
-                label={<span style={{ left: `${at}%`, top: 5 + lane * LANE }}><i aria-hidden="true">◆</i> {m.title} <small>{fmtDate(m.start_date)}</small></span>}>
-                <RowForm table="timeline_items" id={m.id} what="this milestone"><TimelineFields item={m} kind="milestone" phases={knownPhases} today={today} /></RowForm>
-              </Modal>
-            ))}
           </div>
         </div>
+
+        {!phaseNames.length && milestones.length ? (
+          <div className="g-row g-mrow">
+            <div className="g-label">Milestones</div>
+            {diamonds(milestones)}
+          </div>
+        ) : null}
 
         {phaseNames.map((phase, pi) => {
           const color = PHASE_COLORS[pi % PHASE_COLORS.length];
@@ -149,6 +160,7 @@ export function Gantt({ owner, items, todos, events, today, phaseHints, addEvent
             <div className="g-phase" key={phase} style={{ ["--phase" as string]: color }}>
               <div className="g-phase-name"><strong>{phase}</strong><span>{rows.length} task{rows.length === 1 ? "" : "s"} · {span(rows[0].start_date, [...rows].sort((a, b) => b.end.localeCompare(a.end))[0].end)}</span></div>
               <div className="g-phase-rows">
+                {diamonds(milesIn(phase))}
                 {rows.map((t) => {
                   const left = pct(t.start_date), width = Math.max(pct(addDays(t.end, 1)) - left, 0.7);
                   // The title sits inside the bar when it fits (assuming a chart about 760px wide), otherwise just after it.

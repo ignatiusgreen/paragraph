@@ -397,6 +397,15 @@ export async function saveTimelineDates(f: FormData): Promise<{ error?: string }
   return {};
 }
 
+/** A milestone diamond's pop-up: mark it completed (or not). */
+export async function setMilestoneDone(f: FormData) {
+  const supabase = await guard();
+  const id = String(f.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await supabase.from("timeline_items").update({ done: f.get("done") === "1" }).eq("id", id).eq("kind", "milestone");
+  refresh();
+}
+
 /** The project page's question for a Branded project entering Production: is Paragraph producing, or is jG only directing? */
 export async function setProjectRole(f: FormData) {
   const supabase = await guard();
