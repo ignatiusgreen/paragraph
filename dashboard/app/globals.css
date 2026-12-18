@@ -1068,8 +1068,8 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 /* the removed-widgets strip keeps dark text on its white background on every theme */
 .arrange-hidden { color: var(--dusk); }
 .arrange-hidden .small { color: #55676b; }
-.arrange-hidden .btn.ghost, .arrange-hidden .btn { background: #fff; color: var(--dusk); border: 1px solid rgba(4, 27, 33, 0.28); }
-.arrange-hidden .btn:hover { background: var(--dusk); color: #fff; }
+.arrange-hidden .btn.ghost, .arrange-hidden .btn, .wrap > .row.arrange-hidden > .btn.ghost { background: #fff; color: var(--dusk); border: 1px solid rgba(4, 27, 33, 0.28); }
+.arrange-hidden .btn:hover, .wrap > .row.arrange-hidden > .btn.ghost:hover { background: var(--dusk); color: #fff; }
 
 /* Dashboard greeting bar: time, weather and the next two meetings on the right */
 .hero-strip { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; }
