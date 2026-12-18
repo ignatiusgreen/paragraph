@@ -17,7 +17,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const logo = (
     <>
       <PortalMenu current="dashboard" />
-      <Link href="/" className="home-tri" aria-label="Dashboard home" title="Dashboard home" />
+      <Link href="/" className="home-tri" aria-label="Dashboard home" title="Dashboard home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" /><rect x="13.5" y="3.5" width="7" height="5" /><rect x="13.5" y="11.5" width="7" height="9" /><rect x="3.5" y="15.5" width="7" height="5" /></svg>
+      </Link>
     </>
   );
   return (

@@ -1026,7 +1026,7 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 @keyframes pm-pop { from { opacity: 0; transform: translateX(-14px) scale(0.85); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pm-menu, .pm-menu a { animation: none; } }
 .home-tri { flex: none; display: grid; place-items: center; width: 36px; height: 40px; color: var(--teal); }
-.home-tri::before { content: ""; border-style: solid; border-width: 14px 18px 14px 0; border-color: transparent currentColor transparent transparent; }
+.home-tri svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .home-tri:hover { color: #0a8b93; }
 .topbar-in { padding-left: 0; }
 .topbar-row { display: flex; align-items: center; gap: 14px; }
