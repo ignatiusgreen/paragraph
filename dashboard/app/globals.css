@@ -1014,7 +1014,7 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .pm { position: relative; flex: none; z-index: 80; }
 .pm-sq { width: 92px; height: 92px; display: grid; place-items: center; background: var(--teal); color: #fff; border: 0; border-radius: 0; cursor: pointer; padding: 0; }
 .pm-sq:hover { background: #0a7279; }
-.pm-sq img { height: 46px; width: auto; display: block; }
+.pm-sq img { height: 32px; width: auto; display: block; }
 .pm-menu { position: absolute; left: 100%; top: 0; height: 100%; background: var(--dusk); display: flex; align-items: stretch; box-shadow: 14px 0 30px rgba(0, 0, 0, 0.3); transform-origin: left center; animation: pm-spring 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .pm-menu a { aspect-ratio: 1; height: 100%; display: grid; place-items: center; color: #4f9aa1; background: #10353b; border-left: 1px solid rgba(255, 255, 255, 0.08); text-decoration: none; animation: pm-pop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .pm-menu a:nth-child(2) { animation-delay: 0.05s; }
@@ -1034,12 +1034,12 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
   .topbar-in { padding-left: 0; }
   .topbar-row { padding: 0 !important; }
   .pm-sq { width: 72px; height: 72px; }
-  .pm-sq img { height: 36px; }
+  .pm-sq img { height: 26px; }
   .topbar-user, .eye { align-self: center; }
 }
 @media (max-width: 640px) {
   .pm-sq { width: 60px; height: 60px; }
-  .pm-sq img { height: 30px; }
+  .pm-sq img { height: 22px; }
 }
 
 /* Milestones: small black diamonds on their phase. Hover shows the milestone, click opens date / completed / delete. */

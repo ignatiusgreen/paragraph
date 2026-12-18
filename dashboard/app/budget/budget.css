@@ -259,7 +259,7 @@ textarea.pb-cell { resize: none; overflow: hidden; display: block; line-height: 
 .pb-rail a .pb-tip { left: 62px; }
 .pb-pm { margin: -18px 0 14px; }
 .pb-pm .pm-sq { width: 92px; height: 92px; border-radius: 0; }
-.pb-pm .pm-sq img { height: 46px; }
+.pb-pm .pm-sq img { height: 32px; }
 .pb-pm .pm-menu { left: 100%; border-radius: 0; }
 .pb-rail .pm-menu a { box-shadow: none; width: auto; height: 100%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 0; padding: 0; background: #10353b; color: #4f9aa1; }
 .pb-rail .pm-menu a:hover { background: #154249; color: #fff; }
