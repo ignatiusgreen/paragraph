@@ -1065,3 +1065,8 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .widget-bar .widget-hide:hover { background: var(--danger); }
 .arrange-hidden { flex-wrap: wrap; gap: 8px; align-items: center; background: #fff; padding: 10px 12px; border: 1px dashed var(--line-strong); }
 .arrange-hidden .small { color: var(--muted); font-weight: 600; }
+/* the removed-widgets strip keeps dark text on its white background on every theme */
+.arrange-hidden { color: var(--dusk); }
+.arrange-hidden .small { color: #55676b; }
+.arrange-hidden .btn.ghost, .arrange-hidden .btn { background: #fff; color: var(--dusk); border: 1px solid rgba(4, 27, 33, 0.28); }
+.arrange-hidden .btn:hover { background: var(--dusk); color: #fff; }
