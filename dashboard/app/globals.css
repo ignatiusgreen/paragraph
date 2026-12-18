@@ -1053,3 +1053,9 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 .g-dia:hover em, .g-dia:focus-visible em { opacity: 1; }
 .g-dia:hover > span, .g-dia:focus-visible > span { z-index: 12; }
 .g-done-form { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+
+/* Arrange mode: remove a widget (×) and add removed ones back */
+.widget-bar .widget-hide { background: rgba(255, 255, 255, 0.08); font-size: 18px; line-height: 1; }
+.widget-bar .widget-hide:hover { background: var(--danger); }
+.arrange-hidden { flex-wrap: wrap; gap: 8px; align-items: center; background: #fff; padding: 10px 12px; border: 1px dashed var(--line-strong); }
+.arrange-hidden .small { color: var(--muted); font-weight: 600; }

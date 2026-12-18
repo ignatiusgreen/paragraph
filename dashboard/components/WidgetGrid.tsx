@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { saveDashboardLayout } from "@/app/(app)/actions";
 
 type Item = { id: string; label: string; span: string; href?: string; node: React.ReactNode };
-type Slot = { id: string; span: string };
+type Slot = { id: string; span: string; hidden?: boolean };
 const SIZES = [["s4", "Narrow"], ["s6", "Half"], ["s8", "Wide"], ["s12", "Full width"]];
 
 /** Saved layout first, then any widgets it doesn't mention, in their default order. */
@@ -44,6 +44,21 @@ export function WidgetGrid({ items, saved, layoutKey = "dashboard_layout", noun 
     setLayout(next);
     if (save) start(() => saveDashboardLayout(next, layoutKey));
   };
+  /** Hide a widget, or bring a hidden one back (at the end of the page). */
+  const hide = (id: string) => apply(latest.current.map((s) => (s.id === id ? { ...s, hidden: true } : s)));
+  const show = (id: string) => {
+    const slot = latest.current.find((s) => s.id === id);
+    if (!slot) return;
+    apply([...latest.current.filter((s) => s.id !== id), { id: slot.id, span: slot.span }]);
+  };
+  const shown = layout.filter((s) => !s.hidden && byId.has(s.id));
+  const hidden = layout.filter((s) => s.hidden && byId.has(s.id));
+  /** The arrows step past hidden widgets, to the next one you can see. */
+  const step = (id: string, dir: -1 | 1) => {
+    const at = shown.findIndex((s) => s.id === id);
+    const target = shown[at + dir];
+    if (target) move(id, latest.current.findIndex((s) => s.id === target.id));
+  };
   const move = (id: string, to: number, save = true) => {
     const from = latest.current.findIndex((s) => s.id === id);
     if (from === -1 || to < 0 || to >= latest.current.length || from === to) return;
@@ -57,7 +72,8 @@ export function WidgetGrid({ items, saved, layoutKey = "dashboard_layout", noun 
       <div className="grid stretch">
         {layout.map((slot, i) => {
           const item = byId.get(slot.id);
-          if (!item) return null;
+          if (!item || slot.hidden) return null;
+          const vi = shown.findIndex((s) => s.id === slot.id);
           return (
             <div
               key={slot.id}
@@ -81,11 +97,12 @@ export function WidgetGrid({ items, saved, layoutKey = "dashboard_layout", noun 
                 >
                   <span className="grip" aria-hidden="true">⠿</span>
                   <span className="widget-name">{item.label}</span>
-                  <button type="button" aria-label={`Move ${item.label} earlier`} disabled={i === 0} onClick={() => move(slot.id, i - 1)}>←</button>
-                  <button type="button" aria-label={`Move ${item.label} later`} disabled={i === layout.length - 1} onClick={() => move(slot.id, i + 1)}>→</button>
+                  <button type="button" aria-label={`Move ${item.label} earlier`} disabled={vi === 0} onClick={() => step(slot.id, -1)}>←</button>
+                  <button type="button" aria-label={`Move ${item.label} later`} disabled={vi === shown.length - 1} onClick={() => step(slot.id, 1)}>→</button>
                   <select aria-label={`Width of ${item.label}`} value={slot.span} onChange={(e) => apply(layout.map((s) => (s.id === slot.id ? { ...s, span: e.target.value } : s)))}>
                     {SIZES.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
                   </select>
+                  <button type="button" className="widget-hide" aria-label={`Remove ${item.label}`} title="Remove (add it back from the bar below)" onClick={() => hide(slot.id)}>×</button>
                 </div>
               ) : null}
               {item.node}
@@ -93,8 +110,14 @@ export function WidgetGrid({ items, saved, layoutKey = "dashboard_layout", noun 
           );
         })}
       </div>
+      {editing && hidden.length ? (
+        <div className="row arrange-hidden">
+          <span className="small">Removed {noun}:</span>
+          {hidden.map((h) => <button key={h.id} type="button" className="btn ghost sm" onClick={() => show(h.id)}>+ {byId.get(h.id)!.label}</button>)}
+        </div>
+      ) : null}
       <div className={`row arrange-bar${editing ? " on" : ""}`}>
-        {editing ? <span className="small">Drag {noun === "widgets" ? "a widget" : "a panel"} by its bar, or use the arrows. Changes save as you go.</span> : null}
+        {editing ? <span className="small">Drag {noun === "widgets" ? "a widget" : "a panel"} by its bar, or use the arrows. × removes one. Changes save as you go.</span> : null}
         {editing ? <button type="button" className="btn ghost sm" onClick={() => apply(items.map(({ id, span }) => ({ id, span })))}>Reset layout</button> : null}
         <button type="button" className={`btn sm${editing ? "" : " ghost"}`} aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Done" : `Arrange ${noun}`}</button>
       </div>

@@ -342,10 +342,11 @@ export async function revokeAgentToken(f: FormData) {
 }
 
 /** Order and width of the dashboard widgets. */
-export async function saveDashboardLayout(layout: { id: string; span: string }[], key: "dashboard_layout" | "project_layout" | "bizdev_layout" = "dashboard_layout") {
+export async function saveDashboardLayout(layout: { id: string; span: string; hidden?: boolean }[], key: "dashboard_layout" | "project_layout" | "bizdev_layout" = "dashboard_layout") {
   const supabase = await guard();
   if (!["dashboard_layout", "project_layout", "bizdev_layout"].includes(key)) throw new Error("Unknown layout");
-  const value = layout.filter((l) => /^[a-z]+$/.test(l.id) && /^s(3|4|6|8|12)$/.test(l.span)).slice(0, 30);
+  const value = layout.filter((l) => /^[a-z]+$/.test(l.id) && /^s(3|4|6|8|12)$/.test(l.span)).slice(0, 30)
+    .map((l) => (l.hidden ? { id: l.id, span: l.span, hidden: true } : { id: l.id, span: l.span }));
   const { error } = await supabase.from("settings").upsert({ key, value, updated_at: new Date().toISOString() });
   if (error) await flash(`Couldn't save the layout: ${error.message}`);
   refresh();
