@@ -6,7 +6,8 @@ import { after } from "next/server";
 import { hasServiceKey, setSetting } from "@/lib/integrations";
 import { icsStale, syncIcs } from "@/lib/ics";
 import { Card, Empty, eventWhen, PageHead, RowForm, TodoFields, TodoItem, F } from "@/components/ui";
-import { HeroClock, HeroWeather, ImageField, Modal, ScrollList, ShuffleButton } from "@/components/client";
+import { AutoSelect, HeroClock, HeroWeather, ImageField, Modal, ScrollList, ShuffleButton } from "@/components/client";
+import { setFeaturedProject } from "@/app/(app)/actions";
 import { WidgetGrid } from "@/components/WidgetGrid";
 import { getEvents, getProjects, getRecentNoteStamps, getSettings, getTodos, getTz, rows } from "@/lib/data";
 import { scoreProjects, topPerSection } from "@/lib/activity";
@@ -67,7 +68,15 @@ export default async function Dashboard() {
   const activeProjects = projects.filter((p) => (isClientWork(p.kind) ? p.stage !== "delivered" : p.kind === "narrative" ? ["in_development", "writing"].includes(p.stage) : true));
   // Most active: per section, the active project with the most going on (falls back to any open project in that section).
   const scores = scoreProjects(t, projects, todos, noteStamps, timelineItems, events);
-  const topProjects = topPerSection(KINDS, [...activeProjects, ...projects.filter((p) => !activeProjects.includes(p) && !activeProjects.some((a) => a.kind === p.kind))], scores);
+  const autoTop = topPerSection(KINDS, [...activeProjects, ...projects.filter((p) => !activeProjects.includes(p) && !activeProjects.some((a) => a.kind === p.kind))], scores);
+  // A section can be pinned to a project of jG's choice from the poster's picker.
+  const featured = settings.featured_projects && typeof settings.featured_projects === "object" ? (settings.featured_projects as Record<string, string>) : {};
+  const topProjects = KINDS.flatMap((kind): { kind: Kind; project: (typeof projects)[number]; activity: NonNullable<ReturnType<typeof scores.get>>; pinned: boolean; auto: (typeof projects)[number] | null }[] => {
+    const auto = autoTop.find((x) => x.kind === kind);
+    const pin = projects.find((p) => p.id === featured[kind] && p.kind === kind);
+    if (pin) return [{ kind, project: pin, activity: scores.get(pin.id)!, pinned: true, auto: auto?.project ?? null }];
+    return auto ? [{ kind, project: auto.project, activity: auto.activity, pinned: false, auto: auto.project }] : [];
+  });
   // Industry events: the ones kept by hand (festival deadlines) plus anything read from event feeds.
   const known = new Set(manualEvents.map((e) => `${e.title.toLowerCase()}|${e.date}`));
   const pulled = [...new Map(feedResults.flatMap((r) => r.events).map((e) => [`${e.title.toLowerCase()}|${e.date}`, e])).values()]
@@ -204,11 +213,12 @@ export default async function Dashboard() {
         { id: "mostactive", label: "Most active", span: "s12", node: (
         <Card title="Most active">
           <div className="posters">
-            {topProjects.map(({ kind, project: p, activity: a }) => (
-              <Link className="poster" key={kind} href={`/projects/${p.id}`}>
+            {topProjects.map(({ kind, project: p, activity: a, pinned, auto }) => (
+              <div className="poster-wrap" key={kind}>
+              <Link className="poster" href={`/projects/${p.id}`}>
                 <span className={`poster-art k-${kind}`} style={p.image_url ? { backgroundImage: `url("${p.image_url}")` } : undefined}>
                   {p.image_url ? null : <b>{p.title.slice(0, 1)}</b>}
-                  <span className="poster-kind">{KIND_LABEL[kind as Kind]}</span>
+                  <span className="poster-kind">{KIND_LABEL[kind as Kind]}{pinned ? " · Pinned" : ""}</span>
                 </span>
                 <span className="rowtitle">{p.title}</span>
                 <span className="meta">
@@ -216,6 +226,14 @@ export default async function Dashboard() {
                   {a.next ? <><br />Next: {a.next.title}, {relDay(a.next.date, t)}</> : null}
                 </span>
               </Link>
+              <form action={setFeaturedProject} className="poster-pick">
+                <input type="hidden" name="kind" value={kind} />
+                <AutoSelect name="project_id" defaultValue={pinned ? p.id : ""} aria-label={`Project featured for ${KIND_LABEL[kind as Kind]}`}>
+                  <option value="">{pinned ? "Automatic" : "Automatic (most active)"}{auto && pinned ? `: ${auto.title}` : ""}</option>
+                  {projects.filter((x) => x.kind === kind).map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
+                </AutoSelect>
+              </form>
+              </div>
             ))}
           </div>
           {!topProjects.length ? <p className="small">No open projects yet.</p> : null}

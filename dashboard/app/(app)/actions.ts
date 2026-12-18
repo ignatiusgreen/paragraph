@@ -445,3 +445,16 @@ export async function syncWorkbackNow(f: FormData) {
   if (r.status) await flash(r.status);
   refresh();
 }
+
+/** Home page "Most active": pin a project for a section, or go back to the automatic pick (empty project). */
+export async function setFeaturedProject(form: FormData) {
+  const supabase = await guard();
+  const kind = String(form.get("kind") ?? ""), id = String(form.get("project_id") ?? "");
+  if (!/^[a-z]+$/.test(kind)) throw new Error("Unknown section");
+  const { data } = await supabase.from("settings").select("value").eq("key", "featured_projects").maybeSingle();
+  const value: Record<string, string> = data?.value && typeof data.value === "object" ? { ...(data.value as Record<string, string>) } : {};
+  if (id) value[kind] = id; else delete value[kind];
+  const { error } = await supabase.from("settings").upsert({ key: "featured_projects", value, updated_at: new Date().toISOString() });
+  if (error) await flash(`Couldn't save the featured project: ${error.message}`);
+  refresh();
+}
