@@ -74,6 +74,40 @@ module.exports = async function handler(req, res) {
         }
         return send(res, 200, body);
       }
+      const statsFor = url.searchParams.get('reelstats');
+      if (statsFor) {   // a reel's analytics, for the sidebar's rollover panel
+        if (!/^[0-9a-f-]{36}$/i.test(statsFor)) return send(res, 400, { error: 'Bad reel' });
+        const evs = await db('GET', 'reel_events?reel_id=eq.' + statsFor + '&select=kind,video_id,visitor,seconds,country,city,created_at&order=created_at.desc&limit=5000') || [];
+        const views = evs.filter((e) => e.kind === 'view');
+        const per = {};
+        evs.forEach((e) => {
+          if (!e.video_id || e.kind === 'view') return;
+          const p = per[e.video_id] || (per[e.video_id] = { id: e.video_id, plays: 0, seconds: 0, downloads: 0 });
+          if (e.kind === 'play') p.plays++; else if (e.kind === 'watch') p.seconds += e.seconds || 0; else if (e.kind === 'download') p.downloads++;
+        });
+        const ids = Object.keys(per);
+        const titles = ids.length ? await db('GET', 'site_videos?vimeo_id=in.(' + ids.map(enc).join(',') + ')&select=vimeo_id,title&limit=200') : [];
+        (titles || []).forEach((t) => { if (per[t.vimeo_id]) per[t.vimeo_id].title = t.title; });
+        const places = {};
+        views.forEach((e) => { const k = [e.city, e.country].filter(Boolean).join(', '); if (k) places[k] = (places[k] || 0) + 1; });
+        const day = (d) => d.slice(0, 10);
+        const since = new Date(Date.now() - 13 * 86400000).toISOString().slice(0, 10);
+        const daily = {};
+        views.forEach((e) => { if (day(e.created_at) >= since) daily[day(e.created_at)] = (daily[day(e.created_at)] || 0) + 1; });
+        return send(res, 200, {
+          views: views.length,
+          viewers: new Set(views.map((e) => e.visitor).filter(Boolean)).size,
+          plays: evs.filter((e) => e.kind === 'play').length,
+          seconds: evs.filter((e) => e.kind === 'watch').reduce((a, e) => a + (e.seconds || 0), 0),
+          downloads: evs.filter((e) => e.kind === 'download').length,
+          first: views.length ? views[views.length - 1].created_at : null,
+          last: views.length ? views[0].created_at : null,
+          lastPlace: views.length ? [views[0].city, views[0].country].filter(Boolean).join(', ') : null,
+          videos: Object.values(per).sort((a, b) => b.plays - a.plays || b.seconds - a.seconds).slice(0, 6),
+          places: Object.entries(places).sort((a, b) => b[1] - a[1]).slice(0, 4),
+          daily,
+        });
+      }
       if (url.searchParams.get('reels')) {   // saved custom reels
         const reels = await db('GET', 'reels?select=id,token,title,nickname,client,vimeo_ids,allow_download,created_at&order=created_at.desc&limit=300');
         return send(res, 200, { reels });
