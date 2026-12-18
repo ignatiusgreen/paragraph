@@ -1096,13 +1096,19 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
   .hs-next { flex-basis: 100%; max-width: none; border-left: 0 !important; padding-left: 0 !important; }
 }
 
-/* Most active widget: one project per section */
-.top-active .item { color: inherit; text-decoration: none; align-items: center; }
-.top-active .item:hover .rowtitle { text-decoration: underline; }
-.top-active .eyebrow { font-size: 10px; margin: 0 0 2px; }
-.ta-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--dusk); }
-.ta-dot.k-client { background: var(--branded); }
-.ta-dot.k-documentary { background: var(--leaf); }
-.ta-dot.k-narrative { background: var(--dusk); }
-.ta-dot.k-architecture { background: var(--arch); }
-.ta-dot.k-venture { background: #8b5fc7; }
+/* Most active widget: the busiest project from each section, as poster cards */
+.posters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+.poster { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; min-width: 0; }
+.poster-art { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 3; background: var(--dusk) center / cover no-repeat; color: rgba(255, 255, 255, 0.85); overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+.poster:hover .poster-art { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(4, 27, 33, 0.28); }
+.poster:hover .rowtitle { text-decoration: underline; }
+.poster-art b { font-size: 64px; font-weight: 500; letter-spacing: -0.04em; }
+.poster-art.k-client:not([style]) { background-color: var(--branded); }
+.poster-art.k-documentary:not([style]) { background-color: var(--leaf); }
+.poster-art.k-architecture:not([style]) { background-color: var(--arch); }
+.poster-art.k-venture:not([style]) { background-color: #8b5fc7; }
+.poster-kind { position: absolute; left: 8px; top: 8px; padding: 3px 7px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(4, 27, 33, 0.78); color: #fff; }
+.poster .rowtitle { font-weight: 600; margin-top: 4px; overflow-wrap: anywhere; }
+.poster .meta { font-size: 12px; color: var(--muted); line-height: 1.4; }
+@media (max-width: 1180px) { .posters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }

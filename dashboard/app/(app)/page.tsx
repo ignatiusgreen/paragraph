@@ -201,21 +201,20 @@ export default async function Dashboard() {
         </Card>
         ) },
 
-        { id: "topprojects", label: "Most active", span: "s4", node: (
+        { id: "mostactive", label: "Most active", span: "s12", node: (
         <Card title="Most active">
-          <div className="list top-active">
+          <div className="posters">
             {topProjects.map(({ kind, project: p, activity: a }) => (
-              <Link className="item" key={kind} href={`/projects/${p.id}`}>
-                <i className={`ta-dot k-${kind}`} aria-hidden />
-                <div className="grow">
-                  <div className="eyebrow">{KIND_LABEL[kind as Kind]}</div>
-                  <div className="rowtitle">{p.title}</div>
-                  <div className="meta">
-                    <span>{stageLabel(p.kind, p.stage)}</span>
-                    {a.openTodos ? <span>· {a.openTodos} open to-do{a.openTodos === 1 ? "" : "s"}</span> : null}
-                    {a.next ? <span>· {a.next.title}, {relDay(a.next.date, t)}</span> : null}
-                  </div>
-                </div>
+              <Link className="poster" key={kind} href={`/projects/${p.id}`}>
+                <span className={`poster-art k-${kind}`} style={p.image_url ? { backgroundImage: `url("${p.image_url}")` } : undefined}>
+                  {p.image_url ? null : <b>{p.title.slice(0, 1)}</b>}
+                  <span className="poster-kind">{KIND_LABEL[kind as Kind]}</span>
+                </span>
+                <span className="rowtitle">{p.title}</span>
+                <span className="meta">
+                  {stageLabel(p.kind, p.stage)}{a.openTodos ? ` · ${a.openTodos} open to-do${a.openTodos === 1 ? "" : "s"}` : ""}
+                  {a.next ? <><br />Next: {a.next.title}, {relDay(a.next.date, t)}</> : null}
+                </span>
               </Link>
             ))}
           </div>
