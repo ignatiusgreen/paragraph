@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/agent-validate.test.mjs tests/rich-text.test.mjs tests/bizdev-links.test.mjs tests/milestones.test.mjs tests/workback.test.mjs tests/budget.test.mjs",
+    "test": "node --test tests/agent-validate.test.mjs tests/rich-text.test.mjs tests/bizdev-links.test.mjs tests/milestones.test.mjs tests/workback.test.mjs tests/budget.test.mjs tests/activity.test.mjs",
     "test:unit": "node --test tests/agent-validate.test.mjs tests/rich-text.test.mjs tests/bizdev-links.test.mjs tests/milestones.test.mjs tests/workback.test.mjs",
     "test:api": "node --test --test-concurrency=1 tests/agent-api.test.mjs"
   },

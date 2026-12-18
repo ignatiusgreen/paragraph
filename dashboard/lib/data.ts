@@ -74,6 +74,13 @@ export const getNotes = cache(async () => {
   return (data ?? []) as Note[];
 });
 
+/** Project notes from the last 30 days, for the home page's activity scores. */
+export const getRecentNoteStamps = cache(async (since: string) => {
+  const supabase = await db();
+  const { data } = await supabase.from("notes").select("project_id,created_at").not("project_id", "is", null).gte("created_at", since);
+  return (data ?? []) as { project_id: string | null; created_at: string }[];
+});
+
 export async function rows<T>(table: string, order = "created_at", ascending = true) {
   const supabase = await db();
   const { data } = await supabase.from(table).select("*").order(order, { ascending });

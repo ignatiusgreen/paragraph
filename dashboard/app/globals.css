@@ -1095,3 +1095,14 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
   .hero-strip .hs { padding: 0 14px; }
   .hs-next { flex-basis: 100%; max-width: none; border-left: 0 !important; padding-left: 0 !important; }
 }
+
+/* Most active widget: one project per section */
+.top-active .item { color: inherit; text-decoration: none; align-items: center; }
+.top-active .item:hover .rowtitle { text-decoration: underline; }
+.top-active .eyebrow { font-size: 10px; margin: 0 0 2px; }
+.ta-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--dusk); }
+.ta-dot.k-client { background: var(--branded); }
+.ta-dot.k-documentary { background: var(--leaf); }
+.ta-dot.k-narrative { background: var(--dusk); }
+.ta-dot.k-architecture { background: var(--arch); }
+.ta-dot.k-venture { background: #8b5fc7; }

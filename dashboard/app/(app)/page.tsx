@@ -8,7 +8,8 @@ import { icsStale, syncIcs } from "@/lib/ics";
 import { Card, Empty, eventWhen, PageHead, RowForm, TodoFields, TodoItem, F } from "@/components/ui";
 import { HeroClock, HeroWeather, ImageField, Modal, ScrollList, ShuffleButton } from "@/components/client";
 import { WidgetGrid } from "@/components/WidgetGrid";
-import { getEvents, getProjects, getSettings, getTodos, getTz, rows } from "@/lib/data";
+import { getEvents, getProjects, getRecentNoteStamps, getSettings, getTodos, getTz, rows } from "@/lib/data";
+import { scoreProjects, topPerSection } from "@/lib/activity";
 import { financeSummary, months } from "@/lib/finance-data";
 import { DEFAULT_FEEDS, getNews } from "@/lib/feeds";
 import { getInspiration, readSources, shuffle } from "@/lib/inspiration";
@@ -17,7 +18,7 @@ import { PortfolioGantt } from "@/components/PortfolioGantt";
 import { Spark } from "@/components/charts";
 import { REVIEW_PORTAL_URL, videoAnalytics } from "@/lib/video-analytics";
 import { addDays, fmtDate, money, monthGrid, nowTime, relDay, today } from "@/lib/format";
-import { type IndustryEvent, type TimelineItem, KIND_LABEL, KIND_PATH, stageLabel, STAGES, type Kind, type Lead, type Pin, isClientWork } from "@/lib/types";
+import { type IndustryEvent, type TimelineItem, KIND_LABEL, KIND_PATH, KINDS, stageLabel, STAGES, type Kind, type Lead, type Pin, isClientWork } from "@/lib/types";
 
 // The Finance panel can start a background refresh of the bank balances, which may take most of a minute.
 export const maxDuration = 60;
@@ -56,14 +57,17 @@ export default async function Dashboard() {
   const t = today(tz), ym = t.slice(0, 7);
   const grid = monthGrid(ym);
   // Everything the page needs is asked for at once, not one after another.
-  const [todos, projects, events, leads, pins, settings, fin, va, timelineItems, manualEvents, feedResults] = await Promise.all([
+  const [todos, projects, events, leads, pins, settings, fin, va, timelineItems, manualEvents, feedResults, noteStamps] = await Promise.all([
     getTodos(), getProjects(), getEvents(grid[0][0], addDays(t, 45)), rows<Lead>("leads"),
     rows<Pin>("pins", "created_at", false), getSettings(), financeSummary(), videoAnalytics(), rows<TimelineItem>("timeline_items", "start_date"),
-    rows<IndustryEvent>("industry_events", "date"), getFeedEvents().catch(() => []),
+    rows<IndustryEvent>("industry_events", "date"), getFeedEvents().catch(() => []), getRecentNoteStamps(addDays(t, -30)),
   ]);
   const savedLayout = Array.isArray(settings.dashboard_layout) ? (settings.dashboard_layout as { id: string; span: string }[]) : null;
   // The Projects panel: active work only. Narrative ideas still in Ideation are left out.
   const activeProjects = projects.filter((p) => (isClientWork(p.kind) ? p.stage !== "delivered" : p.kind === "narrative" ? ["in_development", "writing"].includes(p.stage) : true));
+  // Most active: per section, the active project with the most going on (falls back to any open project in that section).
+  const scores = scoreProjects(t, projects, todos, noteStamps, timelineItems, events);
+  const topProjects = topPerSection(KINDS, [...activeProjects, ...projects.filter((p) => !activeProjects.includes(p) && !activeProjects.some((a) => a.kind === p.kind))], scores);
   // Industry events: the ones kept by hand (festival deadlines) plus anything read from event feeds.
   const known = new Set(manualEvents.map((e) => `${e.title.toLowerCase()}|${e.date}`));
   const pulled = [...new Map(feedResults.flatMap((r) => r.events).map((e) => [`${e.title.toLowerCase()}|${e.date}`, e])).values()]
@@ -194,6 +198,28 @@ export default async function Dashboard() {
             <span><i style={{ background: "var(--dusk)", transform: "rotate(45deg) scale(.8)" }} />Milestone</span>
             <span className="muted">Each bar spans the project’s own timeline. Click one to open the project.</span>
           </div>
+        </Card>
+        ) },
+
+        { id: "topprojects", label: "Most active", span: "s4", node: (
+        <Card title="Most active">
+          <div className="list top-active">
+            {topProjects.map(({ kind, project: p, activity: a }) => (
+              <Link className="item" key={kind} href={`/projects/${p.id}`}>
+                <i className={`ta-dot k-${kind}`} aria-hidden />
+                <div className="grow">
+                  <div className="eyebrow">{KIND_LABEL[kind as Kind]}</div>
+                  <div className="rowtitle">{p.title}</div>
+                  <div className="meta">
+                    <span>{stageLabel(p.kind, p.stage)}</span>
+                    {a.openTodos ? <span>· {a.openTodos} open to-do{a.openTodos === 1 ? "" : "s"}</span> : null}
+                    {a.next ? <span>· {a.next.title}, {relDay(a.next.date, t)}</span> : null}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+          {!topProjects.length ? <p className="small">No open projects yet.</p> : null}
         </Card>
         ) },
 
