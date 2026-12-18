@@ -42,7 +42,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .shell { display: flex; flex-direction: column; min-height: 100dvh; background-size: cover; background-position: center; background-attachment: fixed; }
 /* The bar is as wide as the content below it (same side margins as the grid), not the full window. */
 .topbar { color: #c9d3d4; position: sticky; top: 0; z-index: 20; width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 28px; }
-.topbar-in { background: var(--dusk); padding: 0 24px; display: flex; align-items: center; gap: 16px; min-height: 92px; }
+.topbar-in { background: var(--dusk); padding: 0 24px; display: flex; align-items: center; gap: 16px; min-height: 72px; }
 .topbar-row { flex: none; }
 .topbar-row img { width: 132px; height: auto; }
 .tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; align-self: stretch; }
@@ -1012,9 +1012,9 @@ td > .linklike.tiny { display: block; margin-top: 3px; text-align: left; }
 
 /* ---------- Portal switcher: teal ¶ square + menu (dashboard, videos, budgets) ---------- */
 .pm { position: relative; flex: none; z-index: 80; }
-.pm-sq { width: 92px; height: 92px; display: grid; place-items: center; background: var(--teal); color: #fff; border: 0; border-radius: 0; cursor: pointer; padding: 0; }
+.pm-sq { width: 72px; height: 72px; display: grid; place-items: center; background: var(--teal); color: #fff; border: 0; border-radius: 0; cursor: pointer; padding: 0; }
 .pm-sq:hover { background: #0a7279; }
-.pm-sq img { height: 32px; width: auto; display: block; }
+.pm-sq img { height: 26px; width: auto; display: block; }
 .pm-menu { position: absolute; left: 100%; top: 0; height: 100%; background: var(--dusk); display: flex; align-items: stretch; box-shadow: 14px 0 30px rgba(0, 0, 0, 0.3); transform-origin: left center; animation: pm-spring 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .pm-menu a { aspect-ratio: 1; height: 100%; display: grid; place-items: center; color: #4f9aa1; background: #10353b; border-left: 1px solid rgba(255, 255, 255, 0.08); text-decoration: none; animation: pm-pop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .pm-menu a:nth-child(2) { animation-delay: 0.05s; }
