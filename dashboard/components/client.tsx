@@ -158,8 +158,8 @@ const WMO: [number[], string, string][] = [
 const wmo = (code: number) => WMO.find(([codes]) => codes.includes(code)) ?? [[], "·", "—"];
 type Wx = { place: string; days: { date: string; code: number; hi: number; lo: number }[] };
 
-/** This week's forecast for wherever the browser is (Open-Meteo, no key needed). */
-export function Weather({ approx }: { approx?: { lat: number; lon: number; place: string } | null }) {
+/** The week's forecast for wherever the browser is (Open-Meteo, no key needed). */
+function useWeather(approx?: { lat: number; lon: number; place: string } | null) {
   const [wx, setWx] = useState<Wx | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "denied" | "error">("loading");
   useEffect(() => {
@@ -200,6 +200,12 @@ export function Weather({ approx }: { approx?: { lat: number; lon: number; place
     );
     return () => { live = false; };
   }, [approx?.lat, approx?.lon, approx?.place]);
+  return { wx, state };
+}
+
+/** This week's forecast, as a panel. */
+export function Weather({ approx }: { approx?: { lat: number; lon: number; place: string } | null }) {
+  const { wx, state } = useWeather(approx);
   if (state !== "ready" || !wx) {
     return <p className="small muted">{state === "loading" ? "Finding the forecast…" : state === "denied" ? "Your location couldn't be read. On a Mac, check System Settings → Privacy & Security → Location Services and make sure Safari is switched on." : "The forecast isn't available right now."}</p>;
   }
@@ -224,6 +230,44 @@ export function Weather({ approx }: { approx?: { lat: number; lon: number; place
         ))}
       </div>
     </>
+  );
+}
+
+/** The time, for the dashboard's greeting bar. */
+export function HeroClock() {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const parts = now ? new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).formatToParts(now) : [];
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return (
+    <div className="hs hs-time">
+      <div className="hs-big" aria-live="off">{now ? <>{get("hour")}:{get("minute")}<small>{get("dayPeriod")}</small></> : "–:––"}</div>
+      <div className="hs-sub">{now ? Intl.DateTimeFormat().resolvedOptions().timeZone.split("/").pop()?.replace(/_/g, " ") : " "}</div>
+    </div>
+  );
+}
+
+/** Today's weather and the next few days, for the dashboard's greeting bar. */
+export function HeroWeather({ approx }: { approx?: { lat: number; lon: number; place: string } | null }) {
+  const { wx, state } = useWeather(approx);
+  if (state !== "ready" || !wx) {
+    return <div className="hs hs-wx"><div className="hs-sub">{state === "loading" ? "Finding the forecast…" : "Forecast unavailable"}</div></div>;
+  }
+  const t = wx.days[0];
+  return (
+    <div className="hs hs-wx" title={`${wmo(t.code)[2]} today · ${wx.place}`}>
+      <div className="hs-big"><span className="hs-icon" aria-hidden="true">{wmo(t.code)[1]}</span>{t.hi}°<small>/ {t.lo}°</small></div>
+      <div className="hs-sub">{wmo(t.code)[2]} · {wx.place}</div>
+      <div className="hs-days" aria-label="Next three days">
+        {wx.days.slice(1, 4).map((d) => (
+          <span key={d.date} title={wmo(d.code)[2] as string}>{new Date(d.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" })} <i aria-hidden="true">{wmo(d.code)[1]}</i> {d.hi}°</span>
+        ))}
+      </div>
+    </div>
   );
 }
 

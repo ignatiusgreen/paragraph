@@ -4,8 +4,9 @@ import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { hasServiceKey, setSetting } from "@/lib/integrations";
+import { icsStale, syncIcs } from "@/lib/ics";
 import { Card, Empty, eventWhen, PageHead, RowForm, TodoFields, TodoItem, F } from "@/components/ui";
-import { Clock, ImageField, Modal, ScrollList, ShuffleButton, Weather } from "@/components/client";
+import { HeroClock, HeroWeather, ImageField, Modal, ScrollList, ShuffleButton } from "@/components/client";
 import { WidgetGrid } from "@/components/WidgetGrid";
 import { getEvents, getProjects, getSettings, getTodos, getTz, rows } from "@/lib/data";
 import { financeSummary, months } from "@/lib/finance-data";
@@ -109,8 +110,13 @@ export default async function Dashboard() {
     if (last !== t) return last > t;
     return !e.start_time || (e.end_time ?? e.start_time).slice(0, 5) > now;
   });
-  // "Next up" is strictly in the future: starts later today, or on a later day.
-  const next = events.find((e) => e.date > t || (e.date === t && !!e.start_time && e.start_time.slice(0, 5) > now));
+  // "Next up": the next two meetings (timed events) that haven't started yet, from every linked calendar.
+  const nextTwo = events
+    .filter((e) => !!e.start_time && (e.date > t || (e.date === t && e.start_time.slice(0, 5) > now)))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.start_time ?? "").localeCompare(b.start_time ?? ""))
+    .slice(0, 2);
+  // Keep other linked calendars (iCal links in Settings) fresh, after the page has been sent.
+  if (hasServiceKey() && icsStale(settings.ics_status)) after(() => syncIcs(tz).then(() => {}).catch(() => {}));
   const busy = new Set([...events.map((e) => e.date), ...open.map((x) => x.due_date).filter(Boolean)]);
   const openLeads = leads.filter((l) => !["won", "lost"].includes(l.status));
   const hour = Number(now.slice(0, 2));
@@ -131,26 +137,23 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHead section="dashboard" title={greeting} eyebrow={fmtDate(t, "long")} />
+      <PageHead section="dashboard" title={greeting} eyebrow={fmtDate(t, "long")}>
+        <div className="hero-strip">
+          <HeroClock />
+          <HeroWeather approx={approx} />
+          <Link href="/schedule" className="hs hs-next">
+            <div className="hs-label">Next up</div>
+            {nextTwo.length ? nextTwo.map((e) => (
+              <div key={e.id} className="hs-meet">
+                <b>{e.title}</b>
+                <span>{relDay(e.date, t)} · {eventWhen(e)}</span>
+              </div>
+            )) : <div className="hs-sub">Nothing on the schedule.</div>}
+          </Link>
+        </div>
+      </PageHead>
 
       <WidgetGrid saved={savedLayout} items={[
-        { id: "now", href: "/schedule", label: "Now", span: "s4", node: (
-        <Card tone="dark" title="Now" more="/schedule">
-          <Clock />
-          <hr className="rule" />
-          <div>
-            <div className="eyebrow">Next up</div>
-            {next ? (
-              <p style={{ marginTop: 6 }}><strong>{next.title}</strong><br /><span className="muted small">{relDay(next.date, t)} · {eventWhen(next)}{next.location ? ` · ${next.location}` : ""}</span></p>
-            ) : <p className="muted small" style={{ marginTop: 6 }}>Nothing on the schedule.</p>}
-          </div>
-        </Card>
-        ) },
-
-        { id: "weather", label: "Weather", span: "s4", node: (
-        <Card tone="sky" title="This week's weather"><Weather approx={approx} /></Card>
-        ) },
-
         { id: "calendar", href: "/schedule", label: "Calendar", span: "s4", node: (
         <Card title={fmtDate(ym, "month")} more="/schedule">
           <div className="minical" role="img" aria-label={`Calendar for ${fmtDate(ym, "month")}; ${upcoming.length} upcoming events`}>

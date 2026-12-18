@@ -2,7 +2,8 @@ import { AppearanceForm, Card, PageHead } from "@/components/ui";
 import { loadPrivacy } from "@/lib/privacy";
 import { Modal, SourcesField, Submit, TokenForm } from "@/components/client";
 import { fetchSource, readSources } from "@/lib/inspiration";
-import { disconnect, revokeAgentToken, saveSettings } from "@/app/(app)/actions";
+import { disconnect, revokeAgentToken, saveSettings, syncCalendarNow } from "@/app/(app)/actions";
+import { readIcsCalendars, type IcsStatus } from "@/lib/ics";
 import { adminDb } from "@/lib/supabase/admin";
 import { getSettings, getTz, rows } from "@/lib/data";
 import { GLOBAL_SECTION, type Section } from "@/lib/types";
@@ -47,6 +48,26 @@ export default async function Settings() {
           ) : googleConfigured() ? <div><a className="btn" href="/api/google/connect">Connect Google</a></div>
             : <p className="small">Add <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in Vercel first (SETUP.md, step 3).</p>}
         </Card>
+
+        {(() => {
+          const cals = readIcsCalendars(settings.ics_calendars);
+          const st = settings.ics_status as IcsStatus | undefined;
+          return (
+            <Card className="s12" title="Other calendars" actions={<Status ok={!!cals.length && !st?.results.some((r) => r.error)}>{cals.length ? `${cals.length} linked` : "None"}</Status>}>
+              <p className="small muted">Meetings from another account (like your cm.studio calendar) show on the dashboard and schedule. Paste the calendar&rsquo;s private iCal link, one per line, as <code>Label | link</code>. In Google Calendar it&rsquo;s Settings → the calendar → Integrate calendar → <em>Secret address in iCal format</em>. In Outlook it&rsquo;s Settings → Calendar → Shared calendars → Publish a calendar → ICS link. These events are read only and aren&rsquo;t copied to your Google Calendar.</p>
+              <form action={saveSettings} className="stack">
+                <div className="field">
+                  <label htmlFor="ics-cals">Calendar links</label>
+                  <textarea id="ics-cals" name="set:ics_calendars" rows={3} placeholder="cm.studio | https://calendar.google.com/calendar/ical/…/basic.ics" defaultValue={cals.map((c) => (c.label ? `${c.label} | ${c.url}` : c.url)).join("\n")} />
+                </div>
+                <div className="form-foot">
+                  <span className="small muted">{st ? `Last read ${new Date(st.at).toLocaleString("en-US", { timeZone: tz, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}: ${st.results.map((r) => (r.error ? `${r.label}: ${r.error}` : `${r.label} ${r.count} events`)).join(" · ")}` : cals.length ? "Not read yet" : ""}</span>
+                  <span className="row">{cals.length ? <Submit className="btn ghost" formAction={syncCalendarNow} formNoValidate>Sync now</Submit> : null}<Submit>Save</Submit></span>
+                </div>
+              </form>
+            </Card>
+          );
+        })()}
 
         <Card className="s6" title="QuickBooks" actions={<Status ok={!!qbo}>{qbo ? "Connected" : qboError ? "Needs attention" : "Not connected"}</Status>}>
           <p className="small muted">Pulls the client list, bank balances, open invoices and monthly profit &amp; loss. Read-only: nothing is written to QuickBooks.</p>

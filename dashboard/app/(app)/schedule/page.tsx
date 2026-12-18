@@ -5,7 +5,8 @@ import { Card, Empty, EventFields, eventWhen, PageHead, RowForm, TodoFields } fr
 import { Modal, Submit } from "@/components/client";
 import { syncCalendarNow } from "@/app/(app)/actions";
 import { PortfolioGantt } from "@/components/PortfolioGantt";
-import { getEvents, getProjects, getTodos, getTz, rows } from "@/lib/data";
+import { getEvents, getProjects, getSettings, getTodos, getTz, rows } from "@/lib/data";
+import { icsStale, syncIcs } from "@/lib/ics";
 import { getGoogle, pullCalendar } from "@/lib/google";
 import { addDays, addMonths, fmtDate, fmtTime, monthGrid, relDay, today } from "@/lib/format";
 import { isClientWork, type Event, type TimelineItem } from "@/lib/types";
@@ -19,9 +20,9 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
   const grid = monthGrid(ym);
   const first = grid[0][0], last = grid[grid.length - 1][6];
 
-  const [google, events, agenda, todos, projects, timelineItems] = await Promise.all([
+  const [google, events, agenda, todos, projects, timelineItems, settings] = await Promise.all([
     getGoogle(),
-    getEvents(addDays(first, -31), last), getEvents(t, addDays(t, 30)), getTodos(), getProjects(), rows<TimelineItem>("timeline_items", "start_date"),
+    getEvents(addDays(first, -31), last), getEvents(t, addDays(t, 30)), getTodos(), getProjects(), rows<TimelineItem>("timeline_items", "start_date"), getSettings(),
   ]);
   // Same set as the dashboard: branded work not yet delivered, every documentary, narrative in development or being written.
   const activeProjects = projects.filter((p) => (isClientWork(p.kind) ? p.stage !== "delivered" : p.kind === "narrative" ? ["in_development", "writing"].includes(p.stage) : true));
@@ -31,6 +32,7 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
   if (google && (!google.last_pull || Date.now() - +new Date(google.last_pull) > 600_000)) {
     after(async () => { try { await pullCalendar(tz); } catch { /* shown by "Sync now" if it keeps failing */ } });
   }
+  if (icsStale(settings.ics_status)) after(async () => { try { await syncIcs(tz); } catch { /* shown in Settings */ } });
   const dueTodos = todos.filter((x) => !x.done && x.due_date);
   const onDay = (d: string) => events.filter((e) => e.date <= d && (e.end_date ?? e.date) >= d);
   const edit = (e: Event) => (

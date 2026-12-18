@@ -7,6 +7,7 @@ import { snapshotMetrics } from "@/lib/metrics";
 import { refreshBank } from "@/lib/simplefin";
 import { DEFAULT_TZ, today } from "@/lib/format";
 import { syncWorkback } from "@/lib/workback";
+import { syncIcs } from "@/lib/ics";
 
 // Daily: pull Google Calendar, refresh QuickBooks, record analytics, rewrite the notebook doc, reread workback sheets.
 export const maxDuration = 60;
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
     try { out[name] = await fn(); } catch (e) { out[name] = { error: (e as Error).message }; }
   };
   await step("calendar", () => pullCalendar(tz));
+  await step("other calendars", () => syncIcs(tz));
   await step("quickbooks", () => syncQbo());
   await step("metrics", () => snapshotMetrics());
   await step("bank", async () => { const r = await refreshBank(); return r.error ? { error: r.error } : { accounts: r.bank?.accounts.length ?? 0 }; });

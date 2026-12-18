@@ -99,6 +99,8 @@ export async function saveEvent(sb: SupabaseClient, id: string | null, patch: Pa
   const { data, error } = await q.select().maybeSingle();
   if (error || !data) return { row: null, error: error?.message ?? "Event not found" };
   const event = data as Event;
+  // Events read from another calendar's iCal link stay out of Google Calendar.
+  if (event.source === "ics") return { row: event };
   try {
     const gid = await pushEvent(event, tz);
     if (gid !== event.gcal_event_id) {

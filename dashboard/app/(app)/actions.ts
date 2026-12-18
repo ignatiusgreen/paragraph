@@ -11,6 +11,7 @@ import { readForm, TABLES } from "@/lib/schema";
 import { removeEvent, removeTodo, saveEvent, saveTodo, syncLeadTodo, syncTodoBar, createProject as createProjectRow, removeLead, leadToPayment, awardLead, seedPhaseMilestones } from "@/lib/core";
 import { today } from "@/lib/format";
 import { pullCalendar, syncNotebook } from "@/lib/google";
+import { readIcsCalendars, syncIcs } from "@/lib/ics";
 import { syncWorkback } from "@/lib/workback";
 import { disconnectMessage, disconnectQbo, syncQbo } from "@/lib/qbo";
 import { sameOrigin } from "@/lib/csrf";
@@ -246,6 +247,12 @@ export async function saveSettings(f: FormData) {
     const key = k.slice(4), raw = String(v).trim();
     let value: unknown = raw;
     if (key === "feeds") value = raw.split(/\s+/).filter((u) => /^https?:\/\//.test(u));
+    else if (key === "ics_calendars") {
+      // One calendar per line: "Label | link" (or just the link).
+      value = readIcsCalendars(raw.split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => {
+        const m = l.split("|"); return m.length > 1 ? { label: m[0].trim(), url: m.slice(1).join("|").trim() } : { label: "", url: l };
+      }));
+    }
     else if (key === "cash_on_hand") value = raw === "" ? null : Number(raw.replace(/[$,\s]/g, ""));
     else if (key === "inspiration_sources") {
       // A JSON list of { label, url, weight }; "reset" goes back to the built-in list.
@@ -254,6 +261,10 @@ export async function saveSettings(f: FormData) {
     }
     const { error } = await supabase.from("settings").upsert({ key, value, updated_at: new Date().toISOString() });
     if (error) await flash(`Couldn't save: ${error.message}`);
+    // Newly linked calendars are read straight away.
+    else if (key === "ics_calendars" && Array.isArray(value) && value.length) {
+      try { await syncIcs(await getTz()); } catch { /* the Settings card shows the result */ }
+    }
   }
   refresh();
 }
@@ -283,6 +294,13 @@ async function run(what: string, fn: () => Promise<string | null>) {
 export async function syncCalendarNow() {
   const tz = await getTz();
   await run("Google Calendar", async () => { const r = await pullCalendar(tz); return r ? `Calendar synced: ${r.count} events.` : null; });
+  await run("Other calendars", async () => {
+    const s = await syncIcs(tz);
+    if (!s) return null;
+    const bad = s.results.filter((r) => r.error);
+    if (bad.length) throw new Error(bad.map((r) => `${r.label}: ${r.error}`).join("; "));
+    return `Other calendars synced: ${s.results.map((r) => `${r.label} ${r.count}`).join(", ")} events.`;
+  });
 }
 export async function syncNotebookNow() {
   await run("Google Docs", async () => ((await syncNotebook()) ? "Notebook synced to Google Docs." : null));
