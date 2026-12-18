@@ -45,6 +45,8 @@
 .nvdel{flex:none;border:0;background:none;padding:6px;border-radius:6px;color:var(--muted);opacity:.55;cursor:pointer;display:grid;place-items:center}
 .nvdel svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nvdel:hover{opacity:1;color:#e5484d;background:var(--card)}
+.reelic{width:20px;height:auto;display:block;opacity:.75}
+.nv.on .reelic,.nv:hover .reelic{opacity:1}
 .nvstats:hover,.nvstats:focus-visible{color:var(--fg)}
 .rs-panel{position:fixed;z-index:900;width:320px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5);padding:16px;color:var(--fg);font-size:13px}
 .rs-h{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
@@ -203,7 +205,6 @@
     trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>',
     grid:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
     bell:'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
-    filmreel:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8.5"/><circle cx="11" cy="6.6" r="1.8"/><circle cx="6.8" cy="9.7" r="1.8"/><circle cx="15.2" cy="9.7" r="1.8"/><circle cx="8.4" cy="14.6" r="1.8"/><circle cx="13.6" cy="14.6" r="1.8"/><circle cx="11" cy="11" r=".5"/><path d="M11 19.5h10.5v-3h-4.2"/></svg>',
     stats:'<svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>',
     folder:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
     search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -318,7 +319,7 @@
         side.appendChild(h('button',{class:'nv'+(!S.rsel.id?' on':''),type:'button',onclick:function(){resetReel();draw();}},[h('span',{html:ICON.reel,style:'display:flex'}),h('span',{class:'t',text:'+ New reel'})]));
         side.appendChild(h('div',{class:'sh'},[h('span',{text:'Reels'})]));
         if(!S.reels.length)side.appendChild(h('div',{class:'hint',style:'padding:4px 12px',text:'No reels yet.'}));
-        S.reels.forEach(function(r){var name=r.nickname||r.title;side.appendChild(h('div',{class:'nvrow'},[h('button',{class:'nv'+(S.rsel.id===r.id?' on':''),type:'button',title:r.title,onclick:function(){S.rsel={id:r.id,title:r.title,nick:r.nickname||'',client:r.client||'',ids:r.vimeo_ids.slice(),dl:r.allow_download};draw();main.scrollTop=0;}},[h('span',{html:ICON.filmreel,style:'display:flex'}),h('span',{class:'t',text:name}),h('span',{class:'n',text:String(r.vimeo_ids.length)})]),
+        S.reels.forEach(function(r){var name=r.nickname||r.title;side.appendChild(h('div',{class:'nvrow'},[h('button',{class:'nv'+(S.rsel.id===r.id?' on':''),type:'button',title:r.title,onclick:function(){S.rsel={id:r.id,title:r.title,nick:r.nickname||'',client:r.client||'',ids:r.vimeo_ids.slice(),dl:r.allow_download};draw();main.scrollTop=0;}},[h('span',{html:'<img class="reelic" src="/img/reel-icon.png" alt="">',style:'display:flex'}),h('span',{class:'t',text:name}),h('span',{class:'n',text:String(r.vimeo_ids.length)})]),
           statsBtn(r,name),
           h('button',{class:'nvdel',type:'button',title:'Delete reel','aria-label':'Delete reel '+name,html:ICON.trash,onclick:function(){ask('Delete the reel “'+name+'”? Its link stops working.',true).then(function(y){if(y)call('POST',{action:'reel_delete',id:r.id}).then(function(){if(S.rsel.id===r.id)resetReel();return load();});});}})]));});
       }
