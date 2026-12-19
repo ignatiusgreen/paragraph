@@ -50,8 +50,8 @@
 .nvdel{flex:none;border:0;background:none;padding:6px;border-radius:6px;color:var(--muted);opacity:.55;cursor:pointer;display:grid;place-items:center}
 .nvdel svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nvdel:hover{opacity:1;color:#e5484d;background:var(--card)}
-.reelic{width:20px;height:auto;display:block;opacity:.75}
-.nv.on .reelic,.nv:hover .reelic{opacity:1}
+
+
 .nvstats:hover,.nvstats:focus-visible{color:var(--fg)}
 .rs-panel{position:fixed;z-index:900;width:320px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5);padding:16px;color:var(--fg);font-size:13px}
 .rs-h{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
@@ -141,6 +141,8 @@
 .swb:hover{background:var(--card2)}
 .swb img{height:26px;margin-left:2px;width:auto;filter:brightness(1.25)}
 .swb b{font-size:15px;font-weight:600;flex:1}
+.nv svg.pi{width:20px;height:20px}.nvdel svg.pi{width:16px;height:16px}.folder .ic svg.pi{width:26px;height:26px}.search svg.pi{width:19px;height:19px}
+svg.pi,.nv svg.pi,.nvdel svg.pi,.search svg.pi,.folder .ic svg.pi,.pm-menu a svg.pi{stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
 .swb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;opacity:.6}
 .swm{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px;z-index:30;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 .swm button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:8px 10px;border-radius:7px;text-align:left;font-size:14px}
@@ -206,17 +208,19 @@
     Object.keys(attrs).forEach(function(k){var v=attrs[k];if(v==null||v===false)return;
       if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v===true?'':v);});
     (kids||[]).forEach(function(c){if(c==null||c===false)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
+  // Paragraph+ icon set (same drawings as dashboard/lib/icons.ts)
   var ICON={
-    trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>',
-    grid:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
-    bell:'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
-    stats:'<svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>',
-    folder:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
-    search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
-    reel:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>',
-    archive:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></svg>',
-    chart:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-    out:'<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>'};
+    trash:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M5 8h22M12 8V4h8M8 8v20h16V8M12.5 12v12M16 12v12M19.5 12v12\"/></svg>",
+    grid:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M5 5h9v9H5zM18 5h9v9h-9zM5 18h9v9H5zM18 18h9v9h-9z\"/></svg>",
+    bell:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M16 4v3M6 24h20M9 24V14a7 7 0 0 1 14 0v10M16 24v4\"/></svg>",
+    stats:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M4 27h24M9 27V17M16 27V7M23 27V13\"/></svg>",
+    folder:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M4 26V7h8l3 3h13v16zM4 14h24\"/></svg>",
+    search:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><circle cx=\"14\" cy=\"14\" r=\"8.5\"/><path d=\"M20 20l8 8\"/></svg>",
+    reel:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M4 9h18v14H4zM22 14l6-3v10l-6-3M8 13h4\"/></svg>",
+    archive:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M4 6h24v6H4zM6 12v15h20V12M13 17h6\"/></svg>",
+    chart:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M4 27h24M9 27V17M16 27V7M23 27V13\"/></svg>",
+    out:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M14 5H7v22h7M12 16h16M23 11l5 5-5 5\"/></svg>",
+    reels:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M23.07 22.07A10 10 0 1 0 16 25h11\"/><g fill=\"currentColor\" stroke=\"none\"><circle cx=\"16\" cy=\"10.5\" r=\"1.8\"/><circle cx=\"11.5\" cy=\"15\" r=\"1.8\"/><circle cx=\"20.5\" cy=\"15\" r=\"1.8\"/><circle cx=\"16\" cy=\"19.5\" r=\"1.8\"/></g></svg>"};
   function mmss(s){s=Math.floor(s);var m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0');}
   function ago(iso){var d=(Date.now()-new Date(iso).getTime())/1000;if(d<60)return 'just now';if(d<3600)return Math.floor(d/60)+' min ago';if(d<86400)return Math.floor(d/3600)+' hr ago';return new Date(iso).toLocaleDateString(undefined,{month:'short',day:'numeric'});}
   var COLORS=['#f4e45e','#9ad7c5','#f2a98f','#a8b6f0','#e6a8d6','#b8dc8a'];
@@ -256,9 +260,8 @@
   }
   /* teal ¶ square: switch between the dashboard, videos and budgets portals */
   var PM_OPEN=false;
-  var PM_ICONS={Dashboard:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="9"/><rect x="13.5" y="3.5" width="7" height="5"/><rect x="13.5" y="11.5" width="7" height="9"/><rect x="3.5" y="15.5" width="7" height="5"/></svg>',
-    Videos:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8.5"/><circle cx="11" cy="6.6" r="1.8"/><circle cx="6.8" cy="9.7" r="1.8"/><circle cx="15.2" cy="9.7" r="1.8"/><circle cx="8.4" cy="14.6" r="1.8"/><circle cx="13.6" cy="14.6" r="1.8"/><path d="M11 19.5h10.5v-3h-4.2"/></svg>',
-    Budgets:'<svg viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="15" height="19" rx="1.5"/><rect x="7.5" y="5.5" width="9" height="4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" stroke-width="2.4"/></svg>'};
+  function ICON_PM(k){return {dashboard:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M5 5h9v22H5zM18 5h9v9h-9zM18 18h9v9h-9z\"/></svg>",videos:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M23.07 22.07A10 10 0 1 0 16 25h11\"/><g fill=\"currentColor\" stroke=\"none\"><circle cx=\"16\" cy=\"10.5\" r=\"1.8\"/><circle cx=\"11.5\" cy=\"15\" r=\"1.8\"/><circle cx=\"20.5\" cy=\"15\" r=\"1.8\"/><circle cx=\"16\" cy=\"19.5\" r=\"1.8\"/></g></svg>",budgets:"<svg class=\"pi\" viewBox=\"0 0 32 32\"><path d=\"M8 4h16v24H8zM12 8h8v4h-8zM11.5 16h1M15.5 16h1M19.5 16h1M11.5 20h1M15.5 20h1M19.5 20h1M11.5 24h1M15.5 24h1M19.5 24h1\"/></svg>"}[k];}
+  var PM_ICONS={Dashboard:ICON_PM("dashboard"),Videos:ICON_PM("videos"),Budgets:ICON_PM("budgets")};
   function portalMenu(){
     var menu=h('div',{class:'pm-menu',role:'menu'});menu.hidden=!PM_OPEN;
     [['Dashboard','https://dash.paragraphfilms.com/'],['Videos','https://vids.paragraphfilms.com/',1],['Budgets','https://prodbudget.paragraphfilms.com/']].forEach(function(p){
@@ -327,7 +330,7 @@
         side.appendChild(h('button',{class:'nv'+(!S.rsel.id?' on':''),type:'button',onclick:function(){resetReel();draw();}},[h('span',{html:ICON.reel,style:'display:flex'}),h('span',{class:'t',text:'+ New reel'})]));
         side.appendChild(h('div',{class:'sh'},[h('span',{text:'Reels'})]));
         if(!S.reels.length)side.appendChild(h('div',{class:'hint',style:'padding:4px 12px',text:'No reels yet.'}));
-        S.reels.forEach(function(r){var name=r.nickname||r.title;side.appendChild(h('div',{class:'nvrow'},[h('button',{class:'nv'+(S.rsel.id===r.id?' on':''),type:'button',title:r.title,onclick:function(){S.rsel={id:r.id,title:r.title,nick:r.nickname||'',client:r.client||'',ids:r.vimeo_ids.slice(),dl:r.allow_download};draw();main.scrollTop=0;}},[h('span',{html:'<img class="reelic" src="/img/reel-icon.png" alt="">',style:'display:flex'}),h('span',{class:'t',text:name}),h('span',{class:'n',text:String(r.vimeo_ids.length)})]),
+        S.reels.forEach(function(r){var name=r.nickname||r.title;side.appendChild(h('div',{class:'nvrow'},[h('button',{class:'nv'+(S.rsel.id===r.id?' on':''),type:'button',title:r.title,onclick:function(){S.rsel={id:r.id,title:r.title,nick:r.nickname||'',client:r.client||'',ids:r.vimeo_ids.slice(),dl:r.allow_download};draw();main.scrollTop=0;}},[h('span',{html:ICON.reels,style:'display:flex'}),h('span',{class:'t',text:name}),h('span',{class:'n',text:String(r.vimeo_ids.length)})]),
           statsBtn(r,name),
           h('button',{class:'nvdel',type:'button',title:'Delete reel','aria-label':'Delete reel '+name,html:ICON.trash,onclick:function(){ask('Delete the reel “'+name+'”? Its link stops working.',true).then(function(y){if(y)call('POST',{action:'reel_delete',id:r.id}).then(function(){if(S.rsel.id===r.id)resetReel();return load();});});}})]));});
       }

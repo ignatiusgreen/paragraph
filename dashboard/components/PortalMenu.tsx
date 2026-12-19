@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Glyph } from "@/components/Icon";
 
 // The teal ¶ square at the top left of the dashboard, video portal and budget portal.
 // A click opens a menu to jump between the three.
 const ICONS: Record<string, React.ReactNode> = {
-  dashboard: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" /><rect x="13.5" y="3.5" width="7" height="5" /><rect x="13.5" y="11.5" width="7" height="9" /><rect x="3.5" y="15.5" width="7" height="5" /></svg>,
-  videos: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8.5" /><circle cx="11" cy="6.6" r="1.8" /><circle cx="6.8" cy="9.7" r="1.8" /><circle cx="15.2" cy="9.7" r="1.8" /><circle cx="8.4" cy="14.6" r="1.8" /><circle cx="13.6" cy="14.6" r="1.8" /><path d="M11 19.5h10.5v-3h-4.2" /></svg>,
-  budgets: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="1.5" /><rect x="7.5" y="5.5" width="9" height="4" /><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" strokeWidth="2.4" /></svg>,
+  dashboard: <Glyph name="dashboard" />,
+  videos: <Glyph name="videos" />,
+  budgets: <Glyph name="budgets" />,
 };
 
 export const PORTALS = [

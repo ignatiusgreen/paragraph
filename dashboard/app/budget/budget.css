@@ -27,7 +27,7 @@
 .pb-rail a .pb-tip { position: absolute; left: 54px; background: var(--ink); color: #fff; font-size: 12px; padding: 4px 9px; border-radius: 8px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 50; }
 .pb-rail a:hover .pb-tip { opacity: 1; }
 .pb-rail-spacer { flex: 1; }
-.pb svg.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pb svg.ic { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
 
 /* Main column */
 .pb-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -52,7 +52,7 @@
 .pb-btn:disabled { opacity: .45; cursor: default; }
 .pb-iconbtn { width: 30px; height: 30px; border-radius: 50%; border: 0; background: none; display: inline-grid; place-items: center; color: var(--muted); }
 .pb-iconbtn:hover { background: var(--soft); color: var(--ink); }
-.pb-iconbtn svg.ic { width: 16px; height: 16px; }
+.pb-iconbtn svg.ic { width: 18px; height: 18px; }
 
 .pb-page { display: flex; flex-direction: column; gap: 14px; }
 .pb-head { padding: 18px 8px 4px; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }

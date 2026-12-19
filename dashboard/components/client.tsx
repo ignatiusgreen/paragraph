@@ -1,6 +1,8 @@
 "use client";
 import { useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState, useTransition, useId } from "react";
 import { useFormStatus } from "react-dom";
+import { Glyph } from "@/components/Icon";
+import type { IconName } from "@/lib/icons";
 import { useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
 import { createAgentToken, moveProjectStage, toggleTodo } from "@/app/(app)/actions";
@@ -150,12 +152,13 @@ export function Clock() {
   );
 }
 
-const WMO: [number[], string, string][] = [
-  [[0], "☀", "Clear"], [[1, 2], "⛅", "Partly cloudy"], [[3], "☁", "Cloudy"], [[45, 48], "≋", "Fog"],
-  [[51, 53, 55, 56, 57], "☂", "Drizzle"], [[61, 63, 65, 66, 67, 80, 81, 82], "☂", "Rain"],
-  [[71, 73, 75, 77, 85, 86], "❄", "Snow"], [[95, 96, 99], "⚡", "Storms"],
+const WMO: [number[], IconName, string][] = [
+  [[0], "clear", "Clear"], [[1, 2], "partly-cloudy", "Partly cloudy"], [[3], "cloudy", "Cloudy"], [[45, 48], "fog", "Fog"],
+  [[51, 53, 55, 56, 57], "rain", "Drizzle"], [[61, 63, 65, 66, 67, 80, 81, 82], "rain", "Rain"],
+  [[71, 73, 75, 77, 85, 86], "snow", "Snow"], [[95, 96, 99], "storms", "Storms"],
 ];
-const wmo = (code: number) => WMO.find(([codes]) => codes.includes(code)) ?? [[], "·", "—"];
+const wmo = (code: number) => WMO.find(([codes]) => codes.includes(code)) ?? ([[], "cloudy", "—"] as [number[], IconName, string]);
+const WxIcon = ({ code, size = "1em" }: { code: number; size?: number | string }) => <Glyph name={wmo(code)[1]} size={size} className="wx-ic" />;
 type Wx = { place: string; days: { date: string; code: number; hi: number; lo: number }[] };
 
 /** The week's forecast for wherever the browser is (Open-Meteo, no key needed). */
@@ -223,7 +226,7 @@ export function Weather({ approx }: { approx?: { lat: number; lon: number; place
         {wx.days.map((d, i) => (
           <div key={d.date} className={`d${i === 0 ? " now" : ""}`} title={wmo(d.code)[2] as string}>
             <span>{new Date(d.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" })}</span>
-            <span className="icon" aria-hidden="true">{wmo(d.code)[1]}</span>
+            <span className="icon" aria-hidden="true"><WxIcon code={d.code} /></span>
             <span className="hi">{d.hi}°</span>
             <span>{d.lo}°</span>
           </div>
@@ -260,11 +263,11 @@ export function HeroWeather({ approx }: { approx?: { lat: number; lon: number; p
   const t = wx.days[0];
   return (
     <div className="hs hs-wx" title={`${wmo(t.code)[2]} today · ${wx.place}`}>
-      <div className="hs-big"><span className="hs-icon" aria-hidden="true">{wmo(t.code)[1]}</span>{t.hi}°<small>/ {t.lo}°</small></div>
+      <div className="hs-big"><span className="hs-icon" aria-hidden="true"><WxIcon code={t.code} /></span>{t.hi}°<small>/ {t.lo}°</small></div>
       <div className="hs-sub">{wmo(t.code)[2]} · {wx.place}</div>
       <div className="hs-days" aria-label="Next three days">
         {wx.days.slice(1, 4).map((d) => (
-          <span key={d.date} title={wmo(d.code)[2] as string}>{new Date(d.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" })} <i aria-hidden="true">{wmo(d.code)[1]}</i> {d.hi}°</span>
+          <span key={d.date} title={wmo(d.code)[2] as string}>{new Date(d.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" })} <i aria-hidden="true"><WxIcon code={d.code} /></i> {d.hi}°</span>
         ))}
       </div>
     </div>
@@ -356,11 +359,7 @@ export function PrivacyToggle({ hidden }: { hidden: boolean }) {
   return (
     <button type="button" className="eye" onClick={toggle} disabled={pending} aria-pressed={hidden}
       aria-label={hidden ? "Financial data is hidden. Show it" : "Hide financial data"} title={hidden ? "Financial data is hidden — click to show" : "Hide financial data"}>
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-        <circle cx="12" cy="12" r="3" />
-        {hidden ? <path d="M4 4l16 16" /> : null}
-      </svg>
+      <Glyph name={hidden ? "hide" : "show"} size={22} />
     </button>
   );
 }

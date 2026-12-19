@@ -9,6 +9,7 @@ import { Card, Empty, eventWhen, PageHead, RowForm, TodoFields, TodoItem, F } fr
 import { AutoSelect, HeroClock, HeroWeather, ImageField, Modal, ScrollList, ShuffleButton } from "@/components/client";
 import { setFeaturedProject } from "@/app/(app)/actions";
 import { WidgetGrid } from "@/components/WidgetGrid";
+import { Glyph } from "@/components/Icon";
 import { getEvents, getProjects, getRecentNoteStamps, getSettings, getTodos, getTz, rows } from "@/lib/data";
 import { scoreProjects, topPerSection } from "@/lib/activity";
 import { financeSummary, months } from "@/lib/finance-data";
@@ -229,7 +230,7 @@ export default async function Dashboard() {
                 </span>
                 <form action={setFeaturedProject} className="poster-pick" title="Choose the project featured here">
                   <input type="hidden" name="kind" value={kind} />
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+                  <Glyph name="setting" size={19} />
                   <AutoSelect name="project_id" defaultValue={pinned ? p.id : ""} aria-label={`Choose the project featured for ${KIND_LABEL[kind as Kind]}`}>
                     <option value="">{pinned ? "Automatic" : "Automatic (most active)"}{auto && pinned ? `: ${auto.title}` : ""}</option>
                     {projects.filter((x) => x.kind === kind).map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}

@@ -6,6 +6,7 @@ import { Flash } from "@/components/Flash";
 import { PortalMenu } from "@/components/PortalMenu";
 import { PrivacyToggle, TzCookie } from "@/components/client";
 import { getMe, getProjects, getTodos, getTz } from "@/lib/data";
+import { Glyph } from "@/components/Icon";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [me, store, tz, todos, projects] = await Promise.all([getMe(), cookies(), getTz(), getTodos(), getProjects()]);
@@ -18,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       <PortalMenu current="dashboard" />
       <Link href="/" className="home-tri" aria-label="Dashboard home" title="Dashboard home">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" /><rect x="13.5" y="3.5" width="7" height="5" /><rect x="13.5" y="11.5" width="7" height="9" /><rect x="3.5" y="15.5" width="7" height="5" /></svg>
+        <Glyph name="dashboard" />
       </Link>
     </>
   );

@@ -1,13 +1,10 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { Glyph } from "@/components/Icon";
 import { saveNoteText } from "@/app/(app)/actions";
 import { noteHtmlToText, sanitizeNoteHtml, textToNoteHtml } from "@/lib/rich-text";
 
-const Pencil = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z" /><path d="M14.5 7.5l3 3" />
-  </svg>
-);
+const Pencil = () => <Glyph name="edit" size={19} />;
 
 /** Text colours on offer: the default ink first, then the site's own colours in shades dark enough to read on white. */
 const COLORS = [

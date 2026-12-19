@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Glyph } from "@/components/Icon";
 import { Check, F, projectOptions, RowForm } from "./ui";
 import { ImageField, LinksField, Modal, ProjectPicker, TodoCheck } from "./client";
 import { NoteEditor } from "./NoteEditor";
@@ -8,13 +9,8 @@ import { KIND_PATH, type Note, type Project, type Todo } from "@/lib/types";
 
 // Note cards and the note form, shared by the Notebook page and each project's Notebook panel.
 
-const icon = { viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
-const GearIcon = () => (
-  <svg {...icon}><circle cx="12" cy="12" r="3.2" /><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z" /></svg>
-);
-const ArchiveIcon = () => (
-  <svg {...icon}><rect x="3" y="4" width="18" height="5" /><path d="M5 9v11h14V9" /><path d="M10 13h4" /></svg>
-);
+const GearIcon = () => <Glyph name="setting" size={19} />;
+const ArchiveIcon = () => <Glyph name="archive" size={19} />;
 
 /** The note form. With `settingsOnly` the title and text are left out: those are typed straight onto the note. */
 export function NoteFields({ note, projects, date, tags, settingsOnly, projectId }: {

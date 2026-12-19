@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { Glyph } from "@/components/Icon";
 import { addProjectLink, deleteProjectFile, finishProjectUpload, removeProjectLink, renameProjectLink, startProjectUpload } from "@/app/(app)/project-files-actions";
 import type { LinkItem, ProjectFile } from "@/lib/types";
 
@@ -121,7 +122,7 @@ export function ProjectLinks({ projectId, initialLinks, initialFiles, google, fo
               )}
               <button type="button" className="plinks-pen" onMouseDown={(e) => e.preventDefault()} onClick={() => { if (editing === l.url) return rename(l); setDraft(l.label ?? ""); setEditing(l.url); }}
                 aria-label={`Rename the link ${l.label || host(l.url)}`} title="Rename">
-                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M14 6l4 4" stroke="currentColor" strokeWidth="1.8" /></svg>
+                <Glyph name="edit" size={15} />
               </button>
               <button type="button" onClick={() => removeLink(l)} aria-label={`Remove the link ${l.label || host(l.url)}`} title="Remove">×</button>
             </li>
