@@ -12,6 +12,8 @@ import { getGoogle, googleConfigured } from "@/lib/google";
 import { getQbo, qboConfigured } from "@/lib/qbo";
 import { instagramConfigured, linkedinConfigured, websiteConfigured } from "@/lib/metrics";
 import { DEFAULT_FEEDS } from "@/lib/feeds";
+import { dropboxConfigured } from "@/lib/instagram";
+import { igDisconnect, igSaveConnection } from "@/app/(app)/ig-actions";
 import type { QboSnapshot } from "@/lib/qbo";
 
 const PAGES = [
@@ -191,6 +193,41 @@ export default async function Settings() {
           </div>
           <p className="tiny muted">A source that finds no images usually builds its page in the browser or blocks automated visits; try a different page on the same site, or its RSS feed. ShotDeck needs a signed-in subscription and has no public feed, so it can’t be pulled in automatically; save stills from it and add them with “+ Pin image” on the dashboard.</p>
         </section>
+
+        {(() => {
+          const ig = settings.instagram_auth as { username?: string } | undefined;
+          const dbx = settings.dropbox_auth as { account?: string } | undefined;
+          const folder = typeof settings.ig_dropbox_folder === "string" ? settings.ig_dropbox_folder : "";
+          const dst = settings.ig_dropbox_status as { at: string; found: number; added: number } | undefined;
+          return (
+            <section className="card s12" id="instagram">
+              <div className="card-head"><h2 className="card-title">Instagram posting</h2><div className="row"><Status ok={!!ig?.username}>{ig?.username ? `@${ig.username}` : "Instagram not connected"}</Status><Status ok={!!dbx}>{dbx ? "Dropbox connected" : "Dropbox not connected"}</Status></div></div>
+              <p className="small muted">New Biz posts stories and feed posts to Instagram on your cadence. The account has to be a professional (business or creator) account. Images from a Dropbox folder show up on deck for you to approve.</p>
+              <form action={igSaveConnection} className="stack">
+                <div className="fgrid">
+                  <div className="field">
+                    <label htmlFor="ig-token">Instagram access token{ig?.username ? " (paste a new one to replace it)" : ""}</label>
+                    <input id="ig-token" name="ig_token" type="password" autoComplete="off" placeholder={ig?.username ? "••••••••" : "IG…"} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="ig-folder">Dropbox folder</label>
+                    <input id="ig-folder" name="dropbox_folder" defaultValue={folder} placeholder="/Paragraph/Instagram" />
+                  </div>
+                </div>
+                <div className="form-foot">
+                  <span className="small muted">{dst ? `Dropbox checked ${new Date(dst.at).toLocaleString("en-US", { timeZone: tz, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}: ${dst.found} images in the folder, ${dst.added} new` : ""}</span>
+                  <Submit>Save</Submit>
+                </div>
+              </form>
+              <div className="row" style={{ gap: 10, marginTop: 10, flexWrap: "wrap" }}>
+                {dbx ? <form action={igDisconnect}><input type="hidden" name="provider" value="dropbox" /><Submit className="btn ghost sm">Disconnect Dropbox</Submit></form>
+                  : dropboxConfigured() ? <a className="btn sm" href="/api/dropbox/connect">Connect Dropbox</a>
+                  : <span className="small">Add <code>DROPBOX_APP_KEY</code> and <code>DROPBOX_APP_SECRET</code> in Vercel to connect Dropbox.</span>}
+                {ig?.username ? <form action={igDisconnect}><input type="hidden" name="provider" value="instagram" /><Submit className="btn ghost sm">Disconnect Instagram</Submit></form> : null}
+              </div>
+            </section>
+          );
+        })()}
 
         <Card className="s6" title="Analytics + images">
           <div className="list">

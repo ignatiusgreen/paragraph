@@ -8,6 +8,10 @@ import { getProjects, getSettings, getTodos, getTz, rows } from "@/lib/data";
 import { driveFolderUrl, getGoogle } from "@/lib/google";
 import { ProjectLinks } from "@/components/ProjectLinks";
 import { WidgetGrid } from "@/components/WidgetGrid";
+import { InstagramPanel, type IgPostRow } from "@/components/InstagramPanel";
+import { readCadence } from "@/lib/ig-schedule";
+import { dropboxConfigured } from "@/lib/instagram";
+import { db } from "@/lib/supabase/server";
 import { AwardFields } from "@/components/AwardFields";
 import { anyMetricsConfigured, instagramConfigured, linkedinConfigured, websiteConfigured } from "@/lib/metrics";
 import { LEAD_ODDS } from "@/lib/finance";
@@ -50,12 +54,26 @@ function GiftFields({ gift, year }: { gift?: Gift; year: number }) {
   );
 }
 
+const IG_COLS = "id,kind,status,caption,frames,scheduled_at,posted_at,error,source,created_at";
+async function loadInstagram() {
+  const sb = await db();
+  const [inbox, queue, failed, posted] = await Promise.all([
+    sb.from("ig_posts").select(IG_COLS).eq("status", "inbox").order("created_at").limit(60),
+    sb.from("ig_posts").select(IG_COLS).in("status", ["queued", "posting"]).order("position"),
+    sb.from("ig_posts").select(IG_COLS).eq("status", "failed").order("created_at"),
+    sb.from("ig_posts").select(IG_COLS).eq("status", "posted").order("posted_at", { ascending: false }).limit(8),
+  ]);
+  const list = (r: { data: unknown }) => (r.data ?? []) as IgPostRow[];
+  return { inbox: list(inbox), queue: list(queue), failed: list(failed), posted: list(posted) };
+}
+
 export default async function BizDev() {
   await loadPrivacy();
   const [leads, metrics, contacts, gifts, tz, todos, projects, settings, google] = await Promise.all([
     rows<Lead>("leads"), rows<Metric>("metrics", "recorded_on"), rows<Contact>("contacts", "email"), rows<Gift>("gifts", "recipient"), getTz(), getTodos(), getProjects(),
     getSettings(), getGoogle(),
   ]);
+  const ig = await loadInstagram();
   // New Biz's own Links + files: kept in settings, files in a "New Biz" Drive folder.
   const bizLinks = Array.isArray(settings.bizdev_links) ? (settings.bizdev_links as LinkItem[]) : [];
   const bizFiles = Array.isArray(settings.bizdev_files) ? (settings.bizdev_files as ProjectFile[]) : [];
@@ -139,6 +157,15 @@ export default async function BizDev() {
           </details>
         ) : null}
       </Card>
+        ) },
+        { id: "instagram", label: "Instagram posting", span: "s12", node: (
+      <Card title="Instagram posting"><InstagramPanel {...ig} tz={tz} cadence={readCadence(settings.ig_cadence)}
+        stickers={Array.isArray(settings.ig_stickers) ? (settings.ig_stickers as { id: string; url: string; name: string }[]) : []}
+        connected={{
+          instagram: (settings.instagram_auth as { username?: string } | undefined)?.username ?? (instagramConfigured() ? "paragraphfilms" : null),
+          dropbox: !!settings.dropbox_auth && dropboxConfigured(),
+          folder: typeof settings.ig_dropbox_folder === "string" ? settings.ig_dropbox_folder : "",
+        }} /></Card>
         ) },
         { id: "links", label: "Links + files", span: "s4", node: (
       <Card className="side-links" title="Links + files">
