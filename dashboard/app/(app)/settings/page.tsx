@@ -1,4 +1,5 @@
-import { AppearanceForm, Card, PageHead } from "@/components/ui";
+import { AppearanceForm, PageHead } from "@/components/ui";
+import { FoldCard } from "@/components/FoldCard";
 import { loadPrivacy } from "@/lib/privacy";
 import { Modal, SourcesField, Submit, TokenForm } from "@/components/client";
 import { fetchSource, readSources } from "@/lib/inspiration";
@@ -40,7 +41,7 @@ export default async function Settings() {
       {!hasServiceKey() ? <div className="notice warn">SUPABASE_SERVICE_ROLE_KEY isn’t set in Vercel yet, so connections and AI access can’t be saved. See SETUP.md.</div> : null}
 
       <div className="grid">
-        <Card className="s6" title="Google Calendar + Docs" actions={<Status ok={!!google}>{google ? "Connected" : "Not connected"}</Status>}>
+        <FoldCard className="s12" title="Google Calendar + Docs" status={<Status ok={!!google}>{google ? "Connected" : "Not connected"}</Status>}>
           <p className="small muted">To-dos and schedule sync with the Google Calendar of the account you connect, and the notebook is written to a Google Doc.</p>
           {google ? (
             <div className="row between">
@@ -49,13 +50,13 @@ export default async function Settings() {
             </div>
           ) : googleConfigured() ? <div><a className="btn" href="/api/google/connect">Connect Google</a></div>
             : <p className="small">Add <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in Vercel first (SETUP.md, step 3).</p>}
-        </Card>
+        </FoldCard>
 
         {(() => {
           const cals = readIcsCalendars(settings.ics_calendars);
           const st = settings.ics_status as IcsStatus | undefined;
           return (
-            <Card className="s12" title="Other calendars" actions={<Status ok={!!cals.length && !st?.results.some((r) => r.error)}>{cals.length ? `${cals.length} linked` : "None"}</Status>}>
+            <FoldCard className="s12" title="Other calendars" status={<Status ok={!!cals.length && !st?.results.some((r) => r.error)}>{cals.length ? `${cals.length} linked` : "None"}</Status>}>
               <p className="small muted">Meetings from another account (like your cm.studio calendar) show on the dashboard and schedule. Paste the calendar&rsquo;s private iCal link, one per line, as <code>Label | link</code>. In Google Calendar it&rsquo;s Settings → the calendar → Integrate calendar → <em>Secret address in iCal format</em>. In Outlook it&rsquo;s Settings → Calendar → Shared calendars → Publish a calendar → ICS link. These events are read only and aren&rsquo;t copied to your Google Calendar.</p>
               <form action={saveSettings} className="stack">
                 <div className="field">
@@ -67,11 +68,11 @@ export default async function Settings() {
                   <span className="row">{cals.length ? <Submit className="btn ghost" formAction={syncCalendarNow} formNoValidate>Sync now</Submit> : null}<Submit>Save</Submit></span>
                 </div>
               </form>
-            </Card>
+            </FoldCard>
           );
         })()}
 
-        <Card className="s6" title="QuickBooks" actions={<Status ok={!!qbo}>{qbo ? "Connected" : qboError ? "Needs attention" : "Not connected"}</Status>}>
+        <FoldCard className="s12" title="QuickBooks" status={<Status ok={!!qbo}>{qbo ? "Connected" : qboError ? "Needs attention" : "Not connected"}</Status>}>
           <p className="small muted">Pulls the client list, bank balances, open invoices and monthly profit &amp; loss. Read-only: nothing is written to QuickBooks.</p>
           {qboError ? (
             <>
@@ -88,9 +89,9 @@ export default async function Settings() {
             </div>
           ) : qboConfigured() ? <div><a className="btn" href="/api/qbo/connect">Connect QuickBooks</a></div>
             : <p className="small">Add <code>QBO_CLIENT_ID</code> and <code>QBO_CLIENT_SECRET</code> in Vercel first (SETUP.md, step 4).</p>}
-        </Card>
+        </FoldCard>
 
-        <Card className="s12" tone="dark" title="AI access (INSTINCT AI)">
+        <FoldCard className="s12" tone="dark" title="AI access (INSTINCT AI)">
           <p className="small muted">Give an AI assistant a token and it can do what you can do here: to-dos, schedule, projects, notebook, New Biz, finance, gear and settings. Anything it adds to the schedule or with a deadline also goes to Google Calendar. It has to confirm before deleting anything, and it can’t create tokens or change your Google or QuickBooks connections. Revoke a token to cut off access.</p>
           <div className="grid">
             <div className="s6 stack">
@@ -117,10 +118,9 @@ export default async function Settings() {
               ) : <p className="small muted">No tokens yet.</p>}
             </div>
           </div>
-        </Card>
+        </FoldCard>
 
-        <section className="card s12" id="appearance">
-          <div className="card-head"><h2 className="card-title">Appearance</h2></div>
+        <FoldCard className="s12" id="appearance" title="Appearance">
           <div className="grid">
             <div className="s5 stack">
               <div className="eyebrow">Background for all pages</div>
@@ -150,9 +150,9 @@ export default async function Settings() {
               </table>
             </div>
           </div>
-        </section>
+        </FoldCard>
 
-        <Card className="s6" title="Dashboard">
+        <FoldCard className="s12" title="Dashboard">
           <form action={saveSettings} className="stack">
             <div className="field">
               <label htmlFor="tz">Time zone for the AI assistant and daily sync</label>
@@ -165,10 +165,9 @@ export default async function Settings() {
             </div>
             <div className="form-foot"><span /><Submit>Save</Submit></div>
           </form>
-        </Card>
+        </FoldCard>
 
-        <section className="card s12" id="inspiration">
-          <div className="card-head"><h2 className="card-title">Visual inspiration sources</h2></div>
+        <FoldCard className="s12" id="inspiration" title="Visual inspiration sources">
           <p className="small muted">The dashboard panel mixes images from these places. Add any museum or gallery page that shows exhibition images, or an RSS feed. “Favor” sources fill about three times as much of the panel as “Occasionally” ones. Images refresh every six hours.</p>
           <form action={saveSettings} className="stack">
             <SourcesField key={JSON.stringify(sources)} name="set:inspiration_sources" defaultValue={sources} />
@@ -192,7 +191,7 @@ export default async function Settings() {
             </table>
           </div>
           <p className="tiny muted">A source that finds no images usually builds its page in the browser or blocks automated visits; try a different page on the same site, or its RSS feed. ShotDeck needs a signed-in subscription and has no public feed, so it can’t be pulled in automatically; save stills from it and add them with “+ Pin image” on the dashboard.</p>
-        </section>
+        </FoldCard>
 
         {(() => {
           const ig = settings.instagram_auth as { username?: string } | undefined;
@@ -200,8 +199,7 @@ export default async function Settings() {
           const folder = typeof settings.ig_dropbox_folder === "string" ? settings.ig_dropbox_folder : "";
           const dst = settings.ig_dropbox_status as { at: string; found: number; added: number } | undefined;
           return (
-            <section className="card s12" id="instagram">
-              <div className="card-head"><h2 className="card-title">Instagram posting</h2><div className="row"><Status ok={!!ig?.username}>{ig?.username ? `@${ig.username}` : "Instagram not connected"}</Status><Status ok={!!dbx}>{dbx ? "Dropbox connected" : "Dropbox not connected"}</Status></div></div>
+            <FoldCard className="s12" id="instagram" title="Instagram posting" status={<><Status ok={!!ig?.username}>{ig?.username ? `@${ig.username}` : "Instagram not connected"}</Status><Status ok={!!dbx}>{dbx ? "Dropbox connected" : "Dropbox not connected"}</Status></>}>
               <p className="small muted">New Biz posts stories and feed posts to Instagram on your cadence. The account has to be a professional (business or creator) account. Images from a Dropbox folder show up on deck for you to approve.</p>
               <form action={igSaveConnection} className="stack">
                 <div className="fgrid">
@@ -225,11 +223,11 @@ export default async function Settings() {
                   : <span className="small">Add <code>DROPBOX_APP_KEY</code> and <code>DROPBOX_APP_SECRET</code> in Vercel to connect Dropbox.</span>}
                 {ig?.username ? <form action={igDisconnect}><input type="hidden" name="provider" value="instagram" /><Submit className="btn ghost sm">Disconnect Instagram</Submit></form> : null}
               </div>
-            </section>
+            </FoldCard>
           );
         })()}
 
-        <Card className="s6" title="Analytics + images">
+        <FoldCard className="s12" title="Analytics + images">
           <div className="list">
             <div className="item"><div className="grow"><div className="rowtitle">Website</div><div className="meta">paragraphfilms.com visitors and page views from Vercel Web Analytics, daily</div></div><Status ok={websiteConfigured()}>{websiteConfigured() ? "Key set" : "Needs VERCEL_ANALYTICS_TOKEN + VERCEL_SITE_PROJECT_ID (+ VERCEL_TEAM_ID for a team)"}</Status></div>
             <div className="item"><div className="grow"><div className="rowtitle">LinkedIn</div><div className="meta">Company page followers and post impressions, daily</div></div><Status ok={linkedinConfigured()}>{linkedinConfigured() ? "Key set" : "Needs LINKEDIN_ACCESS_TOKEN + LINKEDIN_ORG_ID"}</Status></div>
@@ -237,7 +235,7 @@ export default async function Settings() {
             <div className="item"><div className="grow"><div className="rowtitle">Film stills</div><div className="meta">Trending films on the inspiration panel (TMDB)</div></div><Status ok={!!process.env.TMDB_API_KEY}>{process.env.TMDB_API_KEY ? "Key set" : "Needs TMDB_API_KEY"}</Status></div>
             
           </div>
-        </Card>
+        </FoldCard>
       </div>
     </>
   );
