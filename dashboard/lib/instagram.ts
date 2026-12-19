@@ -160,7 +160,16 @@ export async function syncDropbox(db: Db = adminDb()) {
     method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store",
   }).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j?.error_summary ?? `Dropbox said ${r.status}`); return j; });
   const files: { path_lower: string; name: string }[] = [];
-  let page = await call("files/list_folder", { path: folder === "/" ? "" : folder.replace(/\/$/, ""), recursive: false, limit: 500 });
+  // On a team account, the web shows paths from the team root ("/Jonathan Green/…") while the API starts in the
+  // member's own folder, so if the full path isn't found, try it without its first folder.
+  const want = folder === "/" ? "" : folder.replace(/\/$/, "");
+  let page;
+  try { page = await call("files/list_folder", { path: want, recursive: false, limit: 500 }); }
+  catch (e) {
+    const inner = want.replace(/^\/[^/]+/, "");
+    if (!/not_found/.test((e as Error).message) || !inner) throw e;
+    page = await call("files/list_folder", { path: inner, recursive: false, limit: 500 });
+  }
   for (let n = 0; ; n++) {
     for (const e of page.entries ?? []) if (e[".tag"] === "file" && IMAGE.test(e.name)) files.push(e);
     if (!page.has_more || n > 10) break;
