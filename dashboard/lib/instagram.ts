@@ -46,12 +46,20 @@ export async function refreshIgToken(db: Db = adminDb()) {
   const res = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(auth.token)}`, { cache: "no-store" });
   const j = (await res.json().catch(() => ({}))) as { access_token?: string; error?: { message?: string } };
   if (!j.access_token) return `refresh failed: ${j.error?.message ?? res.status}`;
-  await put(db, "instagram_auth", { token: j.access_token, user_id: auth.userId, refreshed_at: new Date().toISOString() });
+  const prev = ((await setting(db, "instagram_auth")) ?? {}) as Record<string, unknown>;
+  await put(db, "instagram_auth", { ...prev, token: j.access_token, user_id: auth.userId, refreshed_at: new Date().toISOString() });
   return "refreshed";
 }
 
 /** Check a pasted token: returns the account it belongs to. */
 export async function igWhoAmI(token: string) {
+  if (!token.startsWith("IG")) {
+    // Unified Login (new Meta apps): the token belongs to a system user; the Instagram account is assigned to it.
+    const j = await api(token, "me/assigned_instagram_accounts", { fields: "id,username" }, "GET").catch(() => null);
+    const list = (j?.data ?? []) as { id?: string; username?: string }[];
+    const acct = list.find((a) => a.username?.toLowerCase() === "paragraphfilms") ?? list[0];
+    if (acct?.id) return { id: String(acct.id), username: String(acct.username ?? "") };
+  }
   const j = await api(token, "me", { fields: "id,username" }, "GET");
   return { id: String(j.user_id ?? j.id), username: String(j.username ?? "") };
 }
