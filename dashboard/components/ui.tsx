@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ClientPicker } from "./ClientPicker";
-import { ColorField, Delete, ImageField, Modal, ProjectPicker, StageBoard, Submit, TodoCheck } from "./client";
+import { ActionForm, ColorField, Delete, ImageField, Modal, ProjectPicker, StageBoard, Submit, TodoCheck } from "./client";
 import { deleteRow, saveRow, saveSection } from "@/app/(app)/actions";
 import { getSection, getTodoBars } from "@/lib/data";
 import { fmtDate, fmtTime, money, relDay } from "@/lib/format";
@@ -90,7 +90,7 @@ export function RowForm({ table, id, bools, hidden, children, submit = "Save", w
   table: string; id?: string; bools?: string[]; hidden?: Record<string, string>; children: React.ReactNode; submit?: string; what?: string; noDelete?: boolean;
 }) {
   return (
-    <form action={saveRow} className="stack">
+    <ActionForm action={saveRow} className="stack">
       <input type="hidden" name="_table" value={table} />
       {id ? <input type="hidden" name="_id" value={id} /> : null}
       {bools ? <input type="hidden" name="_bools" value={bools.join(",")} /> : null}
@@ -100,7 +100,7 @@ export function RowForm({ table, id, bools, hidden, children, submit = "Save", w
         {id && !noDelete ? <Delete action={deleteRow} what={what} /> : <span />}
         <Submit>{submit}</Submit>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 

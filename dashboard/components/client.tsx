@@ -8,7 +8,10 @@ import { browserDb } from "@/lib/supabase/browser";
 import { createAgentToken, moveProjectStage, toggleTodo } from "@/app/(app)/actions";
 import type { LinkItem } from "@/lib/types";
 
-/** A button that opens a dialog. The dialog closes when a form inside it is submitted. */
+/**
+ * A button that opens a dialog. A form inside it keeps the dialog open (its button reads "Working…") until the
+ * save has finished and the page shows the new values, then closes it. Forms without a Submit button close at once.
+ */
 export function Modal({ label, title, className = "btn", children, ariaLabel }: {
   label: React.ReactNode; title: string; className?: string; children: React.ReactNode; ariaLabel?: string;
 }) {
@@ -19,7 +22,11 @@ export function Modal({ label, title, className = "btn", children, ariaLabel }: 
       <dialog
         ref={ref}
         onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }}
-        onSubmit={(e) => { if (!(e.target as HTMLElement).hasAttribute("data-stay")) setTimeout(() => ref.current?.close(), 0); }}
+        onSubmit={(e) => {
+          const form = e.target as HTMLElement;
+          if (form.hasAttribute("data-stay") || form.querySelector("[data-submit]")) return;
+          setTimeout(() => ref.current?.close(), 0);
+        }}
       >
         <div className="dialog-head">
           <h2>{title}</h2>
@@ -31,10 +38,50 @@ export function Modal({ label, title, className = "btn", children, ariaLabel }: 
   );
 }
 
-/** Submit button that disables itself while the form is saving. */
+/** The marker the app layout renders afresh on every server render. */
+const renderMark = () => document.getElementById("rendered-at")?.dataset.t ?? "";
+
+/**
+ * A form that runs a server action and makes sure the page then shows the result. On busy pages the router
+ * sometimes never applies the action's refresh (the save lands but the page keeps the old values, and the button
+ * stays on "Working…"). So once the save is done this asks for fresh data again, waits for it to arrive, and
+ * reloads the page if it hasn't after a few seconds. A dialog around the form closes once the page is up to date.
+ */
+export function ActionForm({ action, children, ...rest }: Omit<React.FormHTMLAttributes<HTMLFormElement>, "action"> & { action: (f: FormData) => Promise<unknown> }) {
+  const router = useRouter();
+  const ref = useRef<HTMLFormElement>(null);
+  return (
+    <form ref={ref} {...rest} action={async (f) => {
+      const before = renderMark();
+      await action(f);
+      const form = ref.current;
+      const close = () => { if (form && !form.hasAttribute("data-stay")) form.closest("dialog")?.close(); };
+      if (renderMark() !== before) return close();
+      setTimeout(() => router.refresh(), 0);
+      const started = Date.now();
+      const check = () => {
+        if (renderMark() !== before) return close();
+        if (Date.now() - started > 4000) { close(); window.location.reload(); return; }
+        setTimeout(check, 150);
+      };
+      setTimeout(check, 150);
+    }}>{children}</form>
+  );
+}
+
+/** Submit button that disables itself while the form is saving. In a dialog, it closes the dialog once the save is done. */
 export function Submit({ children, className = "btn", ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const { pending } = useFormStatus();
-  return <button type="submit" className={className} disabled={pending} {...rest}>{pending ? "Working…" : children}</button>;
+  const btn = useRef<HTMLButtonElement>(null);
+  const was = useRef(false);
+  useEffect(() => {
+    if (was.current && !pending) {
+      const form = btn.current?.form;
+      if (form && !form.hasAttribute("data-stay")) btn.current?.closest("dialog")?.close();
+    }
+    was.current = pending;
+  }, [pending]);
+  return <button ref={btn} type="submit" data-submit className={className} disabled={pending} {...rest}>{pending ? "Working…" : children}</button>;
 }
 
 /** Delete button that asks first. */

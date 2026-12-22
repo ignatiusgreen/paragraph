@@ -26,6 +26,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="shell">
       <TzCookie current={store.get("tz")?.value ?? ""} />
+      {/* Changes on every server render, so a form can tell whether the page really refreshed after a save. */}
+      <span id="rendered-at" hidden data-t={`${Date.now()}-${Math.random().toString(36).slice(2, 8)}`} />
       <header className="topbar">
         <div className="topbar-in">
           <div className="topbar-row">{logo}</div>
