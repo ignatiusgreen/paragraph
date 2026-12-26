@@ -12,6 +12,7 @@ import ScheduleView from "./ScheduleView";
 import { FinanceView, GlobalsView, InfoView, OverviewView, TopsheetView, VersionsView } from "./OtherViews";
 import ExportDialog from "./ExportDialog";
 import ShareDialog from "./ShareDialog";
+import Tour, { useTour } from "./Tour";
 
 import type { Update, ViewId } from "./types";
 
@@ -33,6 +34,7 @@ export default function BudgetApp({ id, initial, savedAt, archived, portals = tr
   const [status, setStatus] = useState<{ kind: "saved" | "dirty" | "saving" | "error"; at?: string; msg?: string }>({ kind: "saved", at: savedAt });
   const [exportOpen, setExportOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const tour = useTour();
   const [focusAcct, setFocusAcct] = useState<string | null>(null);
   const past = useRef<BudgetDoc[]>([]);
   const future = useRef<BudgetDoc[]>([]);
@@ -140,6 +142,7 @@ export default function BudgetApp({ id, initial, savedAt, archived, portals = tr
           </a>
         ))}
         <div className="pb-rail-spacer" />
+        <a href="#" onClick={(e) => { e.preventDefault(); tour.start(); }} aria-label="Take the tour"><span className="pb-q">?</span><span className="pb-tip">Take the tour</span></a>
         <Link href="/budget"><Icon name="back" /><span className="pb-tip">All budgets</span></Link>
       </aside>
       <div className="pb-main">
@@ -152,19 +155,20 @@ export default function BudgetApp({ id, initial, savedAt, archived, portals = tr
             <b>{label}</b>
           </div>
           <div className="pb-top-spacer" />
+          <button className="pb-iconbtn pb-tour-mob" onClick={tour.start} aria-label="Take the tour"><span className="pb-q">?</span></button>
           {readOnly ? <span className="pb-save">View only</span> : <>
-          <span className={`pb-save ${status.kind === "dirty" ? "dirty" : status.kind === "error" ? "err" : ""}`}>{saveText}</span>
+          <span data-tour="save" className={`pb-save ${status.kind === "dirty" ? "dirty" : status.kind === "error" ? "err" : ""}`}>{saveText}</span>
           <button className="pb-iconbtn" title="Undo (⌘Z)" onClick={undo} disabled={!past.current.length}><Icon name="undo" /></button>
           <button className="pb-iconbtn" title="Redo (⇧⌘Z)" onClick={redo} disabled={!future.current.length}><Icon name="redo" /></button>
           </>}
           <span className="pb-total-pill"><span>Grand total</span>{money(calc.grand)}</span>
-          {access === "full" ? <button className="pb-btn" onClick={() => setShareOpen(true)}>Share</button> : null}
+          {access === "full" ? <button className="pb-btn" data-tour="share" onClick={() => setShareOpen(true)}>Share</button> : null}
           {access === "full" ? <Menu items={[
             { label: "Duplicate as Plan B", run: () => start(() => duplicateBudget(id, "(Plan B)")) },
             { label: "Duplicate as a copy", run: () => start(() => duplicateBudget(id, "(copy)")) },
             { label: archived ? "Archived" : "Archive this budget", run: () => { if (!archived) start(() => archiveBudget(id, true)); } },
           ]} disabled={pending} /> : null}
-          <button className="pb-btn dark" onClick={() => setExportOpen(true)}><Icon name="download" /> Export PDF</button>
+          <button className="pb-btn dark" data-tour="export" onClick={() => setExportOpen(true)}><Icon name="download" /> Export PDF</button>
         </header>
         <nav className="pb-mobnav">
           {VIEWS.map((v) => <button key={v.id} className={`pb-btn sm ${view === v.id ? "dark" : ""}`} onClick={() => go(v.id)}>{v.label}</button>)}
@@ -180,6 +184,7 @@ export default function BudgetApp({ id, initial, savedAt, archived, portals = tr
         {view === "versions" && <VersionsView {...props} replace={(d) => update((x) => Object.assign(x, structuredClone(d)))} />}
         </fieldset>
       </div>
+      {tour.open ? <Tour access={access} go={go} onClose={tour.close} /> : null}
       {shareOpen ? <ShareDialog id={id} onClose={() => setShareOpen(false)} /> : null}
       {exportOpen ? <ExportDialog doc={doc} calc={calc} onClose={() => setExportOpen(false)} /> : null}
     </div>
