@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getMe } from "@/lib/data";
+import { getAccess } from "@/lib/data";
 import "./budget.css";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function BudgetLayout({ children }: { children: React.ReactNode }) {
-  const me = await getMe();
+  const me = await getAccess();
   if (!me) redirect("/login?error=" + encodeURIComponent("Sign in to open production budgets."));
   return children;
 }

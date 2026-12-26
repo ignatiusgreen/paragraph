@@ -3,7 +3,7 @@ import { FoldCard } from "@/components/FoldCard";
 import { loadPrivacy } from "@/lib/privacy";
 import { Modal, SourcesField, Submit, TokenForm } from "@/components/client";
 import { fetchSource, readSources } from "@/lib/inspiration";
-import { disconnect, revokeAgentToken, saveSettings, syncCalendarNow } from "@/app/(app)/actions";
+import { addBudgetLogin, disconnect, removeBudgetLogin, revokeAgentToken, saveSettings, syncCalendarNow } from "@/app/(app)/actions";
 import { readIcsCalendars, type IcsStatus } from "@/lib/ics";
 import { adminDb } from "@/lib/supabase/admin";
 import { getSettings, getTz, rows } from "@/lib/data";
@@ -28,6 +28,7 @@ export default async function Settings() {
   // Reading the QuickBooks connection decrypts its tokens; if that fails (missing or wrong key), show why here.
   const qboRead = getQbo().then((auth) => ({ auth, error: null as string | null })).catch((e: Error) => ({ auth: null, error: e.message }));
   const [settings, google, { auth: qbo, error: qboError }, tz] = await Promise.all([getSettings(), getGoogle(), qboRead, getTz()]);
+  const budgetLogins = hasServiceKey() ? ((await adminDb().from("members").select("email,name").eq("role", "budget").order("email")).data ?? []) as { email: string; name: string | null }[] : [];
   const tokens = hasServiceKey() ? (await adminDb().from("agent_tokens").select("id,name,last_used_at,created_at").order("created_at")).data ?? [] : [];
   const feeds = Array.isArray(settings.feeds) && settings.feeds.length ? (settings.feeds as string[]) : DEFAULT_FEEDS;
   const snap = settings.qbo_snapshot as QboSnapshot | undefined;
@@ -118,6 +119,25 @@ export default async function Settings() {
               ) : <p className="small muted">No tokens yet.</p>}
             </div>
           </div>
+        </FoldCard>
+
+        <FoldCard className="s12" id="budget-logins" title="Budget-only logins" status={<Status ok={budgetLogins.length > 0}>{budgetLogins.length ? `${budgetLogins.length} ${budgetLogins.length === 1 ? "person" : "people"}` : "None"}</Status>}>
+          <p className="small muted">People here can sign in at prodbudget.paragraphfilms.com and see and edit production budgets, and nothing else on the dashboard. They sign in with a code emailed to them, so there&rsquo;s no password to share.</p>
+          {budgetLogins.length ? (
+            <div className="stack">
+              {budgetLogins.map((m) => (
+                <div key={m.email} className="row between">
+                  <span>{m.name ? <>{m.name} <span className="muted small">{m.email}</span></> : m.email}</span>
+                  <form action={removeBudgetLogin}><input type="hidden" name="email" value={m.email} /><Submit className="btn ghost sm">Remove</Submit></form>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <form action={addBudgetLogin} className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+            <input name="name" placeholder="Name" aria-label="Name" style={{ flex: "1 1 140px" }} />
+            <input name="email" type="email" required placeholder="Email" aria-label="Email" style={{ flex: "2 1 220px" }} />
+            <Submit className="btn">Add</Submit>
+          </form>
         </FoldCard>
 
         <FoldCard className="s12" id="appearance" title="Appearance">

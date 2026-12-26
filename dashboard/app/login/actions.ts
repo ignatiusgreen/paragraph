@@ -10,12 +10,13 @@ const back = (msg: string, email?: string): never =>
 /** Only people in the members table get in; the database enforces it, this just gives a clear message. */
 async function finish() {
   const supabase = await db();
-  const { data } = await supabase.from("members").select("email").limit(1);
+  // Each person can read their own row of the list: its role says where they go.
+  const { data } = await supabase.from("members").select("email,role").limit(1);
   if (!data?.length) {
     await supabase.auth.signOut();
     back("That account isn't on the access list for this dashboard.");
   }
-  redirect("/");
+  redirect(data?.[0]?.role === "budget" ? "/budget" : "/");
 }
 
 export async function passwordSignIn(form: FormData) {

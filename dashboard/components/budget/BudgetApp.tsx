@@ -24,7 +24,7 @@ const VIEWS = [
   { id: "versions", label: "Versions", icon: "history" },
 ] as const satisfies readonly { id: ViewId; label: string; icon: string }[];
 
-export default function BudgetApp({ id, initial, savedAt, archived }: { id: string; initial: BudgetDoc; savedAt: string; archived: boolean }) {
+export default function BudgetApp({ id, initial, savedAt, archived, portals = true }: { id: string; initial: BudgetDoc; savedAt: string; archived: boolean; portals?: boolean }) {
   const [doc, setDoc] = useState<BudgetDoc>(initial);
   const [view, setView] = useState<ViewId>("overview");
   const [status, setStatus] = useState<{ kind: "saved" | "dirty" | "saving" | "error"; at?: string; msg?: string }>({ kind: "saved", at: savedAt });
@@ -121,7 +121,7 @@ export default function BudgetApp({ id, initial, savedAt, archived }: { id: stri
   return (
     <div className="pb">
       <aside className="pb-rail" aria-label="Sections">
-        <PortalMenu current="budgets" className="pb-pm" />
+        {portals ? <PortalMenu current="budgets" className="pb-pm" /> : null}
         <span className="pb-rail-label">Menu</span>
         {VIEWS.slice(0, 6).map((v) => (
           <a key={v.id} href={`?view=${v.id}`} aria-current={view === v.id ? "page" : undefined} onClick={(e) => { e.preventDefault(); go(v.id); }}>

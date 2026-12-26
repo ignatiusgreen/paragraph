@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PortalMenu } from "@/components/PortalMenu";
 import { db } from "@/lib/supabase/server";
+import { getAccess } from "@/lib/data";
 import { money } from "@/lib/budget/model";
 import { Icon } from "@/components/budget/icons";
 import { NewBudgetButton, RestoreButton } from "@/components/budget/ListClient";
@@ -12,6 +13,8 @@ type Row = { id: string; title: string; grand_total: number; updated_at: string;
 export default async function BudgetList({ searchParams }: { searchParams: Promise<{ error?: string; archived?: string }> }) {
   const sp = await searchParams;
   const supabase = await db();
+  // Budget-only logins don't get the menu of the other portals.
+  const portals = (await getAccess())?.role !== "budget";
   const { data, error } = await supabase.from("budgets")
     .select("id,title,grand_total,updated_at,updated_by,archived,doc->chart,doc->meta")
     .order("updated_at", { ascending: false });
@@ -22,7 +25,7 @@ export default async function BudgetList({ searchParams }: { searchParams: Promi
   return (
     <div className="pb">
       <aside className="pb-rail" aria-label="Sections">
-        <PortalMenu current="budgets" className="pb-pm" />
+        {portals ? <PortalMenu current="budgets" className="pb-pm" /> : null}
         <Link href="/budget" aria-current="page"><Icon name="home" /><span className="pb-tip">All budgets</span></Link>
         <div className="pb-rail-spacer" />
       </aside>

@@ -10,7 +10,7 @@ import type { Client, Project, Section, Todo, Event, Note, TimelineItem } from "
  * so this doesn't ask again: it reads the email from the session token only to know which row to look for. The lookup
  * itself is what grants access: the database checks the token's signature and only shows the members table to members.
  */
-export const getMe = cache(async () => {
+const getSignedIn = async () => {
   const supabase = await db();
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -18,7 +18,17 @@ export const getMe = cache(async () => {
   try { email = token ? JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8")).email : undefined; } catch { /* not a token */ }
   if (!email) return null;
   const { data: member } = await supabase.from("members").select("*").ilike("email", email).maybeSingle();
-  return (member as { email: string; name: string | null } | null) ?? null;
+  return (member as Member | null) ?? null;
+};
+type Member = { email: string; name: string | null; role?: "full" | "budget" };
+
+/** The signed-in person, if they are on the access list: a full member, or a budget-only login. */
+export const getAccess = cache(async () => getSignedIn());
+
+/** A full member of the dashboard. Budget-only logins get null here, so every dashboard page and action turns them away. */
+export const getMe = cache(async () => {
+  const me = await getAccess();
+  return me && (me.role ?? "full") === "full" ? me : null;
 });
 
 /** The viewer's time zone (set by the browser in a cookie). */

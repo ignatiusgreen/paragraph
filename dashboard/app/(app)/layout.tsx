@@ -5,11 +5,13 @@ import { MobileMenu, NavLinks, UserMenu } from "@/components/Nav";
 import { Flash } from "@/components/Flash";
 import { PortalMenu } from "@/components/PortalMenu";
 import { PrivacyToggle, TzCookie } from "@/components/client";
-import { getMe, getProjects, getTodos, getTz } from "@/lib/data";
+import { getAccess, getMe, getProjects, getTodos, getTz } from "@/lib/data";
 import { Glyph } from "@/components/Icon";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [me, store, tz, todos, projects] = await Promise.all([getMe(), cookies(), getTz(), getTodos(), getProjects()]);
+  // A budget-only login belongs in the budget portal.
+  if (!me && (await getAccess())?.role === "budget") redirect("/budget");
   if (!me) redirect("/login?error=" + encodeURIComponent("That account isn't on the access list for this dashboard."));
   const flash = store.get("flash")?.value;
   const counts = { todos: todos.filter((t) => !t.done && t.urgent).length };

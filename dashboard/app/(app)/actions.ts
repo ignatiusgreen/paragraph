@@ -458,3 +458,28 @@ export async function setFeaturedProject(form: FormData) {
   if (error) await flash(`Couldn't save the featured project: ${error.message}`);
   refresh();
 }
+
+/** Settings → Budget-only logins: give someone a login that opens the budget portal and nothing else. */
+export async function addBudgetLogin(f: FormData) {
+  await guard();
+  const email = String(f.get("email") ?? "").trim().toLowerCase();
+  const name = String(f.get("name") ?? "").trim() || null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await flash("Enter a full email address."); return refresh(); }
+  if (!hasServiceKey()) { await flash("Budget logins need SUPABASE_SERVICE_ROLE_KEY in Vercel."); return refresh(); }
+  const admin = adminDb();
+  const { data: existing } = await admin.from("members").select("role").ilike("email", email).maybeSingle();
+  if (existing) { await flash(existing.role === "budget" ? `${email} already has a budget login.` : `${email} already has full dashboard access.`); return refresh(); }
+  const { error } = await admin.from("members").insert({ email, name, role: "budget" });
+  await flash(error ? `Couldn't add the login: ${error.message}` : `${email} can now sign in at prodbudget.paragraphfilms.com with a code sent to that email.`);
+  refresh();
+}
+
+/** Remove a budget-only login. Full members can't be removed here. */
+export async function removeBudgetLogin(f: FormData) {
+  await guard();
+  const email = String(f.get("email") ?? "").trim().toLowerCase();
+  if (!hasServiceKey()) return refresh();
+  const { error } = await adminDb().from("members").delete().ilike("email", email).eq("role", "budget");
+  await flash(error ? `Couldn't remove the login: ${error.message}` : `${email} can no longer open budgets.`);
+  refresh();
+}
