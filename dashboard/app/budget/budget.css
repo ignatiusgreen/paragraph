@@ -271,3 +271,9 @@ textarea.pb-cell { resize: none; overflow: hidden; display: block; line-height: 
 .pb-share-row .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 .pb-share-add { display: grid; grid-template-columns: 1fr 1.4fr auto auto; gap: 8px; }
 @media (max-width: 560px) { .pb-share-add { grid-template-columns: 1fr 1fr; } }
+.pb-gantt .dstep { position: absolute; top: 4px; height: 26px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 2px; padding: 0 3px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.18); color: #fff; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.pb-gantt .dstep span { min-width: 22px; text-align: center; }
+.pb-gantt .dstep button { width: 20px; height: 20px; border: 0; border-radius: 6px; background: rgba(255,255,255,.25); color: #fff; font-size: 14px; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.pb-gantt .dstep button:hover { background: rgba(255,255,255,.45); }
+.pb-gantt .dstep button:disabled { opacity: .35; cursor: default; }
+.pb.pb-menu-pop { min-height: 0; display: block; padding: 6px; gap: 0; background: #fff; }

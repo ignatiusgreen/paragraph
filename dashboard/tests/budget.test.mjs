@@ -30,3 +30,33 @@ test("schedule drives the budget", () => {
   d.schedule.phases.find((p) => p.global === "EDIT_WEEKS").length += 4;
   assert.ok(calcBudget(d).grand > before);
 });
+
+test("milestones follow their phase", async () => {
+  const { tieMilestone, syncMilestones } = await import("../lib/budget/model.ts");
+  const s = { start: "2026-01-05", phases: [{ id: "e", name: "Edit", start: 10, length: 40, color: "", global: "", note: "" }], shoot: [], crew: [], milestones: [{ id: "m", name: "Cut 1", week: 30 }], extraWeeks: 2 };
+  tieMilestone(s, s.milestones[0]);
+  assert.equal(s.milestones[0].phase, "e");
+  s.phases[0].length = 60; syncMilestones(s);
+  assert.equal(s.milestones[0].week, 40);
+  s.phases[0].start = 20; syncMilestones(s);
+  assert.equal(s.milestones[0].week, 50);
+  // After the phase: keeps its distance from the end.
+  const lock = { id: "l", name: "Picture lock", week: 85 };
+  s.milestones.push(lock); tieMilestone(s, lock);
+  assert.equal(lock.phase, "e");
+  s.phases[0].length = 70; syncMilestones(s);
+  assert.equal(lock.week, 95);
+});
+
+test("shoot days from a global fill 5-day weeks", async () => {
+  const { setShootDays, shootTotal } = await import("../lib/budget/model.ts");
+  const s = { phases: [{ id: "p", name: "Production (shoot)", start: 8, length: 10 }], shoot: [], crew: [], milestones: [] };
+  const t = { days: {} };
+  setShootDays(s, t, 12);
+  assert.deepEqual(t.days, { 8: 5, 9: 5, 10: 2 });
+  setShootDays(s, t, 16);
+  assert.deepEqual(t.days, { 8: 5, 9: 5, 10: 5, 11: 1 });
+  setShootDays(s, t, 7);
+  assert.deepEqual(t.days, { 8: 5, 9: 2 });
+  assert.equal(shootTotal(t), 7);
+});

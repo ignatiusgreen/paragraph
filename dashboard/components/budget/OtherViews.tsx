@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { getVersion, listVersions, saveVersion } from "@/app/budget/actions";
-import { type BudgetDoc, type FinanceRow, type Meta, evalExpr, feeBase, money, num, pctFmt, scheduleGlobals, scheduleSpan, shootTotal, uid, weekDate } from "@/lib/budget/model";
+import { type BudgetDoc, type FinanceRow, type Meta, evalExpr, feeBase, money, num, pctFmt, scheduleGlobals, scheduleSpan, setScheduleGlobal, shootTotal, syncMilestones, uid, weekDate } from "@/lib/budget/model";
+import { GlobalValue } from "./GlobalValue";
 import { Icon } from "./icons";
 import type { ViewProps } from "./types";
 
@@ -207,7 +208,7 @@ export function GlobalsView({ doc, calc, update, go }: ViewProps) {
           <table className="pb-table">
             <thead><tr><th>Global</th><th className="num">Value</th><th>Description</th><th className="num">Used</th></tr></thead>
             <tbody>
-              {sg.map((g) => <tr key={g.name}><td><code>{g.name}</code></td><td className="num"><b>{num(g.value)}</b></td><td className="muted">{g.desc}</td><td className="num">{usage[g.name] ?? 0}</td></tr>)}
+              {sg.map((g) => <tr key={g.name}><td><code>{g.name}</code></td><td className="num" style={{ width: 90 }}><GlobalValue name={g.name} value={g.value} set={(v) => update((d) => { setScheduleGlobal(d.schedule, g.name, v); syncMilestones(d.schedule); })} /></td><td className="muted">{g.desc}</td><td className="num">{usage[g.name] ?? 0}</td></tr>)}
             </tbody>
           </table>
         </div>

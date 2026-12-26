@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PortalMenu } from "@/components/PortalMenu";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { produce } from "immer";
+import { createPortal } from "react-dom";
 import { archiveBudget, duplicateBudget, saveBudget } from "@/app/budget/actions";
 import { type BudgetDoc, calcBudget, money } from "@/lib/budget/model";
 import { Icon } from "./icons";
@@ -186,24 +187,35 @@ export default function BudgetApp({ id, initial, savedAt, archived, portals = tr
 }
 
 export function Menu({ items, disabled, icon = "dots" }: { items: { label: string; run: () => void; danger?: boolean }[]; disabled?: boolean; icon?: string }) {
-  const [open, setOpen] = useState(false);
+  // The list opens in a layer over the page, so rows below (and the scrolling schedule) can't cover or clip it.
+  const [open, setOpen] = useState<{ top?: number; bottom?: number; right: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const close = (e: MouseEvent) => { const t = e.target as Node; if (!ref.current?.contains(t) && !pop.current?.contains(t)) setOpen(null); };
+    const gone = () => setOpen(null);
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    window.addEventListener("scroll", gone, true);
+    window.addEventListener("resize", gone);
+    return () => { document.removeEventListener("mousedown", close); window.removeEventListener("scroll", gone, true); window.removeEventListener("resize", gone); };
   }, [open]);
+  const toggle = () => {
+    if (open) return setOpen(null);
+    const r = ref.current!.getBoundingClientRect();
+    const right = window.innerWidth - r.right;
+    // Open upward near the bottom of the window.
+    setOpen(r.bottom + 40 * items.length + 20 > window.innerHeight ? { bottom: window.innerHeight - r.top + 4, right } : { top: r.bottom + 4, right });
+  };
   return (
     <div className="pb-menu" ref={ref}>
-      <button className="pb-iconbtn" disabled={disabled} onClick={() => setOpen((o) => !o)} aria-label="More"><Icon name={icon} /></button>
-      {open ? (
-        <div className="pb-menu-pop">
+      <button className="pb-iconbtn" disabled={disabled} onClick={toggle} aria-label="More" aria-expanded={!!open}><Icon name={icon} /></button>
+      {open ? createPortal(
+        <div className="pb pb-menu-pop" ref={pop} style={{ position: "fixed", top: open.top ?? "auto", bottom: open.bottom ?? "auto", right: open.right, zIndex: 200 }}>
           {items.map((it, i) => it.label === "-" ? <hr key={i} /> : (
-            <button key={i} style={it.danger ? { color: "#c43c3c" } : undefined} onClick={() => { setOpen(false); it.run(); }}>{it.label}</button>
+            <button key={i} style={it.danger ? { color: "#c43c3c" } : undefined} onClick={() => { setOpen(null); it.run(); }}>{it.label}</button>
           ))}
-        </div>
-      ) : null}
+        </div>, document.body) : null}
     </div>
   );
 }

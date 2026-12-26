@@ -1,8 +1,9 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
-import { type BudgetDoc, type Schedule, fmtDate, num, scheduleGlobals, scheduleSpan, shootTotal, uid, weekDate } from "@/lib/budget/model";
+import { type BudgetDoc, type Schedule, DAYS_PER_SHOOT_WEEK, fmtDate, num, scheduleGlobals, scheduleSpan, placeInPhase, setScheduleGlobal, shootTotal, syncMilestones, tieMilestone, uid, weekDate } from "@/lib/budget/model";
 import { Icon } from "./icons";
 import { Menu } from "./BudgetApp";
+import { GlobalValue } from "./GlobalValue";
 import type { ViewProps } from "./types";
 
 const COLORS = ["#9cc7f0", "#88c9a1", "#f0a988", "#b9a6e8", "#f3d27a", "#e8b4c8", "#7fc4c4", "#c8d77d", "#d9c3a5", "#5b7cfa", "#2fa37a", "#d78f1f"];
@@ -37,7 +38,10 @@ export default function ScheduleView({ doc, update, go }: ViewProps) {
   endDate.setDate(endDate.getDate() + 4);
   const todayWeek = (Date.now() - new Date(s.start + "T12:00:00").getTime()) / (7 * 864e5);
 
-  const upS = (fn: (s: Schedule) => void) => update((d) => fn(d.schedule));
+  // Every schedule change ends by moving the milestones that follow a phase.
+  const upS = (fn: (s: Schedule) => void) => update((d) => { fn(d.schedule); syncMilestones(d.schedule); });
+  const [hover, setHover] = useState<{ t: string; w: number } | null>(null);
+  const setDays = (tid: string, w: number, n: number) => upS((x) => { const r = x.shoot.find((y) => y.id === tid)!; const v = Math.max(0, Math.min(7, n)); if (v) r.days[String(w)] = v; else delete r.days[String(w)]; });
 
   // Month labels across the top.
   const months: { w: number; label: string }[] = [];
@@ -64,7 +68,7 @@ export default function ScheduleView({ doc, update, go }: ViewProps) {
     const dw = Math.round((e.clientX - d.x0) / W);
     upS((sc) => {
       const row = d.kind === "phase" ? sc.phases.find((p) => p.id === d.id) : d.kind === "crew" ? sc.crew.find((c) => c.id === d.id) : null;
-      if (d.kind === "ms") { const m = sc.milestones.find((x) => x.id === d.id); if (m) m.week = Math.max(0, d.start0 + dw); return; }
+      if (d.kind === "ms") { const m = sc.milestones.find((x) => x.id === d.id); if (m) { m.week = Math.max(0, d.start0 + dw); if (m.phase) tieMilestone(sc, m); } return; }
       if (!row) return;
       if (d.mode === "move") row.start = Math.max(0, d.start0 + dw);
       else if (d.mode === "r") row.length = Math.max(1, d.len0 + dw);
@@ -153,12 +157,23 @@ export default function ScheduleView({ doc, update, go }: ViewProps) {
                     return (
                       <div key={w} className={`dcell ${n ? "" : "empty"}`} style={{ left: w * W + 1, width: W - 2, background: n ? t.color : undefined }}
                         title={`Week ${w + 1} (${fmtDate(weekDate(s.start, w))}): ${n} ${t.name.toLowerCase()} day${n === 1 ? "" : "s"}`}
-                        onClick={(e) => upS((x) => { const r = x.shoot.find((y) => y.id === t.id)!; const v = Math.max(0, Math.min(7, (r.days[String(w)] ?? 0) + (e.altKey || e.shiftKey ? -1 : 1))); if (v) r.days[String(w)] = v; else delete r.days[String(w)]; })}
-                        onContextMenu={(e) => { e.preventDefault(); upS((x) => { const r = x.shoot.find((y) => y.id === t.id)!; const v = Math.max(0, (r.days[String(w)] ?? 0) - 1); if (v) r.days[String(w)] = v; else delete r.days[String(w)]; }); }}>
+                        onMouseEnter={() => setHover(n ? { t: t.id, w } : null)}
+                        onClick={() => { if (!n) { setDays(t.id, w, DAYS_PER_SHOOT_WEEK); setHover({ t: t.id, w }); } }}
+                        onContextMenu={(e) => { e.preventDefault(); setDays(t.id, w, n - 1); }}>
                         {n ? (W >= 14 ? `${n}${W >= 26 ? t.letter : ""}` : "") : "+"}
                       </div>
                     );
                   })}
+                  {hover && hover.t === t.id && (t.days[String(hover.w)] ?? 0) > 0 ? (() => {
+                    const n = t.days[String(hover.w)];
+                    return (
+                      <div className="dstep" style={{ left: hover.w * W + W / 2, background: t.color }} onMouseLeave={() => setHover(null)}>
+                        <button aria-label="One less day" onClick={() => setDays(t.id, hover.w, n - 1)}>−</button>
+                        <span>{n}d</span>
+                        <button aria-label="One more day" disabled={n >= 7} onClick={() => setDays(t.id, hover.w, n + 1)}>+</button>
+                      </div>
+                    );
+                  })() : null}
                 </div>
               </div>
             ))}
@@ -274,7 +289,7 @@ export default function ScheduleView({ doc, update, go }: ViewProps) {
                 {sg.map((g) => (
                   <tr key={g.name}>
                     <td><code>{g.name}</code><div className="muted" style={{ fontSize: 11 }}>{g.desc}</div></td>
-                    <td className="num">{num(g.value)}</td>
+                    <td className="num" style={{ width: 80 }}><GlobalValue name={g.name} value={g.value} set={(v) => upS((x) => { setScheduleGlobal(x, g.name, v); })} /></td>
                     <td className="num">{used[g.name] ? <a href="#" onClick={(e) => { e.preventDefault(); go("globals"); }} style={{ textDecoration: "underline" }}>{used[g.name]}</a> : <span className="faint">0</span>}</td>
                   </tr>
                 ))}
@@ -288,7 +303,16 @@ export default function ScheduleView({ doc, update, go }: ViewProps) {
                 {[...s.milestones].sort((a, b) => a.week - b.week).map((m) => (
                   <tr key={m.id}>
                     <td><input className="pb-cell" value={m.name} onChange={(e) => upS((x) => { x.milestones.find((y) => y.id === m.id)!.name = e.target.value; })} /></td>
-                    <td style={{ width: 70 }}><input className="pb-cell num" type="number" min={1} value={m.week + 1} title="Week" onChange={(e) => upS((x) => { x.milestones.find((y) => y.id === m.id)!.week = Math.max(0, (+e.target.value || 1) - 1); })} /></td>
+                    <td style={{ width: 70 }}><input className="pb-cell num" type="number" min={1} value={m.week + 1} title="Week" onChange={(e) => upS((x) => { const y = x.milestones.find((z) => z.id === m.id)!; y.week = Math.max(0, (+e.target.value || 1) - 1); if (y.phase) tieMilestone(x, y); })} /></td>
+                    <td style={{ width: 130 }}>
+                      <select className="pb-cell" value={m.phase ?? ""} title="Moves with this phase when it moves or changes length" onChange={(e) => upS((x) => {
+                        const y = x.milestones.find((z) => z.id === m.id)!; const p = x.phases.find((z) => z.id === e.target.value);
+                        if (!p) { y.phase = ""; delete y.at; delete y.off; return; }
+                        placeInPhase(y, p); })}>
+                        <option value="">Stays put</option>
+                        {s.phases.map((p) => <option key={p.id} value={p.id}>Moves with {p.name}</option>)}
+                      </select>
+                    </td>
                     <td className="muted" style={{ fontSize: 12, whiteSpace: "nowrap", paddingTop: 11 }}>{fmtDate(weekDate(s.start, m.week), { month: "short", day: "numeric", year: "2-digit" })}</td>
                     <td style={{ width: 34 }}><button className="pb-iconbtn" aria-label="Delete milestone" onClick={() => upS((x) => { x.milestones = x.milestones.filter((y) => y.id !== m.id); })}><Icon name="trash" /></button></td>
                   </tr>
@@ -333,7 +357,7 @@ function Section({ title, weeks, W, onAdd }: { title: string; weeks: number; W: 
 }
 
 function RowMenu({ onDelete, onUp, onDown }: { onDelete: () => void; onUp: () => void; onDown: () => void }) {
-  return <Menu items={[{ label: "Move up", run: onUp }, { label: "Move down", run: onDown }, { label: "-", run: () => {} }, { label: "Delete row", danger: true, run: onDelete }]} />;
+  return <Menu items={[{ label: "Move up", run: onUp }, { label: "Move down", run: onDown }, { label: "-", run: () => {} }, { label: "Delete", danger: true, run: onDelete }]} />;
 }
 
 function Fill({ onFill }: { onFill: (from: number, to: number, n: number) => void }) {

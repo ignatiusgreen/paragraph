@@ -73,6 +73,9 @@ export interface Milestone {
   id: string;
   name: string;
   week: number;
+  phase?: string; // id of the phase it moves with; "" = stays put. Missing on older budgets until normalize() ties it.
+  at?: number; // where in that phase: 0 = its first week, 1 = the week after its last
+  off?: number; // weeks before the phase starts (negative) or after it ends
 }
 
 export interface Schedule {
@@ -222,6 +225,87 @@ export function scheduleGlobals(s: Schedule): { name: string; value: number; des
   return out;
 }
 
+// ---------- Milestones follow phases ----------
+/** Pick the phase a milestone belongs to: by its name (cuts and picture lock go with the edit), else the shortest phase that holds it, else the nearest one. */
+export function pickPhase(s: Schedule, m: Milestone): Phase | null {
+  const named = (re: RegExp) => s.phases.find((p) => re.test(p.name));
+  if (/edit|cut|assembl|lock|rough|fine/i.test(m.name)) { const p = named(/edit/i); if (p) return p; }
+  if (/deliver/i.test(m.name)) { const p = named(/festival|distribut|deliver/i) ?? named(/finish|post/i); if (p) return p; }
+  if (/shoot|wrap/i.test(m.name)) { const p = named(/shoot|production/i); if (p) return p; }
+  let best: Phase | null = null, bestScore = Infinity;
+  for (const p of s.phases) {
+    const inside = m.week >= p.start && m.week <= p.start + p.length;
+    const dist = inside ? 0 : Math.min(Math.abs(m.week - p.start), Math.abs(m.week - (p.start + p.length)));
+    const score = dist * 1000 + p.length;
+    if (score < bestScore) { bestScore = score; best = p; }
+  }
+  return best;
+}
+
+/** Record where a milestone sits against its phase: a share of the way through it, or weeks before or after it. */
+export function placeInPhase(m: Milestone, p: Phase) {
+  m.phase = p.id;
+  const end = p.start + p.length;
+  if (m.week < p.start) { m.at = 0; m.off = m.week - p.start; }
+  else if (m.week > end) { m.at = 1; m.off = m.week - end; }
+  else { m.at = p.length ? (m.week - p.start) / p.length : 0; m.off = 0; }
+}
+
+/** Tie a milestone to a phase: the one it already follows, or the best match. */
+export function tieMilestone(s: Schedule, m: Milestone) {
+  const p = (m.phase && s.phases.find((x) => x.id === m.phase)) || pickPhase(s, m);
+  if (!p) { m.phase = ""; delete m.at; delete m.off; return; }
+  placeInPhase(m, p);
+}
+
+/** Move each tied milestone to its place in its phase, after a phase moved or changed length. */
+export function syncMilestones(s: Schedule) {
+  for (const m of s.milestones) {
+    if (!m.phase) continue;
+    const p = s.phases.find((x) => x.id === m.phase);
+    if (!p) { m.phase = ""; delete m.at; delete m.off; continue; }
+    m.week = Math.max(0, p.start + Math.round((m.at ?? 0) * p.length) + (m.off ?? 0));
+  }
+}
+
+// ---------- Editing schedule numbers from the Globals page ----------
+export const DAYS_PER_SHOOT_WEEK = 5;
+
+/** Set a shoot type's total days. Adds days after its last shoot week (topping that week up to 5 first), or removes them from the end. */
+export function setShootDays(s: Schedule, t: ShootType, total: number) {
+  total = Math.max(0, Math.round(total));
+  let have = shootTotal(t);
+  const weeksUsed = () => Object.keys(t.days).filter((k) => t.days[k]).map(Number).sort((a, b) => a - b);
+  while (have > total) {
+    const w = weeksUsed().pop()!;
+    const take = Math.min(t.days[w], have - total);
+    t.days[w] -= take; have -= take;
+    if (!t.days[w]) delete t.days[w];
+  }
+  if (have < total) {
+    const used = weeksUsed();
+    const shootPhase = s.phases.find((p) => /shoot|production/i.test(p.name) && !/pre|post/i.test(p.name));
+    let w = used.length ? used[used.length - 1] : (shootPhase?.start ?? 0);
+    while (have < total) {
+      const room = DAYS_PER_SHOOT_WEEK - (t.days[w] ?? 0);
+      if (room > 0) { const add = Math.min(room, total - have); t.days[w] = (t.days[w] ?? 0) + add; have += add; }
+      w++;
+    }
+  }
+}
+
+/** Change the schedule from a global's new value. Returns false for globals the schedule works out itself (totals). */
+export function setScheduleGlobal(s: Schedule, name: string, value: number): boolean {
+  const n = name.toUpperCase();
+  const t = s.shoot.find((x) => x.global.toUpperCase() === n);
+  if (t) { setShootDays(s, t, value); return true; }
+  const p = s.phases.find((x) => x.global.toUpperCase() === n);
+  if (p) { p.length = Math.max(1, Math.round(value)); syncMilestones(s); return true; }
+  const c = s.crew.find((x) => x.global.toUpperCase() === n);
+  if (c) { c.length = Math.max(1, Math.round(value)); return true; }
+  return false;
+}
+
 export function buildEnv(doc: BudgetDoc): { env: Env; errors: Record<string, string> } {
   const env: Env = {};
   const errors: Record<string, string> = {};
@@ -333,6 +417,7 @@ export const pctFmt = (n: number) => `${(Math.round(n * 10000) / 100).toString()
 export function normalize(doc: BudgetDoc): BudgetDoc {
   doc.schedule.extraWeeks ??= 4;
   doc.schedule.milestones ??= [];
+  for (const m of doc.schedule.milestones) if (m.phase === undefined) tieMilestone(doc.schedule, m);
   doc.finance ??= { secured: [], pending: [] };
   doc.meta.notes ??= ["", "", ""];
   return doc;
