@@ -57,7 +57,8 @@ export async function sendCode(form: FormData) {
   // The link in the email must come back to the same address the person is on (prodbudget or the dashboard):
   // the sign-in is tied to this browser's cookies for that address.
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: allowed, emailRedirectTo: `${await origin()}/auth/callback` } });
-  if (error) back(/signups not allowed|not found/i.test(error.message) ? "No login exists for that email." : error.message);
+  if (error) back(/signups not allowed|not found/i.test(error.message) ? "No login exists for that email."
+    : /rate limit/i.test(error.message) ? "Too many sign-in emails have gone out in the last hour. Please try again in about an hour, or use the code from an email you already got." : error.message, email);
   redirect(`/login?email=${encodeURIComponent(email)}&sent=1`);
 }
 
