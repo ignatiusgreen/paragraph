@@ -33,7 +33,7 @@ export default async function BudgetList({ searchParams }: { searchParams: Promi
         <header className="pb-top">
           <div className="pb-crumbs"><span>Paragraph</span><Icon name="chev" className="ic" /><b>Production budgets</b></div>
           <div className="pb-top-spacer" />
-          <NewBudgetButton />
+          {portals ? <NewBudgetButton /> : null}
         </header>
         <div className="pb-page">
           <div className="pb-head">
@@ -45,7 +45,12 @@ export default async function BudgetList({ searchParams }: { searchParams: Promi
           {missingTable ? (
             <div className="pb-err">The budget tables aren&apos;t in the database yet. Run <code>dashboard/supabase/migrations/0020_budgets.sql</code> in Supabase (SQL editor) and reload.</div>
           ) : null}
-          {active.length === 0 && !missingTable ? (
+          {active.length === 0 && !missingTable && !portals ? (
+            <div className="pb-card pb-empty">
+              <h2>Nothing shared with you yet</h2>
+              <p style={{ margin: "8px 0 0" }}>Budgets show up here once Paragraph shares them with you.</p>
+            </div>
+          ) : active.length === 0 && !missingTable ? (
             <div className="pb-card pb-empty">
               <h2>No budgets yet</h2>
               <p style={{ margin: "8px 0 18px" }}>Start from the IDA documentary template or the studio episodic chart.</p>
@@ -66,7 +71,7 @@ export default async function BudgetList({ searchParams }: { searchParams: Promi
               ))}
             </div>
           )}
-          {archived.length ? (
+          {archived.length && portals ? (
             <details className="pb-card">
               <summary style={{ cursor: "pointer", fontWeight: 600 }}>Archived · {archived.length}</summary>
               <table className="pb-table" style={{ marginTop: 10 }}>

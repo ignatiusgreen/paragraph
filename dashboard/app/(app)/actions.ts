@@ -480,6 +480,7 @@ export async function removeBudgetLogin(f: FormData) {
   const email = String(f.get("email") ?? "").trim().toLowerCase();
   if (!hasServiceKey()) return refresh();
   const { error } = await adminDb().from("members").delete().ilike("email", email).eq("role", "budget");
+  if (!error) await adminDb().from("budget_shares").delete().eq("email", email);
   await flash(error ? `Couldn't remove the login: ${error.message}` : `${email} can no longer open budgets.`);
   refresh();
 }

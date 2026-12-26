@@ -10,6 +10,7 @@ import DetailView from "./DetailView";
 import ScheduleView from "./ScheduleView";
 import { FinanceView, GlobalsView, InfoView, OverviewView, TopsheetView, VersionsView } from "./OtherViews";
 import ExportDialog from "./ExportDialog";
+import ShareDialog from "./ShareDialog";
 
 import type { Update, ViewId } from "./types";
 
@@ -24,11 +25,13 @@ const VIEWS = [
   { id: "versions", label: "Versions", icon: "history" },
 ] as const satisfies readonly { id: ViewId; label: string; icon: string }[];
 
-export default function BudgetApp({ id, initial, savedAt, archived, portals = true }: { id: string; initial: BudgetDoc; savedAt: string; archived: boolean; portals?: boolean }) {
+export default function BudgetApp({ id, initial, savedAt, archived, portals = true, access = "full" }: { id: string; initial: BudgetDoc; savedAt: string; archived: boolean; portals?: boolean; access?: "full" | "edit" | "view" }) {
+  const readOnly = access === "view";
   const [doc, setDoc] = useState<BudgetDoc>(initial);
   const [view, setView] = useState<ViewId>("overview");
   const [status, setStatus] = useState<{ kind: "saved" | "dirty" | "saving" | "error"; at?: string; msg?: string }>({ kind: "saved", at: savedAt });
   const [exportOpen, setExportOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [focusAcct, setFocusAcct] = useState<string | null>(null);
   const past = useRef<BudgetDoc[]>([]);
   const future = useRef<BudgetDoc[]>([]);
@@ -53,6 +56,7 @@ export default function BudgetApp({ id, initial, savedAt, archived, portals = tr
   const docRef = useRef(doc);
   const [, setHist] = useState(0);
   const update: Update = useCallback((fn) => {
+    if (readOnly) return;
     const prev = docRef.current;
     const next = produce(prev, fn);
     if (next === prev) return;
@@ -64,7 +68,7 @@ export default function BudgetApp({ id, initial, savedAt, archived, portals = tr
     setDoc(next);
     setHist(past.current.length);
     setStatus({ kind: "dirty" });
-  }, []);
+  }, [readOnly]);
 
   const undo = useCallback(() => {
     const p = past.current.pop();
@@ -147,20 +151,24 @@ export default function BudgetApp({ id, initial, savedAt, archived, portals = tr
             <b>{label}</b>
           </div>
           <div className="pb-top-spacer" />
+          {readOnly ? <span className="pb-save">View only</span> : <>
           <span className={`pb-save ${status.kind === "dirty" ? "dirty" : status.kind === "error" ? "err" : ""}`}>{saveText}</span>
           <button className="pb-iconbtn" title="Undo (⌘Z)" onClick={undo} disabled={!past.current.length}><Icon name="undo" /></button>
           <button className="pb-iconbtn" title="Redo (⇧⌘Z)" onClick={redo} disabled={!future.current.length}><Icon name="redo" /></button>
+          </>}
           <span className="pb-total-pill"><span>Grand total</span>{money(calc.grand)}</span>
-          <Menu items={[
+          {access === "full" ? <button className="pb-btn" onClick={() => setShareOpen(true)}>Share</button> : null}
+          {access === "full" ? <Menu items={[
             { label: "Duplicate as Plan B", run: () => start(() => duplicateBudget(id, "(Plan B)")) },
             { label: "Duplicate as a copy", run: () => start(() => duplicateBudget(id, "(copy)")) },
             { label: archived ? "Archived" : "Archive this budget", run: () => { if (!archived) start(() => archiveBudget(id, true)); } },
-          ]} disabled={pending} />
+          ]} disabled={pending} /> : null}
           <button className="pb-btn dark" onClick={() => setExportOpen(true)}><Icon name="download" /> Export PDF</button>
         </header>
         <nav className="pb-mobnav">
           {VIEWS.map((v) => <button key={v.id} className={`pb-btn sm ${view === v.id ? "dark" : ""}`} onClick={() => go(v.id)}>{v.label}</button>)}
         </nav>
+        <fieldset disabled={readOnly} className="pb-fs">
         {view === "overview" && <OverviewView {...props} />}
         {view === "schedule" && <ScheduleView {...props} />}
         {view === "globals" && <GlobalsView {...props} />}
@@ -169,7 +177,9 @@ export default function BudgetApp({ id, initial, savedAt, archived, portals = tr
         {view === "finance" && <FinanceView {...props} />}
         {view === "info" && <InfoView {...props} />}
         {view === "versions" && <VersionsView {...props} replace={(d) => update((x) => Object.assign(x, structuredClone(d)))} />}
+        </fieldset>
       </div>
+      {shareOpen ? <ShareDialog id={id} onClose={() => setShareOpen(false)} /> : null}
       {exportOpen ? <ExportDialog doc={doc} calc={calc} onClose={() => setExportOpen(false)} /> : null}
     </div>
   );

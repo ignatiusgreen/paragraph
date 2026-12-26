@@ -122,7 +122,7 @@ export default async function Settings() {
         </FoldCard>
 
         <FoldCard className="s12" id="budget-logins" title="Budget-only logins" status={<Status ok={budgetLogins.length > 0}>{budgetLogins.length ? `${budgetLogins.length} ${budgetLogins.length === 1 ? "person" : "people"}` : "None"}</Status>}>
-          <p className="small muted">People here can sign in at prodbudget.paragraphfilms.com and see and edit production budgets, and nothing else on the dashboard. They sign in with a code emailed to them, so there&rsquo;s no password to share.</p>
+          <p className="small muted">People here can sign in at prodbudget.paragraphfilms.com and see only the budgets you share with them (use Share on a budget), and nothing else on the dashboard. They sign in with a code emailed to them, so there&rsquo;s no password to share.</p>
           {budgetLogins.length ? (
             <div className="stack">
               {budgetLogins.map((m) => (

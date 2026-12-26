@@ -11,7 +11,14 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
   const supabase = await db();
   const { data } = await supabase.from("budgets").select("id,doc,updated_at,archived").eq("id", id).maybeSingle();
   if (!data) notFound();
-  // Budget-only logins don't get the menu of the other portals.
-  const portals = (await getAccess())?.role !== "budget";
-  return <BudgetApp id={data.id} initial={normalize(data.doc as BudgetDoc)} savedAt={data.updated_at} archived={data.archived} portals={portals} />;
+  // Budget-only logins see this budget only if it's shared with them (the database checks that too), and no menu of the other portals.
+  const full = (await getAccess())?.role !== "budget";
+  let access: "full" | "edit" | "view" = "full";
+  if (!full) {
+    const { data: me } = await supabase.auth.getUser();
+    const { data: share } = await supabase.from("budget_shares").select("can_edit").eq("budget_id", id).eq("email", (me.user?.email ?? "").toLowerCase()).maybeSingle();
+    if (!share) notFound();
+    access = share.can_edit ? "edit" : "view";
+  }
+  return <BudgetApp id={data.id} initial={normalize(data.doc as BudgetDoc)} savedAt={data.updated_at} archived={data.archived} portals={full} access={access} />;
 }
