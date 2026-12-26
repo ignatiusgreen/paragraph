@@ -2,7 +2,17 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/supabase/server";
 import { adminDb } from "@/lib/supabase/admin";
+import { headers } from "next/headers";
 import { appUrl, hasServiceKey } from "@/lib/integrations";
+
+/** The address this request came in on, e.g. https://prodbudget.paragraphfilms.com. */
+async function origin() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (!host) return appUrl();
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
 
 const back = (msg: string, email?: string): never =>
   redirect(`/login?${email ? `email=${encodeURIComponent(email)}&` : ""}error=${encodeURIComponent(msg)}`);
@@ -37,8 +47,16 @@ export async function sendCode(form: FormData) {
     if (!data) back("That email isn't on the access list for this dashboard.");
     allowed = true;
   }
+  // A first-time person gets their login made here, already confirmed. Otherwise the first email is a
+  // "confirm your signup" link with no code in it.
+  if (allowed) {
+    const { error } = await adminDb().auth.admin.createUser({ email, email_confirm: true });
+    if (error && !/already|registered|exists/i.test(error.message)) back(`Couldn't set up the login: ${error.message}`, email);
+  }
   const supabase = await db();
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: allowed, emailRedirectTo: `${appUrl()}/auth/callback` } });
+  // The link in the email must come back to the same address the person is on (prodbudget or the dashboard):
+  // the sign-in is tied to this browser's cookies for that address.
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: allowed, emailRedirectTo: `${await origin()}/auth/callback` } });
   if (error) back(/signups not allowed|not found/i.test(error.message) ? "No login exists for that email." : error.message);
   redirect(`/login?email=${encodeURIComponent(email)}&sent=1`);
 }
