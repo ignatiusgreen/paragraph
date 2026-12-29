@@ -1231,3 +1231,44 @@ svg.pi { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke
 .pstage-arrow:disabled { color: rgba(4,27,33,.2); cursor: default; }
 .pstage-error { flex-basis: 100%; margin: 0; padding: 8px 14px; border-top: 1px solid var(--line); color: var(--danger); font-size: 13px; }
 .pstage.flat .pstage-step { padding-top: 10px; }
+
+/* Project completed: the celebration overlay */
+.cel { position: fixed; inset: 0; z-index: 1000; background: #0f1b20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; animation: cel-in .35s ease-out both; cursor: pointer; }
+.cel-art { width: min(92vw, calc((100dvh - 230px) * 600 / 700)); height: auto; max-height: calc(100dvh - 230px); overflow: visible; }
+.cel-scene { transform-box: fill-box; transform-origin: 50% 60%; animation: cel-pop .55s .15s cubic-bezier(.2,.8,.3,1.15) both; }
+.cel-hand { animation: cel-hand 2.6s both; }
+.cel-cherry-fall { animation: cel-cherry 2.4s both; }
+.cel-ripple { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cel-ripple .8s 2.1s ease-out both; }
+.cel-splash circle { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.cel-splash .d1 { animation: cel-d1 .55s 2.1s ease-out both; }
+.cel-splash .d2 { animation: cel-d2 .55s 2.12s ease-out both; }
+.cel-splash .d3 { animation: cel-d3 .5s 2.1s ease-out both; }
+.cel-text { text-align: center; color: #f6dccb; animation: cel-text .7s 2.35s ease-out both; cursor: default; }
+.cel-text h2 { margin: 0; font: 600 clamp(34px, 6vw, 56px)/1.05 var(--sans); letter-spacing: -0.02em; color: #fff; }
+.cel-text p { margin: 4px 0 18px; font: 400 clamp(20px, 3vw, 28px)/1.2 var(--sans); color: #f3b766; }
+.cel-text .btn { background: #f3b766; color: #0f1b20; border-color: #f3b766; min-width: 140px; }
+@keyframes cel-in { from { opacity: 0; } }
+@keyframes cel-pop { from { opacity: 0; transform: scale(.92) translateY(14px); } }
+@keyframes cel-hand {
+  0%, 19% { transform: translate(360px, -420px); animation-timing-function: cubic-bezier(.2,.7,.3,1); }
+  54%, 69% { transform: translate(0, 0); animation-timing-function: cubic-bezier(.5,0,.8,.4); }
+  100% { transform: translate(380px, -440px); }
+}
+@keyframes cel-cherry {
+  0%, 21% { transform: translate(360px, -420px); animation-timing-function: cubic-bezier(.2,.7,.3,1); }
+  58%, 75% { transform: translate(0, 0); animation-timing-function: cubic-bezier(.55,0,1,.6); }
+  88% { transform: translate(0, 154px); animation-timing-function: ease-out; }
+  94% { transform: translate(0, 145px); animation-timing-function: ease-in; }
+  100% { transform: translate(0, 152px); }
+}
+@keyframes cel-ripple { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes cel-d1 { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(-26px, -40px); } }
+@keyframes cel-d2 { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(24px, -46px); } }
+@keyframes cel-d3 { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(2px, -58px); } }
+@keyframes cel-text { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cel, .cel-scene, .cel-text { animation: none; }
+  .cel-hand { animation: none; opacity: 0; }
+  .cel-cherry-fall { animation: none; transform: translate(0, 152px); }
+  .cel-ripple, .cel-splash circle { animation: none; opacity: 0; }
+}

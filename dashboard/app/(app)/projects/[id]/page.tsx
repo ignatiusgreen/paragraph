@@ -11,6 +11,7 @@ import { Tabs } from "@/components/Tabs";
 import { WidgetGrid } from "@/components/WidgetGrid";
 import { ProjectLinks } from "@/components/ProjectLinks";
 import { StageBar } from "@/components/StageBar";
+import { CompleteButton } from "@/components/CompleteButton";
 import { saveRow, setProjectRole, syncWorkbackNow } from "@/app/(app)/actions";
 import { after } from "next/server";
 import { adminDb } from "@/lib/supabase/admin";
@@ -75,6 +76,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         eyebrow={[KIND_LABEL[project.kind], stageLabel(project.kind, project.stage), client?.name, project.archived ? "Archived" : null].filter(Boolean).join(" · ")}
         sub={project.logline ?? undefined}>
         <Link className="btn ghost" href={KIND_PATH[project.kind]}>‹ All {KIND_LABEL[project.kind].toLowerCase()}</Link>
+        <CompleteButton id={project.id} archived={!!project.archived} />
         <Modal label="Edit project" title={project.title}>
           <RowForm table="projects" id={project.id} bools={["archived"]} what="this project" hidden={{ _after_delete: KIND_PATH[project.kind] }}>
             <ProjectFields kind={project.kind} project={project} clients={clients} />

@@ -484,3 +484,13 @@ export async function removeBudgetLogin(f: FormData) {
   await flash(error ? `Couldn't remove the login: ${error.message}` : `${email} can no longer open budgets.`);
   refresh();
 }
+
+/** The project banner's "Completed": archive the project (or bring it back). */
+export async function completeProject(id: string, done: boolean): Promise<{ error?: string }> {
+  const supabase = await guard();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: "Project not found." };
+  const { error } = await supabase.from("projects").update({ archived: done }).eq("id", id);
+  if (error) return { error: error.message };
+  refresh();
+  return {};
+}
