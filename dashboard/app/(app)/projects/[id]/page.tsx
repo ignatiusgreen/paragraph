@@ -10,6 +10,7 @@ import { NewNoteButton, NoteDraft } from "@/components/NewNote";
 import { Tabs } from "@/components/Tabs";
 import { WidgetGrid } from "@/components/WidgetGrid";
 import { ProjectLinks } from "@/components/ProjectLinks";
+import { StageBar } from "@/components/StageBar";
 import { saveRow, setProjectRole, syncWorkbackNow } from "@/app/(app)/actions";
 import { after } from "next/server";
 import { adminDb } from "@/lib/supabase/admin";
@@ -80,6 +81,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </RowForm>
         </Modal>
       </PageHead>
+
+      {/* Where the project stands. Branded shows the steps of its current phase (Creative Development, Production or Post), as its board does. */}
+      <StageBar projectId={project.id} stage={project.stage} steps={(project.kind === "client" && phase ? stages.filter((s) => s.group === phase) : stages).map((s) => ({ value: s.value, label: s.label, group: s.group }))} />
 
       {/* Key info, as on the contract: always at the top. Start and finish fall back to the timeline's first and last dates. */}
       <section className="keyinfo" aria-label="Key info">
