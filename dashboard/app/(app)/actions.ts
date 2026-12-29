@@ -63,6 +63,9 @@ export async function saveRow(f: FormData) {
     row.project_id = made.id;
   }
 
+  // A personal project has no client and no job number.
+  if (table === "projects" && row.personal === true) { row.client_id = null; row.job_number = null; }
+
   if (table === "todos") {
     // The project picker also offers "Operations" and "Personal": no project, but filed under that column.
     if ("project_id" in row) {

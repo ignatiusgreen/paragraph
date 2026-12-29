@@ -93,9 +93,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           const dates = timeline.flatMap((i) => [i.start_date, i.end_date ?? i.start_date]).sort();
           const start = project.start_on ?? dates[0] ?? null, finish = project.finish_on ?? dates[dates.length - 1] ?? null;
           const cells: [string, React.ReactNode, boolean?][] = [
-            ...(isClientWork(project.kind) ? [["Client", client?.name ?? "—"] as [string, React.ReactNode]] : []),
+            // A personal project has no client and no job number.
+            ...(isClientWork(project.kind) && !project.personal ? [["Client", client?.name ?? "—"] as [string, React.ReactNode]] : []),
             ["Job name", project.job_name || project.title],
-            ["Job number", project.job_number || "—"],
+            ...(project.personal ? [] : [["Job number", project.job_number || "—"] as [string, React.ReactNode]]),
             ["Start", start ? fmtDate(start, "long") : "—", !project.start_on && !!start],
             ["Finish", finish ? fmtDate(finish, "long") : "—", !project.finish_on && !!finish],
             ["Budget", project.budget != null ? money(project.budget) : "—"],

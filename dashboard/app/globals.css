@@ -1272,3 +1272,11 @@ svg.pi { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke
   .cel-cherry-fall { animation: none; transform: translate(0, 152px); }
   .cel-ripple, .cel-splash circle { animation: none; opacity: 0; }
 }
+
+/* Project form: work or personal */
+.ptabs { display: flex; border: 1px solid var(--line-strong); }
+.ptabs button { flex: 1; padding: 10px 12px; background: none; border: 0; font-weight: 600; cursor: pointer; color: var(--muted); }
+.ptabs button + button { border-left: 1px solid var(--line-strong); }
+.ptabs button.on { background: var(--dusk); color: #fff; }
+.work-only { display: contents; }
+form[data-personal="1"] .work-only { display: none; }
