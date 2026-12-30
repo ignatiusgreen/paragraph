@@ -73,12 +73,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   return (
     <>
       <PageHead section={SECTION[project.kind]} image={project.image_url} title={project.title}
-        eyebrow={[KIND_LABEL[project.kind], stageLabel(project.kind, project.stage), client?.name, project.archived ? "Archived" : null].filter(Boolean).join(" · ")}
+        eyebrow={[KIND_LABEL[project.kind], stageLabel(project.kind, project.stage), client?.name, project.archived ? (project.cancelled ? "Cancelled" : "Completed") : null].filter(Boolean).join(" · ")}
         sub={project.logline ?? undefined}>
         <Link className="btn ghost" href={KIND_PATH[project.kind]}>‹ All {KIND_LABEL[project.kind].toLowerCase()}</Link>
         <CompleteButton id={project.id} archived={!!project.archived} />
         <Modal label="Edit project" title={project.title}>
-          <RowForm table="projects" id={project.id} bools={["archived"]} what="this project" hidden={{ _after_delete: KIND_PATH[project.kind] }}>
+          <RowForm table="projects" id={project.id} bools={["archived", "cancelled"]} what="this project" hidden={{ _after_delete: KIND_PATH[project.kind] }}>
             <ProjectFields kind={project.kind} project={project} clients={clients} />
           </RowForm>
         </Modal>

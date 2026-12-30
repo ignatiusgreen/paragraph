@@ -1255,3 +1255,9 @@ svg.pi { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke
 .ptabs button.on { background: var(--dusk); color: #fff; }
 .work-only { display: contents; }
 form[data-personal="1"] .work-only { display: none; }
+
+/* Section pages: completed and cancelled projects */
+.done-card { margin-top: var(--gap); }
+.done-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.done-tile { display: flex; flex-direction: column; gap: 6px; }
+.done-tile .pcard { box-shadow: 0 0 0 1px var(--line); }

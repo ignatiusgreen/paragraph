@@ -65,6 +65,15 @@ export async function saveRow(f: FormData) {
 
   // A personal project has no client and no job number.
   if (table === "projects" && row.personal === true) { row.client_id = null; row.job_number = null; }
+  // A cancelled project leaves the boards too. Note when a project closes (completed or cancelled), for the lists.
+  if (table === "projects" && row.cancelled === true) row.archived = true;
+  if (table === "projects" && "archived" in row) {
+    if (!row.archived) { row.closed_at = null; row.cancelled = false; }
+    else {
+      const { data: was } = id ? await supabase.from("projects").select("archived").eq("id", id).maybeSingle() : { data: null };
+      if (!was?.archived) row.closed_at = new Date().toISOString();
+    }
+  }
 
   if (table === "todos") {
     // The project picker also offers "Operations" and "Personal": no project, but filed under that column.
@@ -492,7 +501,7 @@ export async function removeBudgetLogin(f: FormData) {
 export async function completeProject(id: string, done: boolean): Promise<{ error?: string }> {
   const supabase = await guard();
   if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: "Project not found." };
-  const { error } = await supabase.from("projects").update({ archived: done }).eq("id", id);
+  const { error } = await supabase.from("projects").update({ archived: done, cancelled: false, closed_at: done ? new Date().toISOString() : null }).eq("id", id);
   if (error) return { error: error.message };
   refresh();
   return {};

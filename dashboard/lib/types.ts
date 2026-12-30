@@ -7,7 +7,7 @@ export type Client = { id: string; name: string; qbo_id: string | null; email: s
 export type Project = {
   id: string; kind: Kind; title: string; client_id: string | null; stage: string; logline: string | null; notes: string | null;
   image_url: string | null; links: LinkItem[]; budget: number | null; hard_costs: number | null; invoiced: number | null;
-  probability: number | null; expected_on: string | null; archived: boolean; created_at: string; personal?: boolean; mood_folder_id?: string | null; files_folder_id?: string | null;
+  probability: number | null; expected_on: string | null; archived: boolean; created_at: string; personal?: boolean; cancelled?: boolean; closed_at?: string | null; mood_folder_id?: string | null; files_folder_id?: string | null;
   /** Branded: is Paragraph producing, or is jG only directing? Null until asked. */
   our_role?: "producing" | "directing" | null;
   /** The agency's workback sheet (Drive link) the timeline follows, and the last sync. */

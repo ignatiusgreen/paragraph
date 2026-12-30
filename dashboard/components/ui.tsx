@@ -3,6 +3,7 @@ import { ClientPicker } from "./ClientPicker";
 import { PersonalTabs } from "./PersonalTabs";
 import { ActionForm, ColorField, Delete, ImageField, Modal, ProjectPicker, StageBoard, Submit, TodoCheck } from "./client";
 import { deleteRow, saveRow, saveSection } from "@/app/(app)/actions";
+import { db } from "@/lib/supabase/server";
 import { getSection, getTodoBars } from "@/lib/data";
 import { fmtDate, fmtTime, money, relDay } from "@/lib/format";
 import { categoryLabel, GLOBAL_SECTION, KIND_LABEL, listValue, REMINDERS, TODO_LISTS, STAGES, stageLabel, type Client, type Event, type Kind, type Project, type Section, type Todo, firstStage, type Lead, isClientWork } from "@/lib/types";
@@ -255,6 +256,7 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
       <div className="full"><ImageField name="image_url" label={isClientWork(kind) ? "Thumbnail" : "Key art / thumbnail"} defaultValue={project?.image_url} folder="projects" /></div>
       <F label="Notes" name="notes" type="textarea" defaultValue={project?.notes} full rows={3} />
       {project ? <Check label="Archive (hide from boards)" name="archived" defaultChecked={project.archived} /> : null}
+      {project ? <Check label="Cancelled (stopped before it was finished; moves to the Cancelled list)" name="cancelled" defaultChecked={!!project.cancelled} /> : null}
     </div>
   );
 }
@@ -347,3 +349,45 @@ export function Board({ kind, stages, projects, clients, todos, list }: { kind: 
   );
 }
 export { stageLabel };
+
+/** The bottom of a section page: completed projects as tiles, then cancelled ones as a list. */
+export async function DoneProjects({ kind, clients }: { kind: Kind; clients: Client[] }) {
+  const supabase = await db();
+  const { data } = await supabase.from("projects").select("*").eq("kind", kind).eq("archived", true).order("closed_at", { ascending: false, nullsFirst: false });
+  const all = (data ?? []) as Project[];
+  const completed = all.filter((p) => !p.cancelled), cancelled = all.filter((p) => p.cancelled);
+  const when = (p: Project) => (p.closed_at ? new Date(p.closed_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" }) : "");
+  return (
+    <>
+      <Card title={`Completed · ${completed.length}`} className="done-card">
+        {completed.length ? (
+          <div className="done-grid">
+            {completed.map((p) => (
+              <div key={p.id} className="done-tile">
+                <ProjectCard project={p} clients={clients} todos={[]} />
+                {p.closed_at ? <span className="tiny muted">Completed {when(p)}</span> : null}
+              </div>
+            ))}
+          </div>
+        ) : <Empty>Projects you mark Completed show up here.</Empty>}
+      </Card>
+      <Card title={`Cancelled · ${cancelled.length}`} className="done-card">
+        {cancelled.length ? (
+          <div className="tablewrap"><table>
+            <thead><tr><th>Project</th>{isClientWork(kind) ? <th>Client</th> : null}<th>Stopped at</th><th>Cancelled</th></tr></thead>
+            <tbody>
+              {cancelled.map((p) => (
+                <tr key={p.id}>
+                  <td><Link href={`/projects/${p.id}`}>{p.title}</Link></td>
+                  {isClientWork(kind) ? <td>{clients.find((c) => c.id === p.client_id)?.name ?? "—"}</td> : null}
+                  <td>{stageLabel(kind, p.stage)}</td>
+                  <td className="muted">{when(p) || "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        ) : <Empty>To cancel a project, open it, choose Edit project and tick Cancelled.</Empty>}
+      </Card>
+    </>
+  );
+}

@@ -1,8 +1,8 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { completeProject } from "@/app/(app)/actions";
-import { Celebration } from "./Celebration";
+import { Celebration, preloadCelebration } from "./Celebration";
 
 /** "Completed" in the project banner: archives the project and celebrates. On an archived project it reopens it. */
 export function CompleteButton({ id, archived }: { id: string; archived: boolean }) {
@@ -10,6 +10,12 @@ export function CompleteButton({ id, archived }: { id: string; archived: boolean
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const router = useRouter();
+  // Load the animation in the background once the page is idle, so it plays at once.
+  useEffect(() => {
+    if (archived) return;
+    const idle = (window as Window & { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback;
+    if (idle) idle(preloadCelebration); else window.setTimeout(preloadCelebration, 1500);
+  }, [archived]);
   const run = (done: boolean) => {
     setError("");
     if (done) setParty(true);

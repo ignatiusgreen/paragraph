@@ -1,4 +1,4 @@
-import { Board, Card, Empty, F, NewProject, PageHead, RowForm } from "@/components/ui";
+import { Board, Card, Empty, F, NewProject, PageHead, RowForm, DoneProjects } from "@/components/ui";
 import { loadPrivacy } from "@/lib/privacy";
 import { Modal, Submit } from "@/components/client";
 import { PhasePanel } from "@/components/PhasePanel";
@@ -82,6 +82,7 @@ export default async function Clients() {
           </div>
         ) : <Empty>No clients yet.</Empty>}
       </Card>
+      <DoneProjects kind="client" clients={clients} />
     </>
   );
 }
