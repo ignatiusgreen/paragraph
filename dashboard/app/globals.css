@@ -1261,3 +1261,11 @@ form[data-personal="1"] .work-only { display: none; }
 .done-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .done-tile { display: flex; flex-direction: column; gap: 6px; }
 .done-tile .pcard { box-shadow: 0 0 0 1px var(--line); }
+
+/* Project banner: job number and dates under the title */
+.hero-facts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 16px 0 0; }
+.hero-facts div { display: flex; flex-direction: column; gap: 2px; }
+.hero-facts dt { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.hero-facts dd { margin: 0; font-size: 17px; font-weight: 600; }
+.hero.has-image .hero-facts dt { color: rgba(255, 255, 255, 0.7); }
+.hero.has-image .hero-facts dd { color: #fff; }

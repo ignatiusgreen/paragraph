@@ -19,8 +19,10 @@ const ON_DARK = `.wrap{color:#fff;--muted:rgba(255,255,255,.8);--line:rgba(255,2
   + `.wrap>.row>.btn.ghost,.wrap>section>.btn.ghost{color:#fff}.col{background:rgba(255,255,255,.88)}`;
 
 /** Big page title, with the section's optional header and background images. */
-export async function PageHead({ section, title, eyebrow, sub, children, image }: {
+export async function PageHead({ section, title, eyebrow, sub, facts, children, image }: {
   section: string; title: string; eyebrow?: string; sub?: React.ReactNode; children?: React.ReactNode; image?: string | null;
+  /** Short labelled facts under the title, e.g. job number and dates. */
+  facts?: [string, React.ReactNode][];
 }) {
   const [s, shared] = await Promise.all([getSection(section), getSection(GLOBAL_SECTION)]);
   // A page uses its own background if it has one, otherwise the one shared by all pages.
@@ -42,6 +44,11 @@ export async function PageHead({ section, title, eyebrow, sub, children, image }
         {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
         <h1>{title}</h1>
         {sub ? <p className="hero-sub">{sub}</p> : null}
+        {facts?.length ? (
+          <dl className="hero-facts">
+            {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        ) : null}
       </div>
       {children ? <div className="hero-actions">{children}</div> : null}
     </header>
@@ -254,6 +261,14 @@ export function ProjectFields({ kind, project, clients, stage }: { kind: Kind; p
       ) : null}
       <F label={isClientWork(kind) ? "Brief" : "Logline"} name="logline" type="textarea" defaultValue={project?.logline} full rows={2} />
       <div className="full"><ImageField name="image_url" label={isClientWork(kind) ? "Thumbnail" : "Key art / thumbnail"} defaultValue={project?.image_url} folder="projects" /></div>
+      {project ? (
+        <>
+          <F label="Job name" name="job_name" defaultValue={project.job_name} placeholder={project.title} />
+          <div className="work-only"><F label="Job number" name="job_number" defaultValue={project.job_number} placeholder="e.g. LC.2601" /></div>
+          <F label="Start date (blank: first date on the timeline)" name="start_on" type="date" defaultValue={project.start_on} />
+          <F label="Completion date (blank: last date on the timeline)" name="finish_on" type="date" defaultValue={project.finish_on} />
+        </>
+      ) : null}
       <F label="Notes" name="notes" type="textarea" defaultValue={project?.notes} full rows={3} />
       {project ? <Check label="Archive (hide from boards)" name="archived" defaultChecked={project.archived} /> : null}
       {project ? <Check label="Cancelled (stopped before it was finished; moves to the Cancelled list)" name="cancelled" defaultChecked={!!project.cancelled} /> : null}
