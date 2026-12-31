@@ -39,7 +39,7 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .stage video:not([controls]){cursor:pointer}
 .pres{margin:20px auto 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .pres .sp{flex:1}
-.pres h1{font-size:clamp(30px,3.2vw,46px);margin:0}
+.pres h1{font-size:clamp(15px,1.6vw,23px);margin:0;color:var(--muted)}
 .pres .sub{margin:2px 0 0;font-size:14px}
 </style><script src="/hls-play.js"></script><script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -112,8 +112,8 @@ function showOne(r,v){
     stage.appendChild(m);stage.appendChild(big);}
   else stage.appendChild(h('iframe',{src:v.embed,allow:'autoplay; fullscreen; picture-in-picture',allowfullscreen:true,title:v.title}));
   var bar=h('div',{class:'pres'});
-  // One title only: the video's name in the small style (with the client, if set).
-  bar.appendChild(h('div',null,[h('p',{class:'sub',text:[r.client,v.title||r.title].filter(Boolean).join(' · ')})]));
+  // One title only: the reel name, in grey at half size.
+  bar.appendChild(h('div',null,[h('h1',{text:r.title})]));
   bar.appendChild(h('span',{class:'sp'}));
   if(v.download)bar.appendChild(h('a',{class:'btn pri',href:v.download,text:'Download video',onclick:function(){ev('download',{video:v.id});}}));
   app.appendChild(bar);
