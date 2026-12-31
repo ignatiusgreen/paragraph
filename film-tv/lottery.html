@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@400;500;600;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/screening.css">
-<script src="/hls-play.js"></script><script src="/custom-thumbs.js" defer></script>
+<script src="/hls-play.js"></script><script src="/vimeo-shim.js"></script><script src="/custom-thumbs.js" defer></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head><body>
 <header id="hdr" class="wrap">
@@ -23,20 +23,16 @@
   </nav>
 </header>
 <main class="page film">
-<section class="wrap film-head"><h1>Lottery to Robbery</h1></section>
-<section class="wrap"><div class="player" id="pl"><video id="v" controls playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video><p id="msg" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;margin:0;color:#aaa;text-align:center;padding:20px;background:rgba(0,0,0,.55)">The video is still processing. It will start here as soon as it is ready.</p></div></section>
+<section class="wrap" style="padding-top:8px"><img src="/img/lottery-to-robbery-banner.jpg" alt="Lottery to Robbery — a true crime comedy from Jonathan Ignatius Green" width="2576" height="1074" style="display:block;width:100%;height:auto"></section>
+<section class="wrap" style="text-align:center;padding:30px 0 10px"><button type="button" class="cta solid play-cover" data-src="https://player.vimeo.com/video/1798748572239" data-title="Lottery to Robbery sizzle">Play sizzle</button></section>
 <script>
-(function(){
-var ID='1798748572239',v=document.getElementById('v'),m=document.getElementById('msg'),done=false;
-function go(){
-  fetch('/api/site-videos').then(function(r){return r.json();}).then(function(j){
-    if(j.thumbs&&j.thumbs[ID])v.poster=j.thumbs[ID];
-    if(j.map&&j.map[ID]){done=true;m.style.display='none';pgAttach(v,j.map[ID],j.files&&j.files[ID]);}
-    else{m.style.display='flex';setTimeout(function(){if(!done)go();},15000);}
-  }).catch(function(){setTimeout(go,15000);});
-}
-go();
-})();
+/* The player always takes the shape of the video: once it knows the video's size, the frame is resized to match. */
+document.addEventListener('loadedmetadata',function(e){
+  var v=e.target;if(!v||v.tagName!=='VIDEO'||!v.videoWidth||!v.closest)return;
+  var f=v.closest('.lb-frame');if(!f)return;var r=v.videoWidth/v.videoHeight;
+  f.style.aspectRatio=v.videoWidth+' / '+v.videoHeight;
+  f.style.width='min(88vw, calc((100vh - 140px) * '+r+'))';
+},true);
 </script>
 </main><div class="no-letter"></div><footer class="wrap">
   <div><h4 class="label">Entertainment</h4><p>Ryan McNeily, WME</p><a href="mailto:rmcneily@wmeagency.com">rmcneily@wmeagency.com</a></div>
