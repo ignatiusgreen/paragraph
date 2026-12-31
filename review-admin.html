@@ -474,12 +474,48 @@ svg.pi,.nv svg.pi,.nvdel svg.pi,.search svg.pi,.folder .ic svg.pi,.pm-menu a svg
     var list=S.site.filter(function(v){return f==='all'||v.area===f;}).filter(siteMatches);
     var s=h('input',{class:'field',placeholder:'Search by name, project or client…',value:S.q,'aria-label':'Search'});
     s.addEventListener('input',function(){S.q=s.value;var pos=s.selectionStart;drawMain();var i=document.querySelector('.search input');if(i){i.focus();i.setSelectionRange(pos,pos);}});
-    main.appendChild(h('div',{class:'top'},[h('span',{style:'flex:1 1 360px'}),h('div',{class:'search',html:ICON.search},[s])]));
+    main.appendChild(h('div',{class:'top'},[h('button',{class:'btn pri',type:'button',text:'Upload video',onclick:uploadSite}),h('span',{style:'flex:1 1 360px'}),h('div',{class:'search',html:ICON.search},[s])]));
     main.appendChild(h('div',{class:'hint',style:'margin-bottom:22px',text:'Every video on paragraphfilms.com, tagged by film or client. Click a video to choose its thumbnail: play it, pause on the frame you want, and use it.'}));
     // (fast-hosting bar removed: all videos are on Cloudflare; streamBar() kept for future use)
     if(!list.length){main.appendChild(h('div',{class:'empty',text:S.q?'Nothing matches.':'Nothing here.'}));return;}
     main.appendChild(h('div',{class:'sec'},[h('h2',{text:'Videos'}),h('span',{text:list.length+(list.length===1?' video':' videos')})]));
     var gr=h('div',{class:'sgrid'});list.forEach(function(v){gr.appendChild(sitecard(v));});main.appendChild(gr);
+  }
+
+  // Upload video: the file goes straight from this browser to Cloudflare Stream in 50 MB pieces (tus), so any size works.
+  function uploadSite(){
+    var fi=h('input',{type:'file',accept:'video/*',class:'field'}),t=h('input',{class:'field',maxlength:'160',placeholder:'Title'}),g=h('input',{class:'field',maxlength:'80',placeholder:'Film or client, e.g. LITTLE'});
+    var ar=h('select',{class:'field'},[h('option',{value:'Brands',text:'Brands + archive'}),h('option',{value:'Films',text:'Films'})]);
+    if(S.view==='site:Films')ar.value='Films';
+    var bar=h('i',{style:'width:0%'}),prog=h('div',{class:'prog',style:'display:none'},[bar]),m=h('span',{class:'msg'}),go,busy=false,stop=false;
+    fi.addEventListener('change',function(){var f=fi.files[0];if(f&&!t.value)t.value=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ');});
+    function fail(e,row){busy=false;go.disabled=false;m.textContent=e.message||String(e);m.className='msg err';
+      if(row)call('POST',{action:'site_upload_abort',id:row.id}).catch(function(){});}
+    function mb(n){return n>=1e9?(n/1e9).toFixed(2)+' GB':Math.round(n/1e6)+' MB';}
+    function start(){
+      var f=fi.files[0];if(!f){m.textContent='Choose a video file first.';m.className='msg err';return;}
+      if(!t.value.trim()){m.textContent='Give it a title.';m.className='msg err';return;}
+      busy=true;go.disabled=true;m.className='msg';m.textContent='Starting…';prog.style.display='';
+      call('POST',{action:'site_upload_start',size:f.size,title:t.value,grp:g.value,area:ar.value}).then(function(j){
+        var row=j.video,url=j.upload,CH=52428800,off=0,tries=0;
+        function next(){
+          if(stop)return fail(new Error('Upload cancelled.'),row);
+          if(off>=f.size){m.textContent='Uploaded. Cloudflare is processing it; it plays once it’s ready.';
+            return call('POST',{action:'site_upload_done',id:row.id}).then(function(){busy=false;setTimeout(function(){closeModal();load();},900);});}
+          var end=Math.min(f.size,off+CH);
+          return fetch(url,{method:'PATCH',headers:{'Tus-Resumable':'1.0.0','Upload-Offset':String(off),'Content-Type':'application/offset+octet-stream'},body:f.slice(off,end)}).then(function(r){
+            if(!r.ok)throw new Error('Cloudflare said '+r.status);
+            off=end;tries=0;bar.style.width=(100*off/f.size).toFixed(1)+'%';m.textContent='Uploading… '+mb(off)+' of '+mb(f.size);return next();
+          }).catch(function(e){if(stop||++tries>4)throw e;m.textContent='Connection hiccup, retrying…';return new Promise(function(ok){setTimeout(ok,2000*tries);}).then(next);});
+        }
+        return next().catch(function(e){fail(e,row);});
+      }).catch(function(e){fail(e);});
+    }
+    go=h('button',{class:'btn pri',type:'button',text:'Upload',onclick:start});
+    window.onbeforeunload=function(){return busy?'The upload will stop.':undefined;};
+    modal([h('h3',{text:'Upload video'}),h('div',{class:'stack'},[h('div',{class:'lbl',text:'VIDEO FILE'}),fi,h('div',{class:'lbl',text:'TITLE'}),t,h('div',{class:'lbl',text:'GROUP'}),g,h('div',{class:'lbl',text:'SECTION'}),ar,prog]),
+      h('div',{class:'btns'},[go,h('button',{class:'btn ghost',type:'button',text:'Close',onclick:function(){if(busy){stop=true;return;}closeModal();}}),m]),
+      h('div',{class:'hint',style:'margin-top:10px',text:'Keep this window open until it finishes. New uploads are in the library and the Reel Builder; they aren’t placed on a website page.'})]);
   }
 
   /* ---------- Reel Builder ---------- */
@@ -552,7 +588,9 @@ svg.pi,.nv svg.pi,.nvdel svg.pi,.search svg.pi,.folder .ic svg.pi,.pm-menu a svg
     function save(){var x=tnew.value.trim().toLowerCase();if(x&&tg.indexOf(x)<0)tg.push(x);var body={action:'site_update',id:v.id,title:t.value,grp:g.value,tags:tg};m.textContent='Saving…';m.className='msg';
       call('POST',body).then(function(j){Object.assign(v,j.video||{});closeModal();draw();}).catch(function(e){m.textContent=e.message;m.className='msg err';});}
     modal([h('h3',{text:v.title}),h('div',{class:'stack'},[h('div',{class:'lbl',text:'THUMBNAIL'}),framePicker(v),hostLine(v)||h('span'),h('div',{class:'lbl',text:'TITLE'}),t,h('div',{class:'lbl',text:'GROUP'}),g,h('div',{class:'lbl',text:'TAGS'}),tbox,tnew]),
-      h('div',{class:'btns'},[h('button',{class:'btn pri',type:'button',text:'Save',onclick:save}),h('button',{class:'btn ghost',type:'button',text:'Close',onclick:closeModal}),m])],true);
+      h('div',{class:'btns'},[h('button',{class:'btn pri',type:'button',text:'Save',onclick:save}),h('button',{class:'btn ghost',type:'button',text:'Close',onclick:closeModal}),
+        String(v.vimeo_id).length>=13?h('button',{class:'btn ghost',type:'button',text:'Delete video',onclick:function(){dlg('Delete “'+v.title+'” from the library? This can’t be undone.',{ok:'Delete',danger:true}).then(function(yes){if(!yes)return;m.textContent='Deleting…';m.className='msg';
+          return call('POST',{action:'site_upload_abort',id:v.id}).then(function(){closeModal();load();});}).catch(function(e){m.textContent=e.message;m.className='msg err';});}}):null,m])],true);
   }
   function framePicker(v){
     var box=h('div',{class:'fp'}),msg=h('span',{class:'msg'});

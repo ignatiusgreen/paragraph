@@ -96,4 +96,4 @@ async function readBody(req) {
   try { return JSON.parse(raw || '{}'); } catch (e) { return {}; }
 }
 
-module.exports = { expireLinks, parseExpiry, streamKick, streamRefresh, streamUrl, db, enc, clean, ready, normalizeVideoUrl, downloadUrl, send, readBody };
+module.exports = { cf, expireLinks, parseExpiry, streamKick, streamRefresh, streamUrl, db, enc, clean, ready, normalizeVideoUrl, downloadUrl, send, readBody };

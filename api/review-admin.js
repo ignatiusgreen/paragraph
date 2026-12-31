@@ -1,6 +1,6 @@
 // Owner side of the Review Portal. Reached only through middleware.js, which requires the archive password.
 const crypto = require('crypto');
-const { db, enc, clean, ready, normalizeVideoUrl, downloadUrl, send, readBody, streamUrl, streamKick, streamRefresh, expireLinks, parseExpiry } = require('./_db');
+const { cf, db, enc, clean, ready, normalizeVideoUrl, downloadUrl, send, readBody, streamUrl, streamKick, streamRefresh, expireLinks, parseExpiry } = require('./_db');
 
 const NOTE_COLS = 'id,review_id,parent_id,author_name,author_email,is_team,timecode,body,resolved,created_at,edited_at';
 const isId = (s) => /^[0-9a-f-]{36}$/i.test(String(s || ''));
@@ -241,6 +241,42 @@ module.exports = async function handler(req, res) {
       if (a === 'project_delete') {   // videos stay, they just leave the folder
         if (!isId(b.id)) return send(res, 400, { error: 'Bad id' });
         await db('DELETE', 'review_projects?id=eq.' + b.id);
+        return send(res, 200, { ok: true });
+      }
+      if (a === 'site_upload_start') {   // Upload video: make a library row and a Cloudflare Stream upload link the browser sends the file to (tus, in pieces)
+        const token = process.env.CLOUDFLARE_API_TOKEN, acct = process.env.CLOUDFLARE_ACCOUNT_ID;
+        if (!token || !acct) return send(res, 503, { error: 'Video hosting isn’t set up (Cloudflare keys missing).' });
+        const size = Math.floor(Number(b.size));
+        if (!(size > 0) || size > 30e9) return send(res, 400, { error: 'That file is empty or bigger than 30 GB.' });
+        const title = clean(b.title, 160), grp = clean(b.grp, 80) || 'Uploads', area = b.area === 'Films' ? 'Films' : 'Brands';
+        if (!title) return send(res, 400, { error: 'Give the video a title.' });
+        const b64 = (x) => Buffer.from(String(x)).toString('base64');
+        const r = await fetch('https://api.cloudflare.com/client/v4/accounts/' + acct + '/stream?direct_user=true', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token, 'Tus-Resumable': '1.0.0', 'Upload-Length': String(size), 'Upload-Metadata': 'name ' + b64(title) + ',maxDurationSeconds ' + b64(21600) },
+        });
+        const loc = r.headers.get('location'), uid = r.headers.get('stream-media-id');
+        if (!r.ok || !loc || !uid) { const t = await r.text().catch(() => ''); return send(res, 502, { error: 'Cloudflare wouldn’t start the upload (' + r.status + '). ' + t.slice(0, 120) }); }
+        // Library rows are keyed by a numeric id (Vimeo's for older videos); uploads get a 13-digit one that can't clash.
+        const vid = String(Date.now());
+        const host = process.env.CLOUDFLARE_STREAM_SUBDOMAIN || 'customer-huj8xg5h2triagb2.cloudflarestream.com';
+        const row = await db('POST', 'site_videos?select=id,vimeo_id,title,grp,area,pages,video_url,thumb_url,stream_uid,stream_status,tags,sort', {
+          vimeo_id: vid, title, grp, area, pages: [], stream_uid: uid, stream_status: 'uploading', sort: -1,
+          thumb_url: 'https://' + host + '/' + uid + '/thumbnails/thumbnail.jpg?time=2s&height=720',
+        }, 'return=representation');
+        return send(res, 200, { video: row && row[0], upload: loc });
+      }
+      if (a === 'site_upload_done' || a === 'site_upload_abort') {   // the browser finished sending the file, or gave up
+        if (!isId(b.id)) return send(res, 400, { error: 'Bad id' });
+        const cur = await db('GET', 'site_videos?id=eq.' + b.id + '&select=id,vimeo_id,stream_uid&limit=1');
+        const v = cur && cur[0];
+        if (!v || String(v.vimeo_id).length < 13) return send(res, 404, { error: 'Not an uploaded video.' });
+        if (a === 'site_upload_abort') {
+          if (v.stream_uid) await cf('DELETE', '/stream/' + v.stream_uid).catch(() => {});
+          await db('DELETE', 'site_videos?id=eq.' + v.id);
+          return send(res, 200, { ok: true });
+        }
+        await db('PATCH', 'site_videos?id=eq.' + v.id, { stream_status: 'inprogress', updated_at: new Date().toISOString() });
         return send(res, 200, { ok: true });
       }
       if (a === 'site_update') {   // set or clear the Dropbox (or other direct) link for a site video, rename, regroup

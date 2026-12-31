@@ -54,7 +54,7 @@ module.exports = async function handler(req, res) {
         src: (v.stream_uid && v.stream_status === 'ready') ? streamUrl(v.stream_uid) : (v.video_url || null),
         fallback: v.video_url || null,
         thumb: v.thumb_url || '/img/vt/' + i + '.jpg',
-        embed: v.video_url ? null : 'https://player.vimeo.com/video/' + i + (VH[i] ? '?h=' + VH[i] : ''),
+        embed: (v.video_url || v.stream_uid) ? null : 'https://player.vimeo.com/video/' + i + (VH[i] ? '?h=' + VH[i] : ''),
         download: r.allow_download && v.video_url ? downloadUrl(v.video_url) : null,
       };
     });
