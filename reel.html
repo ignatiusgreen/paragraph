@@ -28,6 +28,17 @@ h1{font-family:"Darker Grotesque","Helvetica Neue",Arial,sans-serif;font-size:cl
 .row .t small{color:var(--muted);font-size:13px}
 .row .btn{order:3;align-self:flex-start}
 .fail{text-align:center;padding:90px 0}
+/* One-video reel: laid out like a Review Portal presentation link (big player, title bar under it, no thumbnails) */
+.one .wrap{max-width:1400px}
+.one .stage{position:relative;max-height:none;width:100%;max-width:calc((100vh - 230px)*var(--ar,1.7778))}
+.pbig{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:0;border-radius:50%;background:var(--accent);color:var(--accent-ink,#000);display:grid;place-items:center;box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:pointer;transition:transform .15s}
+.pbig:hover{transform:scale(1.06)}
+.pbig svg{width:34px;height:34px;fill:currentColor;margin-left:4px}
+.pbig[hidden]{display:none}
+.pres{margin:20px auto 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pres .sp{flex:1}
+.pres h1{font-size:clamp(30px,3.2vw,46px);margin:0}
+.pres .sub{margin:2px 0 0;font-size:14px}
 </style><script src="/hls-play.js"></script><script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body><div class="wrap" id="app"></div>
@@ -53,6 +64,7 @@ function show(r){
   document.title=r.title+' — Paragraph';
   ev('view');
   var vs=r.videos,cur=0;
+  if(vs.length===1)return showOne(r,vs[0]);
   app.appendChild(h('h1',{text:r.title}));
   app.appendChild(h('p',{class:'sub',text:[r.client,vs.length+(vs.length===1?' video':' videos')].filter(Boolean).join(' · ')}));
   if(!vs.length){app.appendChild(h('p',{class:'sub',text:'This reel is empty.'}));return;}
@@ -79,6 +91,29 @@ function show(r){
   app.appendChild(list);
   if(dlAny&&vs.length>1){var b=h('button',{class:'btn',type:'button',style:'margin-top:22px',text:'Download all',onclick:function(){var q=vs.filter(function(v){return v.download;}),i=0;q.forEach(function(v){ev('download',{video:v.id});});(function next(){if(i>=q.length)return;var f=h('iframe',{style:'display:none',src:q[i++].download});document.body.appendChild(f);setTimeout(next,2500);})();}});app.appendChild(b);}
   play(0,false);
+}
+function showOne(r,v){
+  document.body.classList.add('one');
+  var stage=h('div',{class:'stage'});app.appendChild(stage);
+  if(v.src){var m=h('video',{controls:true,playsinline:true,preload:'metadata',poster:v.thumb||''});
+    if(window.pgAttach)pgAttach(m,v.src,v.fallback,{best:true});else m.src=v.src;
+    var last=null;
+    m.addEventListener('play',function(){big.hidden=true;last=m.currentTime;if(!played[v.id]){played[v.id]=1;ev('play',{video:v.id});}});
+    m.addEventListener('timeupdate',function(){if(m.paused||last==null)return;var d=m.currentTime-last;last=m.currentTime;if(d>0&&d<2)watched[v.id]=(watched[v.id]||0)+d;});
+    m.addEventListener('pause',function(){last=null;flush();});
+    m.addEventListener('ended',function(){last=null;flush();big.hidden=false;});
+    m.addEventListener('loadedmetadata',function(){if(m.videoWidth)stage.style.setProperty('--ar',m.videoWidth/m.videoHeight);});
+    var big=h('button',{class:'pbig',type:'button','aria-label':'Play video',onclick:function(){m.play().catch(function(){});}});
+    big.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+    stage.appendChild(m);stage.appendChild(big);}
+  else stage.appendChild(h('iframe',{src:v.embed,allow:'autoplay; fullscreen; picture-in-picture',allowfullscreen:true,title:v.title}));
+  var bar=h('div',{class:'pres'});
+  var sub=[r.client,v.title!==r.title?v.title:null].filter(Boolean).join(' · ');
+  bar.appendChild(h('div',null,[h('h1',{text:r.title}),sub?h('p',{class:'sub',text:sub}):null]));
+  bar.appendChild(h('span',{class:'sp'}));
+  if(v.download)bar.appendChild(h('a',{class:'btn pri',href:v.download,text:'Download video',onclick:function(){ev('download',{video:v.id});}}));
+  app.appendChild(bar);
+  if(window.ResizeObserver)new ResizeObserver(function(){bar.style.width=stage.offsetWidth+'px';}).observe(stage);
 }
 })();
 </script></body></html>
