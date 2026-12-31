@@ -10,14 +10,18 @@ function isOwner(req) {
   return !!m && m[1] === crypto.createHash('sha256').update('paragraph-archive:' + pw).digest('hex');
 }
 
+// A reel is found by its private token or by its short name (/reel/darksun).
+const KEY_RE = /^[a-z0-9][a-z0-9-]{0,63}$/i;
+const byKey = (k) => 'or=(token.eq.' + enc(k) + ',slug.eq.' + enc(k.toLowerCase()) + ')';
+
 // A viewer's page reports what happens: view, play, watch (seconds), download.
 async function track(req, res) {
   const b = await readBody(req).catch(() => ({}));
   const token = String(b.token || '');
   const kind = String(b.kind || '');
-  if (!/^[0-9a-f]{16,64}$/i.test(token) || !['view', 'play', 'watch', 'download'].includes(kind)) return send(res, 400, { error: 'Bad event' });
+  if (!KEY_RE.test(token) || !['view', 'play', 'watch', 'download'].includes(kind)) return send(res, 400, { error: 'Bad event' });
   if (isOwner(req)) return send(res, 200, { ok: true, skipped: true });
-  const rows = await db('GET', 'reels?token=eq.' + enc(token) + '&select=id&limit=1');
+  const rows = await db('GET', 'reels?' + byKey(token) + '&select=id&limit=1');
   if (!rows || !rows[0]) return send(res, 404, { error: 'Unknown reel' });
   const dec = (v) => { try { return decodeURIComponent(String(v || '')).slice(0, 80) || null; } catch (e) { return null; } };
   const secs = Math.round(Number(b.seconds) || 0);
@@ -40,8 +44,8 @@ module.exports = async function handler(req, res) {
     if (req.method === 'POST') return await track(req, res);
     if (req.method !== 'GET') { res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'Method not allowed' }); }
     const token = new URL(req.url, 'http://x').searchParams.get('token') || '';
-    if (!/^[0-9a-f]{16,64}$/i.test(token)) return send(res, 404, { error: 'This link isn’t valid.' });
-    const rows = await db('GET', 'reels?token=eq.' + enc(token) + '&select=title,client,vimeo_ids,allow_download&limit=1');
+    if (!KEY_RE.test(token)) return send(res, 404, { error: 'This link isn’t valid.' });
+    const rows = await db('GET', 'reels?' + byKey(token) + '&select=title,client,vimeo_ids,allow_download&limit=1');
     const r = rows && rows[0];
     if (!r) return send(res, 404, { error: 'This link isn’t valid, or it was switched off.' });
     const ids = r.vimeo_ids || [];

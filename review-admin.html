@@ -148,6 +148,7 @@ svg.pi,.nv svg.pi,.nvdel svg.pi,.search svg.pi,.folder .ic svg.pi,.pm-menu a svg
 .swm button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:8px 10px;border-radius:7px;text-align:left;font-size:14px}
 .swm button:hover{background:var(--card2)}
 .swm button.on:after{content:'✓';margin-left:auto;color:var(--accent)}
+.slugrow{display:flex;align-items:center;gap:0;grid-column:1/-1}.slugrow span{color:var(--muted);font-size:14px;white-space:nowrap;padding-right:4px}.slugrow input{flex:1;min-width:120px}
 .prog{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;margin:6px 0 4px}
 .prog i{display:block;height:100%;background:var(--accent)}
 .sv{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s}
@@ -247,7 +248,7 @@ svg.pi,.nv svg.pi,.nvdel svg.pi,.search svg.pi,.folder .ic svg.pi,.pm-menu a svg
   function copy(text,btn){var o=btn.textContent;(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent=o;},1500);}).catch(function(){askText('Copy this:',text);});}
 
   /* ---------- state ---------- */
-  var S={projects:[],reviews:[],view:'all',q:'',notes:{},section:'review',site:[],reels:[],rsel:{id:null,title:'',nick:'',client:'',ids:[],dl:false},rq:'',rtag:'',menu:false};
+  var S={projects:[],reviews:[],view:'all',q:'',notes:{},section:'review',site:[],reels:[],rsel:{id:null,title:'',nick:'',slug:'',client:'',ids:[],dl:false},rq:'',rtag:'',menu:false};
   var side=document.getElementById('side'),main=document.getElementById('main');
   function projOf(id){return S.projects.filter(function(p){return p.id===id;})[0];}
   function inProj(id){return S.reviews.filter(function(r){return r.project_id===id;});}
@@ -330,7 +331,7 @@ svg.pi,.nv svg.pi,.nvdel svg.pi,.search svg.pi,.folder .ic svg.pi,.pm-menu a svg
         side.appendChild(h('button',{class:'nv'+(!S.rsel.id?' on':''),type:'button',onclick:function(){resetReel();draw();}},[h('span',{html:ICON.reel,style:'display:flex'}),h('span',{class:'t',text:'+ New reel'})]));
         side.appendChild(h('div',{class:'sh'},[h('span',{text:'Reels'})]));
         if(!S.reels.length)side.appendChild(h('div',{class:'hint',style:'padding:4px 12px',text:'No reels yet.'}));
-        S.reels.forEach(function(r){var name=r.nickname||r.title;side.appendChild(h('div',{class:'nvrow'},[h('button',{class:'nv'+(S.rsel.id===r.id?' on':''),type:'button',title:r.title,onclick:function(){S.rsel={id:r.id,title:r.title,nick:r.nickname||'',client:r.client||'',ids:r.vimeo_ids.slice(),dl:r.allow_download};draw();main.scrollTop=0;}},[h('span',{html:ICON.reels,style:'display:flex'}),h('span',{class:'t',text:name}),h('span',{class:'n',text:String(r.vimeo_ids.length)})]),
+        S.reels.forEach(function(r){var name=r.nickname||r.title;side.appendChild(h('div',{class:'nvrow'},[h('button',{class:'nv'+(S.rsel.id===r.id?' on':''),type:'button',title:r.title,onclick:function(){S.rsel={id:r.id,title:r.title,nick:r.nickname||'',slug:r.slug||'',client:r.client||'',ids:r.vimeo_ids.slice(),dl:r.allow_download};draw();main.scrollTop=0;}},[h('span',{html:ICON.reels,style:'display:flex'}),h('span',{class:'t',text:name}),h('span',{class:'n',text:String(r.vimeo_ids.length)})]),
           statsBtn(r,name),
           h('button',{class:'nvdel',type:'button',title:'Delete reel','aria-label':'Delete reel '+name,html:ICON.trash,onclick:function(){ask('Delete the reel “'+name+'”? Its link stops working.',true).then(function(y){if(y)call('POST',{action:'reel_delete',id:r.id}).then(function(){if(S.rsel.id===r.id)resetReel();return load();});});}})]));});
       }
@@ -519,22 +520,25 @@ svg.pi,.nv svg.pi,.nvdel svg.pi,.search svg.pi,.folder .ic svg.pi,.pm-menu a svg
   }
 
   /* ---------- Reel Builder ---------- */
-  function reelLink(r){return PUB+'/reel/'+r.token;}
+  function reelLink(r){return PUB+'/reel/'+(r.slug||r.token);}
   function siteById(id){return S.site.filter(function(v){return v.vimeo_id===id;})[0];}
-  function resetReel(){S.rsel={id:null,title:'',nick:'',client:'',ids:[],dl:false};}
+  function resetReel(){S.rsel={id:null,title:'',nick:'',slug:'',client:'',ids:[],dl:false};}
   function drawReels(){
     var R=S.rsel;
     main.appendChild(h('div',{class:'hint',style:'margin-bottom:22px',text:'Make a private page with just the videos you choose, in the order you set, for one client or pitch. Each reel gets its own link. It can offer downloads.'}));
     main.appendChild(h('div',{class:'sec',style:'margin-top:6px'},[h('h2',{text:R.id?(R.title||'Reel'):'New reel'}),h('span',{text:R.ids.length?R.ids.length+' selected':''})]));
     var ti=h('input',{class:'field',placeholder:'Reel name (required, e.g. Sizzles for Hilton)',value:R.title,maxlength:'140'}),ci=h('input',{class:'field',placeholder:'Client (optional)',value:R.client,maxlength:'140'}),ni=h('input',{class:'field',placeholder:'Nickname (for the reel list)',value:R.nick||'',maxlength:'60'});
     ni.addEventListener('input',function(){R.nick=ni.value;});
+    var si=h('input',{class:'field',placeholder:R.id?'e.g. darksun':'Made from the reel name, or type your own',value:R.slug||'',maxlength:'48','aria-label':'Short link'});
+    si.addEventListener('input',function(){R.slug=si.value;});
+    var slugRow=h('label',{class:'slugrow'},[h('span',{text:PUB.replace(/^https?:\/\//,'')+'/reel/'}),si]);
     ti.addEventListener('input',function(){R.title=ti.value;});ci.addEventListener('input',function(){R.client=ci.value;});
     var dl=h('input',{type:'checkbox'});dl.checked=R.dl;dl.addEventListener('change',function(){R.dl=dl.checked;});
     var cur=R.id&&S.reels.filter(function(x){return x.id===R.id;})[0];
     if(cur){var cpb=h('button',{class:'btn sm',type:'button',text:'Copy link',onclick:function(){copy(reelLink(cur),cpb);}});
       main.appendChild(h('div',{style:'display:flex;gap:8px;margin:0 0 16px'},[cpb,h('a',{class:'btn sm ghost',href:reelLink(cur),target:'_blank',rel:'noopener',text:'Open'}),
         h('button',{class:'btn sm ghost bad',type:'button',text:'Delete reel',onclick:function(){ask('Delete the reel “'+cur.title+'”? Its link stops working.',true).then(function(y){if(y)call('POST',{action:'reel_delete',id:cur.id}).then(function(){resetReel();return load();});});}})]));}
-    main.appendChild(h('div',{class:'rform'},[ni,ti,ci,h('label',{class:'chk'},[dl,h('span',{text:'Allow downloads'})])]));
+    main.appendChild(h('div',{class:'rform'},[ni,ti,ci,slugRow,h('label',{class:'chk'},[dl,h('span',{text:'Allow downloads'})])]));
     var ol=h('ol',{class:'rorder'});
     function drawOrder(){
       ol.innerHTML='';
@@ -554,7 +558,7 @@ svg.pi,.nv svg.pi,.nvdel svg.pi,.search svg.pi,.folder .ic svg.pi,.pm-menu a svg
     var msg=h('span',{class:'msg'});
     var save=h('button',{class:'btn pri',type:'button',text:R.id?'Save changes':'Save reel & copy link',onclick:function(){
       msg.textContent='Saving…';msg.className='msg';
-      call('POST',{action:'reel_save',id:R.id,title:R.title,nickname:R.nick||'',client:R.client,vimeo_ids:R.ids,allow_download:R.dl}).then(function(j){
+      call('POST',{action:'reel_save',id:R.id,title:R.title,nickname:R.nick||'',slug:R.slug||'',client:R.client,vimeo_ids:R.ids,allow_download:R.dl}).then(function(j){
         var link=reelLink(j.reel);try{navigator.clipboard.writeText(link).catch(function(){});}catch(e){}
         resetReel();return load().then(function(){var m=h('div',{class:'req'},[h('b',{text:'Saved. Link copied:'}),h('a',{href:link,target:'_blank',rel:'noopener',text:link,style:'text-decoration:underline;word-break:break-all'})]);main.insertBefore(m,main.children[2]);window.scrollTo(0,0);});
       }).catch(function(e){msg.textContent=e.message;msg.className='msg err';});}});

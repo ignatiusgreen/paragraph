@@ -109,7 +109,7 @@ module.exports = async function handler(req, res) {
         });
       }
       if (url.searchParams.get('reels')) {   // saved custom reels
-        const reels = await db('GET', 'reels?select=id,token,title,nickname,client,vimeo_ids,allow_download,created_at&order=created_at.desc&limit=300');
+        const reels = await db('GET', 'reels?select=id,token,slug,title,nickname,client,vimeo_ids,allow_download,created_at&order=created_at.desc&limit=300');
         return send(res, 200, { reels });
       }
       if (url.searchParams.get('site')) {   // Website Videos section: every video on paragraphfilms.com
@@ -358,7 +358,23 @@ module.exports = async function handler(req, res) {
         if (!title) return send(res, 400, { error: 'Give the reel a name.' });
         if (!ids.length) return send(res, 400, { error: 'Pick at least one video.' });
         const row = { title, nickname: clean(b.nickname, 60) || null, client: clean(b.client, 140) || null, vimeo_ids: ids, allow_download: b.allow_download === true, updated_at: new Date().toISOString() };
-        const cols = 'id,token,title,nickname,client,vimeo_ids,allow_download,created_at';
+        const cols = 'id,token,slug,title,nickname,client,vimeo_ids,allow_download,created_at';
+        // Short link: /reel/<slug>. Typed by the owner, or made from the reel name for a new reel. Must be unique.
+        const mk = (x) => String(x || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '');
+        const taken = async (sl) => { const x = await db('GET', 'reels?slug=eq.' + enc(sl) + (b.id && isId(b.id) ? '&id=neq.' + b.id : '') + '&select=id&limit=1'); return !!(x && x[0]); };
+        if (b.slug !== undefined && String(b.slug).trim() !== '') {
+          const sl = mk(b.slug);
+          if (!sl) return send(res, 400, { error: 'The short link can use letters, numbers and dashes.' });
+          if (/^[0-9a-f]{16,}$/.test(sl)) return send(res, 400, { error: 'Pick a short link with a few letters in it.' });
+          if (await taken(sl)) return send(res, 400, { error: '“' + sl + '” is already used by another reel. Try another short link.' });
+          row.slug = sl;
+        } else if (b.slug !== undefined && b.id) row.slug = null;
+        else if (!b.id) {
+          let base = mk(title) || 'reel', sl = base, n = 2;
+          if (/^[0-9a-f]{16,}$/.test(sl)) sl = base = 'reel-' + base.slice(0, 8);
+          while (await taken(sl)) sl = base + '-' + n++;
+          row.slug = sl;
+        }
         let out;
         if (b.id) {
           if (!isId(b.id)) return send(res, 400, { error: 'Bad id' });
